@@ -11,6 +11,7 @@ In use:
 | Apple's `libobjc` and `libSystem`, as installed on a Mac | proprietary system libraries | the Mach-O build's tests on a Mac ([oracle §2](docs/requirements/oracle.md)) | dynamic link; never shipped |
 | Apple's Foundation and CoreFoundation, as installed on a Mac | proprietary system libraries | the oracle configuration of the tests only | dynamic link; never shipped, never linked with Tiqsi's libraries |
 | Clang, `lld`, `compiler-rt`, `libunwind` | Apache-2.0 with LLVM Exception | all builds | toolchain |
+| `libc++`, with `libc++abi` or `libcxxrt` | Apache-2.0 with LLVM Exception; BSD-2-Clause and MIT for `libcxxrt` | the tests of exceptions in C++, and `libobjc2`'s own need | dynamic link in the test executables |
 | CMake, Ninja | BSD-3-Clause, Apache-2.0 | all builds ([build-and-test §3](docs/requirements/build-and-test.md)) | build tools; never shipped |
 | QEMU, as installed on a developer's Mac | GPL-2.0 | runs the FreeBSD aarch64 test machine ([build-and-test §1](docs/requirements/build-and-test.md)) | a separate program that nothing is built from, linked with or shipped with; its sources are not consulted |
 

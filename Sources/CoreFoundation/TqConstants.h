@@ -28,6 +28,23 @@ typedef struct {
 
 enum { TqRuntimeConstantStringForm = 3, TqRuntimeConstantStringASCII = 0, TqRuntimeConstantStringUnits = 2 };
 
+/* @1, @1.5f and @2.5 on Mach-O. */
+typedef struct {
+    void *isa;
+    const char *type;
+    int64_t value;
+} TqConstantIntegerLayout;
+
+typedef struct {
+    void *isa;
+    float value;
+} TqConstantFloatLayout;
+
+typedef struct {
+    void *isa;
+    double value;
+} TqConstantDoubleLayout;
+
 _Static_assert(sizeof(void *) == 8, "64-bit systems only");
 _Static_assert(offsetof(TqCFConstantStringLayout, characters) == 16, "fixed by the compiler");
 _Static_assert(offsetof(TqCFConstantStringLayout, length) == 24, "fixed by the compiler");

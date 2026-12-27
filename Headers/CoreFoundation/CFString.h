@@ -4,8 +4,6 @@
 
 #include <CoreFoundation/CFBase.h>
 
-typedef const struct CF_BRIDGED_TYPE(NSString) __CFString *CFStringRef;
-
 /* A constant string, laid out by the compiler in both builds (docs/lld/constants.md §1). */
 #define CFSTR(text) ((CFStringRef)__builtin___CFStringMakeConstantString("" text ""))
 

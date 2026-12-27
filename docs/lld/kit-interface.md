@@ -2,16 +2,17 @@
 
 # The interface for kits
 
-Status: designed, not built
+Status: built
 
 The C interface by which `CoreGraphics`, `CoreText` and other kits define CoreFoundation types. Details
 [libraries §9](../designs/libraries.md); serves [binary interface §6](../requirements/binary-interface.md). It is public and
-held to [binary interface §7](../requirements/binary-interface.md) from the first release.
+held to [binary interface §7](../requirements/binary-interface.md) from the first release. The code is `TqKit.m`. `copy_description` is
+kept and not yet called (M3).
 
 ## 1. The header
 
-`Headers/Kit/TiqsiKit.h`. It includes `CoreFoundation/CFBase.h` and nothing of Objective-C, and compiles as C, C++ and
-through Swift's importer.
+`Headers/Kit/TiqsiKit.h`. It includes `CoreFoundation/CFBase.h` and nothing of Objective-C, and compiles as C and C++.
+Swift's importer is not tried.
 
 ```c
 typedef struct {

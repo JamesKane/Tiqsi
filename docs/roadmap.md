@@ -180,6 +180,7 @@ Each has a recommendation, which the designs assume. A different answer changes 
 | Decision | Before | Recommendation | Why |
 |---|---|---|---|
 | Introspection of Apple's classes ([provenance §6](requirements/provenance.md)) | M3 | Keep it forbidden | A subclass that logs its own calls shows which primitives are called, through public API alone |
+| Public functions that no surveyed program imports ([instances §8](lld/instances.md)) | M3 | Export them, each marked as such in `claims.tsv` | A kit in C needs `CFAllocatorAllocate` and `CFGetAllocator`, and a native program `NSInvalidArgumentException` |
 | Unicode's data ([surface §7](requirements/surface.md)) | M3 | Tables of our own for what no locale changes; ICU, linked dynamically, for the rest | [text §5](designs/text.md) |
 | A Mac with macOS 15 for each instruction set ([oracle §8](requirements/oracle.md)) | M7 | Find them before the first release | Tests admitted on a newer release stay marked until then, and a release fixes behaviour |
 | The project's and the libraries' names ([overview §7](requirements/overview.md)) | M7 | Keep Tiqsi | An ELF library's name cannot change after a release |

@@ -6,8 +6,8 @@ Status: partly built
 
 The objects that a compiler lays out in a program's data, and the classes behind them. Details
 [libraries §5](../designs/libraries.md); serves [binary interface §4](../requirements/binary-interface.md).
-The strings are built (`Sources/CoreFoundation/TqConstantStrings.m`). Not built: the numbers (M2), the array and the
-dictionary (M4), and the hash of a string (M3).
+The strings (`TqConstantStrings.m`, `TqStringForms.c`) and the numbers (`NSNumber.m`, `CFNumber.c`) are built. Not built: the
+array and the dictionary (M4), and the hash of a string (M3).
 
 **All of it is written, none adapted.** The layouts are what the compiler emits for source of our own.
 

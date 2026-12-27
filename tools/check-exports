@@ -18,11 +18,12 @@ LIBRARIES = {"CoreFoundation": "corefoundation.tsv", "Foundation": "foundation.t
 STATES = ("built", "by-name")
 # Of the project alone: private to the pair of libraries, or named by a compiler (docs/lld/constants.md §1).
 OURS = re.compile(r"_?Tq|(\._OBJC_(META)?CLASS_|_OBJC_(META)?CLASS_\$_)(Tq|NSConstantString$)")
-# What clang adds for libobjc2 beside each class and protocol.
-RUNTIMES = re.compile(r"\._OBJC_(INIT_CLASS|REF_CLASS|PROTOCOL)_|\.objc|__objc|_init$|_fini$")
+# What clang adds for libobjc2 beside each class and protocol, and the linker's own marks.
+RUNTIMES = re.compile(r"\._OBJC_(INIT_CLASS|REF_CLASS|PROTOCOL)_|\.objc|__objc|_init$|_fini$|__bss_start$|_edata$|_end$")
 # What a library may load, and the name under which LICENSES.md has it.
 LOADS = {"libobjc": "libobjc", "libSystem": "libSystem", "CoreFoundation": None, "Foundation": None,
-         "libTiqsiCoreFoundation": None, "libc": None, "libm": None, "libgcc_s": None}
+         "libTiqsiCoreFoundation": None, "libc": None, "libm": None, "libgcc_s": None,
+         "libunwind": "libunwind", "ld-linux-aarch64": None, "ld-linux-x86-64": None}
 
 
 def output(*command):
@@ -51,6 +52,8 @@ def elf(build, library):
 
 
 def elf_name(symbol):
+    if symbol.startswith("_OBJC_EHTYPE_"):
+        return None  # each user of the class makes its own there
     match = re.fullmatch(r"_OBJC_(META)?CLASS_\$_(\w+)", symbol)
     return f"._OBJC_{match[1] or ''}CLASS_{match[2]}" if match else symbol[1:]
 
@@ -91,6 +94,8 @@ def main(build):
         else:
             holder = defined
         name = symbol if is_macho else elf_name(symbol)
+        if not name:
+            continue
         claimed[holder].add(name)
         if defined in claimed:
             claimed[defined].add(name)  # re-exported from there

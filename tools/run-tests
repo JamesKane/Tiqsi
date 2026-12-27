@@ -22,6 +22,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADMITTED = os.path.join(ROOT, "Tests", "admitted.tsv")
 TARGET = 15  # the release of macOS that is right (docs/requirements/oracle.md §4)
+STARTING = 10  # seconds until the first line, since a system may first translate or check a new executable
 ISA = {"amd64": "x86_64", "aarch64": "arm64"}
 UNESCAPED = {"t": "\t", "n": "\n", "\\": "\\"}
 
@@ -31,6 +32,11 @@ def unescape(field):
     for c in rest:
         out.append(UNESCAPED.get(n := next(rest, ""), n) if c == "\\" else c)
     return "".join(out)
+
+
+def has_no_oracle(subject):
+    """The one that tests the interface for kits, which no Mac has (docs/requirements/oracle.md §1)."""
+    return subject == "kit" and os.path.exists(os.path.join(ROOT, "Tests", subject, "no-oracle"))
 
 
 def subjects():
@@ -59,7 +65,8 @@ def start(path, arguments, home, options):
         with selectors.DefaultSelector() as selector:
             selector.register(reader, selectors.EVENT_READ)
             while True:
-                if selector.select(max(0, heard + options.silence - time.monotonic())):
+                silence = options.silence if data else max(STARTING, options.silence)
+                if selector.select(max(0, heard + silence - time.monotonic())):
                     chunk = os.read(reader, 65536)
                     if not chunk:
                         break
@@ -173,7 +180,7 @@ def main():
         work = [("self", os.path.join(build, "harness", "self"), options.cases)]
     else:
         work = [(s, os.path.join(build, "tests", s), [c for c in options.cases if c.split(".")[0] == s])
-                for s in subjects()]
+                for s in subjects() if configuration != "oracle" or not has_no_oracle(s)]
         if options.cases:
             work = [w for w in work if w[2]]
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
@@ -200,7 +207,7 @@ def main():
         admitted = read_admitted()
         for case in cases:
             release = admitted.get((case.name, isa))
-            if release is None and configuration != "oracle":
+            if release is None and configuration != "oracle" and not has_no_oracle(case.name.split(".")[0]):
                 problems.append(f"{case.name}: not admitted on {isa} (tools/dev admit, on a Mac)")
             newer += release is not None and release > TARGET
         if not options.cases:

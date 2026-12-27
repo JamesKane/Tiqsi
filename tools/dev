@@ -34,8 +34,11 @@ build() {
     if [ ! -f "$dir/build.ninja" ]; then
         set -- -S . -B "$dir" -G Ninja -DTQ_CONFIGURATION="${name%%-*}" -DCMAKE_BUILD_TYPE=RelWithDebInfo
         case $name in
-            elf-*) cc=$(command -v clang); set -- "$@" -DCMAKE_C_COMPILER="$cc" -DCMAKE_OBJC_COMPILER="$cc" ;;
+            elf-*) cc=$(command -v clang); cxx=$(command -v clang++)
+                   set -- "$@" -DCMAKE_C_COMPILER="$cc" -DCMAKE_OBJC_COMPILER="$cc" \
+                       -DCMAKE_CXX_COMPILER="$cxx" -DCMAKE_OBJCXX_COMPILER="$cxx" ;;
             *) set -- "$@" -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OBJC_COMPILER=/usr/bin/clang \
+                   -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_OBJCXX_COMPILER=/usr/bin/clang++ \
                    -DCMAKE_OSX_SYSROOT="$(xcrun --sdk macosx --show-sdk-path)" \
                    -DCMAKE_OSX_ARCHITECTURES="${name#*-}" -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 ;;
         esac

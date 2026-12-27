@@ -5,7 +5,8 @@
 Status: partly built
 
 Which build defines how much of `NSObject`. Details [libraries §6](../designs/libraries.md); answers
-[binary interface §10](../requirements/binary-interface.md) item 2. The methods of `Headers/Foundation/NSObject.h` are built.
+[binary interface §10](../requirements/binary-interface.md) item 2. What this document gives to M2 is built: `NSObject.m` and
+`Sources/Foundation/NSAutoreleasePool.m`.
 
 ## 1. The division
 
@@ -14,7 +15,7 @@ Which build defines how much of `NSObject`. Details [libraries §6](../designs/l
 | Making, counting, class, equality, `performSelector:` and its two forms, `methodForSelector:`, conforming | Ours, in the class | The runtime's |
 | `doesNotRecognizeSelector:` | Ours | **Ours, in a category:** the runtime's ends the process, and Foundation's raises `NSInvalidArgumentException` |
 | `description`, `debugDescription` | Ours, from M3 | Ours, in the same category |
-| `forwardingTargetForSelector:` | Ours | The runtime's |
+| `forwardingTargetForSelector:` | Ours, from M8 | The method is the runtime's. **Calling it and sending the message on is ours,** from M8: it passes all the arguments, which needs the code of `dynamic` |
 | `methodSignatureForSelector:`, `forwardInvocation:` | Ours, from M8 | Ours, in the same category |
 | What Foundation adds: `className`, key-value coding, delayed performs and the rest | Categories in the file of their subject, the same in both | The same |
 
@@ -34,18 +35,19 @@ surveyed programs override the latter.
 - `_ARCCompliantRetainRelease` marks the class, so the runtime counts without messages where a class does not override the
   counting. It checks that for each class.
 - **`_objc_weak_load` is set** ([constants §6](constants.md)): it answers the object while its `retainCount` is above zero.
-- A program's class that counts for itself behaves as on a Mac, but for one thing: Apple's runtime asks such a class
-  `retainWeakReference`, and `libobjc2` does not. The hook asks it for us where the class overrides it.
+- Apple's runtime asks a class that counts for itself `retainWeakReference`, and `libobjc2` does not. The hook asks it for us.
+- **A class's own `autorelease` is not called:** the compiler makes `objc_autorelease` of the message, and `libobjc2` puts the
+  object into the pool without asking its class, where Apple's asks. The pool's release does call the class's own `release`.
 
 ## 3. A message that no one answers
 
-`class_getMethodImplementation` and a message send end in the runtime's forwarding hook. Until M8 the hook gives a function
-that sends `doesNotRecognizeSelector:` and never returns, so it needs no assembly:
+`class_getMethodImplementation` and a message send end in the runtime's forwarding hook. Until M8 it sends
+`doesNotRecognizeSelector:` and never returns, so it needs no assembly:
 
 | Build | Set by |
 |---|---|
-| ELF | `__objc_msg_forward2`, a function that answers with ours |
-| Mach-O | `objc_setForwardHandler` |
+| ELF | `__objc_msg_forward2`. It raises itself if there is a receiver: a method that returns a structure has its arguments in other places, so one function could not serve both. For a class alone it answers a function |
+| Mach-O | `objc_setForwardHandler`, with one function for each place of the arguments |
 
 A trial shows both raising an exception that the caller catches. The reason is Apple's text:
 `-[NSObject length]: unrecognized selector sent to instance 0x…`, and with `+` and `class` for a class.
@@ -55,8 +57,8 @@ A trial shows both raising an exception that the caller catches. The reason is A
 `NSAutoreleasePool` is a face of `objc_autoreleasePoolPush` and `objc_autoreleasePoolPop`, which `@autoreleasepool` uses too.
 So the two nest in each other in any order.
 
-- An instance holds the token of its push. `drain` and `release` pop it and end the instance; `retain` and `autorelease` of a
-  pool raise.
+- An instance holds the token of its push. `drain` and `release` pop it and end the instance; `retain` of a pool
+  raises, and so does `autorelease` on Mach-O (§2).
 - `+addObject:` and `-addObject:` are `objc_autorelease`: they add to the innermost pool.
 - **On ELF it has the method `_ARCCompatibleAutoreleasePool`.** Without it `libobjc2` takes a class of this name for the owner
   of all pools, and sends it messages for each object.

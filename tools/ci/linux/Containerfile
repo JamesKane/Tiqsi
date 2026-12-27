@@ -1,8 +1,12 @@
 # SPDX-License-Identifier: BSD-2-Clause
-# The Linux development host: Debian, with libobjc2 at a fixed commit.
+# The Linux development host: Debian, with libobjc2 at a fixed commit. It uses LLVM's unwinder and C++ library, as
+# FreeBSD does: on aarch64 GCC's unwinder does not say that nothing catches an exception (docs/lld/exceptions.md §4).
 FROM docker.io/library/debian:trixie
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
-    ca-certificates clang lld binutils cmake ninja-build git python3 robin-map-dev
+    ca-certificates clang lld binutils cmake ninja-build git python3 robin-map-dev \
+    libc++-dev libc++abi-dev libunwind-19-dev libclang-rt-dev
+RUN echo "--rtlib=compiler-rt --unwindlib=libunwind" >/usr/lib/llvm-19/bin/clang.cfg && \
+    echo "--rtlib=compiler-rt --unwindlib=libunwind -stdlib=libc++" >/usr/lib/llvm-19/bin/clang++.cfg
 RUN git init -q /src && cd /src && \
     git fetch -q --depth 1 https://github.com/gnustep/libobjc2 82affec66250e86bb204b41e1bf9a6a6aecbf022 && \
     git checkout -q FETCH_HEAD && \

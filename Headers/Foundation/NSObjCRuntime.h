@@ -22,6 +22,12 @@ typedef unsigned long NSUInteger;
 #define FOUNDATION_EXPORT extern __attribute__((visibility("default")))
 #endif
 
+typedef enum __attribute__((enum_extensibility(open))) NSComparisonResult : NSInteger {
+    NSOrderedAscending = -1,
+    NSOrderedSame,
+    NSOrderedDescending
+} NSComparisonResult;
+
 /* Before an @interface: the class can be used and subclassed outside its library. */
 #define TQ_PUBLIC_CLASS __attribute__((visibility("default")))
 

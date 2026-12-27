@@ -7,6 +7,10 @@
 #include <stddef.h>
 #include <sys/types.h>
 
+#ifdef __cplusplus
+#error "The cases are in C or Objective-C; a C++ file has functions for them."
+#endif
+
 typedef enum { TQ_ORACLE, TQ_MACHO, TQ_ELF, TQ_CONFIGURATIONS } tq_configuration;
 
 /* The reasons of docs/requirements/oracle.md §5. There is no other. */

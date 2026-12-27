@@ -1,8 +1,8 @@
 # Tiqsi: notes for agents
 
 Foundation and CoreFoundation in Objective-C and C, one source built twice: ELF on `libobjc2` for FreeBSD, and
-Mach-O on an Apple-ABI runtime for unmodified macOS programs. **Built: the frame, the harness and
-constant strings; the `Status:` line of each document says what else.** Read [docs/README.md](docs/README.md) (the index and the rules for
+Mach-O on an Apple-ABI runtime for unmodified macOS programs. **Built: the frame, the harness,
+constant strings and the object model; the `Status:` line of each document says what else.** Read [docs/README.md](docs/README.md) (the index and the rules for
 documents), then [docs/requirements/overview.md](docs/requirements/overview.md). The order of the work is
 [docs/roadmap.md](docs/roadmap.md).
 
@@ -60,6 +60,6 @@ test` runs in a container on the Mac.
 
 ## What comes next
 
-The code of M2 ([roadmap §3.2](docs/roadmap.md)), by its designs in `docs/lld/`: `instances`, `nsobject`, `exceptions`,
-`kit-interface`. A file of another project is read only if [docs/requirements/sources.tsv](docs/requirements/sources.tsv) gives it a
+The low-level designs of M3 ([roadmap §2](docs/roadmap.md)): `string-storage`, `encodings`, `unicode-tables`,
+`format-strings`. A file of another project is read only if [docs/requirements/sources.tsv](docs/requirements/sources.tsv) gives it a
 licence that [provenance §5](docs/requirements/provenance.md) accepts.

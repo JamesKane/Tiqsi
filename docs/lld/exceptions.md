@@ -2,7 +2,7 @@
 
 # Exceptions
 
-Status: designed, not built
+Status: partly built
 
 `NSException`, its way through code of three languages, and what our own code does when one passes. Details
 [libraries §6](../designs/libraries.md); serves [binary interface §9](../requirements/binary-interface.md).
@@ -37,10 +37,10 @@ an Objective-C exception is running. Trials show both on FreeBSD for each instru
 ## 3. `NSException`
 
 - It holds a name, a reason, user information, and the return addresses of the stack at the throw. The addresses are taken by
-  `raise`, and by a preprocessor of the runtime for an `@throw`, where the runtime has one (Mach-O,
+  `raise`, by the unwinder, and by a preprocessor of the runtime for an `@throw`, where the runtime has one (Mach-O,
   `objc_setExceptionPreprocessor`).
 - `raise` is `@throw self`. `+raise:format:` waits for the format engine (M3); until then code of ours raises by
-  `TqRaise(name, constant text)`.
+  `TqRaise`, whose text is ASCII, formatted by the C library and held by a string class for that alone.
 - `callStackSymbols` waits for arrays (M4).
 - A program's subclass is thrown as itself. Any object can be thrown.
 
@@ -53,8 +53,9 @@ The names of the standard exceptions are constant strings whose text is their na
    calls the function that the program gave to `NSSetUncaughtExceptionHandler`, and then the process ends by `abort`. **That
    order is the Mac's:** the message comes before the program's handler.
 3. For an object that is no `NSException` it writes the object's class.
-4. On Linux with the C++ runtime of GCC the handler is not called, and the process ends by `abort` with no message. Linux is
-   a development host, and nothing is done about it.
+4. **On Linux for aarch64 GCC's unwinder does not serve:** `_Unwind_RaiseException` gives back an undefined value at the end
+   of the stack, so `libobjc2` does not call the handler. The Linux container uses LLVM's unwinder and C++ library, as
+   FreeBSD does.
 
 Tests of this run in a child process ([harness §2.2](harness.md)).
 
@@ -70,11 +71,9 @@ Tests of this run in a child process ([harness §2.2](harness.md)).
 ## 6. Tests
 
 In `Tests/exceptions/`, with a C, a C++ and an Objective-C++ file beside the cases: each line of §1; an `NSException` with its
-name, reason and information after each; the uncaught message and handler; `+raise:format:` from M3. The harness's build takes
-`.cc` and `.mm` files for this, and nothing else of the project is C++.
+name, reason and information after each; the uncaught message and handler; `+raise:format:` from M3. The build takes `.cc` and
+`.mm` files in a test's folder for this, and nothing else of the project is C++. A case itself is C or Objective-C.
 
 ## 7. Open items
 
 1. The defect of §2 is not reported to `libobjc2`.
-2. **On Linux the test of the uncaught message fails** (§4 item 4) with GCC's C++ runtime. Whether LLVM's, in the container,
-   mends it is not tried.

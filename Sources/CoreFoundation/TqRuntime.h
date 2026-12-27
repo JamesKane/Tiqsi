@@ -6,7 +6,20 @@
 
 #include <objc/runtime.h>
 
+/* A class by its symbol, for C and for static objects: no message, and one comparison
+   (docs/lld/instances.md §2). Not for a file that has the class's own @implementation. */
 #ifdef __APPLE__
+#define TQ_CLASS_SYMBOL(NAME) "_OBJC_CLASS_$_" #NAME
+#else
+#define TQ_CLASS_SYMBOL(NAME) "._OBJC_CLASS_" #NAME
+#endif
+#define TQ_DECLARE_CLASS(NAME) extern char TqClass_##NAME[] __asm__(TQ_CLASS_SYMBOL(NAME))
+#define TQ_CLASS_ADDRESS(NAME) ((void *)TqClass_##NAME)
+#define TQ_IS(object, NAME) ((void *)object_getClass((id)(object)) == TQ_CLASS_ADDRESS(NAME))
+
+#ifdef __APPLE__
+
+#include <objc/objc-exception.h>
 
 #define TQ_DEFINES_NSOBJECT 0
 #define TQ_HAS_PACKED_STRINGS 0
@@ -14,11 +27,20 @@
 /* Exported by libobjc and part of its interface with every compiled program. */
 extern id objc_retain(id object);
 extern void objc_release(id object);
+extern id objc_autorelease(id object);
+extern void *objc_autoreleasePoolPush(void);
+extern void objc_autoreleasePoolPop(void *pool);
+
+/* An object can be built in memory of ours (docs/lld/instances.md §3). */
+#define TQ_PLACES_INSTANCES 1
 
 #else
 
+#define TQ_PLACES_INSTANCES 0
+
 #include <objc/hooks.h>
 #include <objc/objc-arc.h>
+#include <objc/objc-exception.h>
 
 #define TQ_DEFINES_NSOBJECT 1
 

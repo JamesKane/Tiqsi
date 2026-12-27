@@ -4,6 +4,14 @@
 
 #include "TqInternal.h"
 
+bool TqSendIsEqual(CFTypeRef a, CFTypeRef b) {
+    return [(id)a isEqual:(id)b];
+}
+
+CFHashCode TqSendHash(CFTypeRef object) {
+    return [(id)object hash];
+}
+
 CFIndex TqSendLength(CFTypeRef string) {
     return (CFIndex)[(NSString *)string length];
 }

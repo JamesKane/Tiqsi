@@ -30,6 +30,28 @@ CFTypeID CFGetTypeID(CFTypeRef cf) {
     return TqSendTypeID(cf);
 }
 
+CFTypeRef CFAutorelease(CFTypeRef cf) {
+    if (!cf)
+        TqFail("CFAutorelease() of NULL");
+    return objc_autorelease((id)cf);
+}
+
+CFTypeRef CFMakeCollectable(CFTypeRef cf) {
+    return cf;
+}
+
+Boolean CFEqual(CFTypeRef a, CFTypeRef b) {
+    if (!a || !b)
+        TqFail("CFEqual() of NULL");
+    return a == b || TqSendIsEqual(a, b);
+}
+
+CFHashCode CFHash(CFTypeRef cf) {
+    if (!cf)
+        TqFail("CFHash() of NULL");
+    return TqSendHash(cf);
+}
+
 _Noreturn void TqFail(const char *format, ...) {
     va_list arguments;
     va_start(arguments, format);

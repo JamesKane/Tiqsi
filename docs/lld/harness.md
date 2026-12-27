@@ -103,7 +103,8 @@ names the image. So the call that loaded it is known, and not only that it happe
 2. **An executable that ends without `done` has crashed.** The case that had begun and not ended is failed, with the
    signal. The runner starts the executable again with `--after` that case. If none had begun, or the crash comes
    after the last case ended, the executable itself is a failure, and is not started again.
-3. **A case that takes a second or more fails.** An executable that says nothing for ten seconds is killed, and is
+3. **A case that takes a second or more fails.** An executable that says nothing for ten seconds is killed (its first line
+   has ten seconds whatever the setting, since a system may first translate a new executable), and is
    treated as in 2.
 4. Each executable has an environment of the runner's making: `PATH`, `TMPDIR`, a `HOME` of its own, `TZ=UTC`,
    `LC_ALL=C`, and the settings of this document. Nothing of the caller's passes through.
@@ -125,6 +126,8 @@ which it passed.
   on amd64 reads the lines of `x86_64`.
 - `tools/dev test` on a Mac runs `oracle` first. A case that was changed after its admission, and is now wrong, fails
   there.
+- **The subject `kit` is not built in `oracle`** and needs no admission ([oracle §1](../requirements/oracle.md)). Its folder has a
+  file `no-oracle`, and the runner accepts one in no other folder.
 - Every run ends with the number of cases whose release is above 15.
 
 ## 6. Fixtures
