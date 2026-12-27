@@ -138,9 +138,9 @@ tests describe where the oracle agrees:
 1. **The order inside a class** is the primitive methods first, then those in `selectors.tsv` by the number of
    programs, then the rest. The selectors of `baldurs-gate-3` and `cyberpunk` are not listed (§1).
 2. **Unicode.** Case mapping, normalisation, comparison, collation, locales, calendars, number and date formats
-   and regular expressions need Unicode's data. ICU, linked dynamically, has all of it; tables of our own made
-   from the Unicode Character Database have the first three. The programs also import 164 symbols of
-   `libicucore` themselves, which is the personality's to supply. Not decided.
+   and regular expressions need Unicode's data. Tables of our own, made from the Unicode Character Database, serve
+   what no locale changes; ICU, linked dynamically, serves the rest ([text §5](../designs/text.md)). The programs also
+   import 164 symbols of `libicucore` themselves, which is the personality's to supply.
 3. **`NSURLSession`'s transport:** libcurl linked dynamically, or our own over sockets and a TLS library. Not
    decided. One surveyed game links the system's `libcurl` itself.
 4. **The run-time lookups** (`NSClassFromString`, `dlsym`) of the surveyed programs are not listed. A trace on a

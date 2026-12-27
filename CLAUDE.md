@@ -33,7 +33,7 @@ Nothing in this repository may depend on a file outside it.
 - swift-corelibs-foundation's CoreFoundation (Apache-2.0), Apple's published CoreFoundation (APSL-2.0) and
   Cocotron (MIT) are allowed as sources. Check each file's header before using it: one with no notice is not
   used ([provenance §5](docs/requirements/provenance.md)).
-- Do not use `class_copyMethodList` and the like on Apple's classes in a probe until the owner decides
+- Never use `class_copyMethodList` and the like on Apple's classes, in a probe or anywhere else
   ([provenance §6](docs/requirements/provenance.md)).
 - Every dependency is listed in [LICENSES.md](LICENSES.md) before it is added.
 - A test is admitted only when it passes in the `oracle` configuration. It uses public API only. "Not yet built"

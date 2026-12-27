@@ -180,8 +180,6 @@ Each has a recommendation, which the designs assume. A different answer changes 
 
 | Decision | Before | Recommendation | Why |
 |---|---|---|---|
-| Introspection of Apple's classes ([provenance §6](requirements/provenance.md)) | M3 | Keep it forbidden | A subclass that logs its own calls shows which primitives are called, through public API alone |
-| Unicode's data ([surface §7](requirements/surface.md)) | M3 | Tables of our own for what no locale changes; ICU, linked dynamically, for the rest | [text §5](designs/text.md) |
 | A Mac with macOS 15 for each instruction set ([oracle §8](requirements/oracle.md)) | M7 | Find them before the first release | Tests admitted on a newer release stay marked until then, and a release fixes behaviour |
 | The project's and the libraries' names ([overview §7](requirements/overview.md)) | M7 | Keep Tiqsi | An ELF library's name cannot change after a release |
 | Calls for `NSInvocation` ([binary interface §10](requirements/binary-interface.md)) | M8 | libffi | [dynamic §4](designs/dynamic.md) |
@@ -192,7 +190,7 @@ Each has a recommendation, which the designs assume. A different answer changes 
 | Risk | Settled in | If it fails |
 |---|---|---|
 | Something in `libSystem` loads Apple's CoreFoundation into a `macho` process ([oracle §8](requirements/oracle.md)) | M1 for the base, and again wherever a library is added | That library is replaced by a build of our own |
-| `libobjc2` ends the process at a C++ exception after a `@finally`, or in a handler ([exceptions §2](lld/exceptions.md)) | M2 | A fix to `libobjc2`, offered upstream |
+| `libobjc2` ends the process at a C++ exception after a `@finally`, or in a handler, and may use freed memory after a `@finally` ([exceptions §2](lld/exceptions.md)) | M2 | A fix to `libobjc2`, offered upstream |
 | Two CoreFoundations in one native process with Swift's ([binary interface §10](requirements/binary-interface.md)) | M2 | Otorongo's Swift kits stop importing the toolchain's Foundation |
 | Observing and exchanged method implementations on one class | M8 | None is known; this is why `key-value` has an LLD |
 | Unicode data of another version than macOS 15's | M7, M11 | Tests name the difference, and state structure and not text |

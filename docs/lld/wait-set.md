@@ -43,7 +43,8 @@ headers; ours are declared in `TqMainQueue.c`, from its published source.
 |---|---|---|
 | Mach-O | A port | Its message is received, and given to the function |
 | Linux | An `eventfd` | It is read |
-| FreeBSD | A pipe. The function answers the writing end, since it cuts off the half of its value that has the reading one; the other end is found with `fcntl(F_KINFO)` | It is read until it is empty |
+| FreeBSD, newer libdispatch | An `eventfd` | It is read |
+| FreeBSD, libdispatch 6.1 | A pipe. The function answers the writing end, since it cuts off the half of its value that has the reading one; the other end is found with `fcntl(F_KINFO)` | It is read until it is empty |
 
 The loop has the handle in the wait set of a mode only while the queue may be served there ([run-loop §3](run-loop.md)), or it
 would be reported without end.

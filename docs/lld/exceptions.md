@@ -26,11 +26,17 @@ exception has passed a `@finally` in the same thread before.** The runtime keeps
 exceptions, and calls `abort` when it meets a foreign exception with that list not empty. The same happens while a handler of
 an Objective-C exception is running. Trials show both on FreeBSD for each instruction set. A Mac does neither.
 
+**The entry is also used after it is freed, with no C++ in the program:** when an exception that passed a `@finally` is
+caught inside the handler of another. `objc_end_catch` leaves the entry in the list, `objc_begin_catch` then links it to
+itself, and the list keeps it when it is freed. The address sanitizer shows it; without it the program may seem to work.
+
 1. **Our own code uses no `@finally` and no `@throw;`.** Clean-up is by `__attribute__((cleanup))`, which leaves nothing in that
    list, or by `@catch (id e)` and `@throw e`. A trial shows that neither leads to the defect.
-2. A program that uses `@finally` and catches C++ exceptions in a `.m` file meets the defect. In a `.mm` file the C++ runtime
-   does the catching, and it is not met.
-3. The repair is `libobjc2`'s: to take the entry off its list when the exception is thrown on.
+2. A program that uses `@finally` and catches C++ exceptions in a `.m` file meets the first defect. In a `.mm` file the C++
+   runtime does the catching, and it is not met.
+3. The repair is `libobjc2`'s: `objc_end_catch` takes the entry off the list when the last handler of an exception that is
+   thrown on is left, and `objc_begin_catch` gives a C++ exception to the C++ runtime while only Objective-C ones are caught.
+   With both, every trial passes, and `libobjc2`'s own tests too.
 4. The test of it, `objects.cpp_exception_after_finally`, is admitted when `libobjc2` is repaired. Until then this section is
    the record. No configuration may leave a test out for a defect ([oracle §5](../requirements/oracle.md)).
 
@@ -76,4 +82,4 @@ name, reason and information after each; the uncaught message and handler; `+rai
 
 ## 7. Open items
 
-1. The defect of §2 is not reported to `libobjc2`.
+1. The defects of §2 are in `libobjc2`'s newest source. Its issue 320 describes the first.

@@ -96,9 +96,8 @@ Mac decides, not the source it came from.
 1. **Foundation has no published source.** Apple publishes CoreFoundation and the runtime, and not Foundation's
    Objective-C code. So Foundation is written from the documentation and the oracle whatever §5 allows.
 2. **Introspection of Apple's classes at run time** (`class_copyMethodList` on a public class, the name of the
-   private class behind a class cluster) shows private names without disassembly. It would answer which
-   primitive methods a subclass sees called. Whether a probe may do it is not decided; until it is, a probe
-   does not.
+   private class behind a class cluster) shows private names without disassembly. **It is forbidden.** Which
+   primitive methods a subclass sees called is answered by a subclass that logs its own calls, through public API alone.
 3. **Symbol lists of Apple's own libraries** (the names they export, as `nm` prints them) are facts of the
    interface, and more than the public headers declare. Whether they may be used to choose names is not decided.
    The lists of what programs import need no such decision.
