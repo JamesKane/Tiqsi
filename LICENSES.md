@@ -18,12 +18,12 @@ In use:
 | The Unicode Character Database 17.0, and its test files | Unicode License v3 | the tables of characters' properties ([unicode-tables §2](docs/lld/unicode-tables.md)), and fixtures of the tests | `Sources/unicode/TqUnicodeData.c` is generated from it, and carries its notice |
 | `Sources/apache/CFLocaleIdentifier.c`, from swift-corelibs-foundation's file of that name | Apache-2.0 with the Swift Runtime Library Exception | the names of locales and their canonical forms ([locale-seam §2](docs/lld/locale-seam.md)) | compiled in; the file keeps its notice and says what is changed |
 | ICU 76 | Unicode License v3 | collation, locales, calendars, formatters, regular expressions ([text §5](docs/designs/text.md)) | dynamic link: the system's package natively, `libicucore` for macOS programs, as the install links it. On a Mac the tests use one that `tools/ci/icu-mac.sh` builds |
+| libffi | MIT | calls and forwarded messages ([forwarding §1](docs/lld/forwarding.md)) | dynamic link: the system's package natively, and for macOS programs the `libffi` that macOS has in its public SDK, which the personality supplies |
 
 Candidates, each with what is still to settle:
 
 | Candidate | Licence | For | Decision |
 |---|---|---|---|
-| libffi | MIT | `NSInvocation` and message forwarding | [binary-interface §9](docs/requirements/binary-interface.md) |
 | libcurl | curl licence (MIT-style) | `NSURLSession` | [surface §7](docs/requirements/surface.md) |
 | The C CoreFoundation inside swift-corelibs-foundation, as a source | Apache-2.0 | parts of CoreFoundation | a check file by file ([provenance §5](docs/requirements/provenance.md)); each file used is listed here by path |
 | Apple's published CoreFoundation, as a source | APSL-2.0 | parts of CoreFoundation that swift-corelibs-foundation lacks | a check file by file ([provenance §5](docs/requirements/provenance.md)); each file used is listed here by path and stays APSL |

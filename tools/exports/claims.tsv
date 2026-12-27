@@ -595,6 +595,7 @@ _CFWriteStreamWrite	CoreFoundation	public	CoreFoundation
 _NSAllocateMemoryPages	Foundation	built	Foundation
 _NSArgumentDomain	Foundation	public	CoreFoundation
 _NSAssertionHandlerKey	Foundation	public	Foundation
+_NSAverageKeyValueOperator	Foundation	public	Foundation
 _NSBuddhistCalendar	CoreFoundation	public	CoreFoundation
 _NSBundleDidLoadNotification	Foundation	built	Foundation
 _NSBundleResourceRequestLowDiskSpaceNotification	Foundation	by-name	Foundation
@@ -619,12 +620,16 @@ _NSChineseCalendar	CoreFoundation	public	CoreFoundation
 _NSClassFromString	Foundation	built	CoreFoundation
 _NSCocoaErrorDomain	Foundation	built	CoreFoundation
 _NSContainsRect	Foundation	built	Foundation
+_NSCountKeyValueOperator	Foundation	public	Foundation
 _NSCurrentLocaleDidChangeNotification	CoreFoundation	built	CoreFoundation
 _NSDeallocateMemoryPages	Foundation	built	Foundation
 _NSDebugDescriptionErrorKey	Foundation	built	CoreFoundation
 _NSDefaultRunLoopMode	CoreFoundation	built	CoreFoundation
 _NSDestinationInvalidException	Foundation	public	CoreFoundation
 _NSDidBecomeSingleThreadedNotification	Foundation	public	Foundation
+_NSDistinctUnionOfArraysKeyValueOperator	Foundation	public	Foundation
+_NSDistinctUnionOfObjectsKeyValueOperator	Foundation	public	Foundation
+_NSDistinctUnionOfSetsKeyValueOperator	Foundation	public	Foundation
 _NSDivideRect	Foundation	built	Foundation
 _NSEdgeInsetsZero	Foundation	built	Foundation
 _NSEqualPoints	Foundation	built	Foundation
@@ -699,11 +704,18 @@ _NSIntersectionRect	Foundation	built	Foundation
 _NSIntersectsRect	Foundation	built	Foundation
 _NSInvalidArgumentException	CoreFoundation	public	CoreFoundation
 _NSIsEmptyRect	Foundation	built	Foundation
+_NSIsNilTransformerName	Foundation	public	Foundation
+_NSIsNotNilTransformerName	Foundation	public	Foundation
 _NSIslamicCalendar	CoreFoundation	public	CoreFoundation
 _NSIslamicCivilCalendar	CoreFoundation	public	CoreFoundation
 _NSJapaneseCalendar	CoreFoundation	public	CoreFoundation
-_NSKeyValueChangeNewKey	Foundation	by-name	Foundation
+_NSKeyValueChangeIndexesKey	Foundation	public	Foundation
+_NSKeyValueChangeKindKey	Foundation	public	Foundation
+_NSKeyValueChangeNewKey	Foundation	built	Foundation
+_NSKeyValueChangeNotificationIsPriorKey	Foundation	public	Foundation
+_NSKeyValueChangeOldKey	Foundation	public	Foundation
 _NSKeyedArchiveRootObjectKey	Foundation	by-name	Foundation
+_NSKeyedUnarchiveFromDataTransformerName	Foundation	public	Foundation
 _NSLoadedClasses	Foundation	public	Foundation
 _NSLocaleAlternateQuotationBeginDelimiterKey	CoreFoundation	public	CoreFoundation
 _NSLocaleAlternateQuotationEndDelimiterKey	CoreFoundation	public	CoreFoundation
@@ -733,6 +745,7 @@ _NSLog	Foundation	built	CoreFoundation
 _NSLogv	Foundation	built	CoreFoundation
 _NSMachErrorDomain	Foundation	built	CoreFoundation
 _NSMallocException	CoreFoundation	public	CoreFoundation
+_NSMaximumKeyValueOperator	Foundation	public	Foundation
 _NSMetadataItemFSContentChangeDateKey	Foundation	by-name	Foundation
 _NSMetadataItemFSNameKey	Foundation	by-name	Foundation
 _NSMetadataItemFSSizeKey	Foundation	by-name	Foundation
@@ -749,8 +762,10 @@ _NSMetadataUbiquitousItemDownloadingStatusDownloaded	Foundation	by-name	Foundati
 _NSMetadataUbiquitousItemDownloadingStatusKey	Foundation	by-name	Foundation
 _NSMetadataUbiquitousItemDownloadingStatusNotDownloaded	Foundation	by-name	Foundation
 _NSMetadataUbiquitousItemURLInLocalContainerKey	Foundation	by-name	Foundation
+_NSMinimumKeyValueOperator	Foundation	public	Foundation
 _NSMouseInRect	Foundation	built	Foundation
 _NSMultipleUnderlyingErrorsKey	Foundation	public	CoreFoundation
+_NSNegateBooleanTransformerName	Foundation	public	Foundation
 _NSOSStatusErrorDomain	Foundation	built	CoreFoundation
 _NSObjectInaccessibleException	Foundation	public	CoreFoundation
 _NSObjectNotAvailableException	Foundation	public	CoreFoundation
@@ -773,6 +788,7 @@ _NSRegistrationDomain	Foundation	public	CoreFoundation
 _NSRepublicOfChinaCalendar	CoreFoundation	public	CoreFoundation
 _NSRunLoopCommonModes	CoreFoundation	built	CoreFoundation
 _NSSearchPathForDirectoriesInDomains	Foundation	built	Foundation
+_NSSecureUnarchiveFromDataTransformerName	Foundation	public	Foundation
 _NSSelectorFromString	Foundation	built	CoreFoundation
 _NSSetUncaughtExceptionHandler	Foundation	built	CoreFoundation
 _NSSizeFromString	Foundation	public	Foundation
@@ -802,6 +818,7 @@ _NSStringTransformStripDiacritics	CoreFoundation	public	CoreFoundation
 _NSStringTransformToLatin	CoreFoundation	public	CoreFoundation
 _NSStringTransformToUnicodeName	CoreFoundation	public	CoreFoundation
 _NSStringTransformToXMLHex	CoreFoundation	public	CoreFoundation
+_NSSumKeyValueOperator	Foundation	public	Foundation
 _NSSystemTimeZoneDidChangeNotification	CoreFoundation	built	CoreFoundation
 _NSTemporaryDirectory	Foundation	built	Foundation
 _NSThreadWillExitNotification	Foundation	public	Foundation
@@ -900,8 +917,21 @@ _NSURLVolumeTotalCapacityKey	CoreFoundation	public	CoreFoundation
 _NSURLVolumeURLKey	CoreFoundation	public	CoreFoundation
 _NSURLVolumeUUIDStringKey	CoreFoundation	public	CoreFoundation
 _NSUbiquityIdentityDidChangeNotification	Foundation	public	Foundation
-_NSUndefinedKeyException	Foundation	by-name	Foundation
+_NSUnarchiveFromDataTransformerName	Foundation	public	Foundation
+_NSUndefinedKeyException	Foundation	built	Foundation
 _NSUnderlyingErrorKey	Foundation	built	CoreFoundation
+_NSUndoManagerCheckpointNotification	Foundation	public	Foundation
+_NSUndoManagerDidCloseUndoGroupNotification	Foundation	public	Foundation
+_NSUndoManagerDidOpenUndoGroupNotification	Foundation	public	Foundation
+_NSUndoManagerDidRedoChangeNotification	Foundation	public	Foundation
+_NSUndoManagerDidUndoChangeNotification	Foundation	public	Foundation
+_NSUndoManagerGroupIsDiscardableKey	Foundation	public	Foundation
+_NSUndoManagerWillCloseUndoGroupNotification	Foundation	public	Foundation
+_NSUndoManagerWillRedoChangeNotification	Foundation	public	Foundation
+_NSUndoManagerWillUndoChangeNotification	Foundation	public	Foundation
+_NSUnionOfArraysKeyValueOperator	Foundation	public	Foundation
+_NSUnionOfObjectsKeyValueOperator	Foundation	public	Foundation
+_NSUnionOfSetsKeyValueOperator	Foundation	public	Foundation
 _NSUnionRange	Foundation	public	CoreFoundation
 _NSUnionRect	Foundation	built	Foundation
 _NSUserActivityTypeBrowsingWeb	Foundation	by-name	Foundation
@@ -957,7 +987,7 @@ _OBJC_CLASS_$_NSISO8601DateFormatter	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSIndexPath	Foundation	built	Foundation
 _OBJC_CLASS_$_NSIndexSet	Foundation	built	Foundation
 _OBJC_CLASS_$_NSInputStream	CoreFoundation	built	CoreFoundation
-_OBJC_CLASS_$_NSInvocation	CoreFoundation	by-name	CoreFoundation
+_OBJC_CLASS_$_NSInvocation	CoreFoundation	built	CoreFoundation
 _OBJC_CLASS_$_NSItemProvider	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSJSONSerialization	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSKeyedArchiver	Foundation	by-name	Foundation
@@ -968,6 +998,7 @@ _OBJC_CLASS_$_NSLock	Foundation	built	Foundation
 _OBJC_CLASS_$_NSMapTable	Foundation	built	Foundation
 _OBJC_CLASS_$_NSMeasurementFormatter	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSMetadataQuery	Foundation	by-name	Foundation
+_OBJC_CLASS_$_NSMethodSignature	CoreFoundation	public	CoreFoundation
 _OBJC_CLASS_$_NSMutableArray	CoreFoundation	built	CoreFoundation
 _OBJC_CLASS_$_NSMutableAttributedString	Foundation	built	CoreFoundation
 _OBJC_CLASS_$_NSMutableCharacterSet	Foundation	public	CoreFoundation
@@ -995,6 +1026,7 @@ _OBJC_CLASS_$_NSPredicate	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSProcessInfo	Foundation	built	Foundation
 _OBJC_CLASS_$_NSProgress	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSPropertyListSerialization	Foundation	built	Foundation
+_OBJC_CLASS_$_NSProxy	Foundation	public	CoreFoundation
 _OBJC_CLASS_$_NSRecursiveLock	Foundation	public	Foundation
 _OBJC_CLASS_$_NSRegularExpression	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSRunLoop	CoreFoundation	built	CoreFoundation
@@ -1003,7 +1035,7 @@ _OBJC_CLASS_$_NSScriptClassDescription	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSScriptCommand	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSScriptObjectSpecifier	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSSet	CoreFoundation	built	CoreFoundation
-_OBJC_CLASS_$_NSSortDescriptor	Foundation	by-name	Foundation
+_OBJC_CLASS_$_NSSortDescriptor	Foundation	built	Foundation
 _OBJC_CLASS_$_NSStream	CoreFoundation	public	CoreFoundation
 _OBJC_CLASS_$_NSString	Foundation	built	CoreFoundation
 _OBJC_CLASS_$_NSTask	Foundation	by-name	Foundation
@@ -1022,7 +1054,7 @@ _OBJC_CLASS_$_NSURLSession	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSURLSessionConfiguration	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSURLSessionWebSocketMessage	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSUUID	Foundation	built	CoreFoundation
-_OBJC_CLASS_$_NSUndoManager	Foundation	by-name	Foundation
+_OBJC_CLASS_$_NSUndoManager	Foundation	built	Foundation
 _OBJC_CLASS_$_NSUniqueIDSpecifier	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSUnit	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSUnitDuration	Foundation	by-name	Foundation
@@ -1032,7 +1064,7 @@ _OBJC_CLASS_$_NSUserNotification	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSUserNotificationAction	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSUserNotificationCenter	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSValue	Foundation	built	CoreFoundation
-_OBJC_CLASS_$_NSValueTransformer	Foundation	by-name	Foundation
+_OBJC_CLASS_$_NSValueTransformer	Foundation	built	Foundation
 _OBJC_CLASS_$_NSXPCConnection	Foundation	by-name	Foundation
 _OBJC_CLASS_$_NSXPCInterface	Foundation	by-name	Foundation
 _OBJC_EHTYPE_$_NSException	CoreFoundation	built	CoreFoundation
@@ -1081,7 +1113,7 @@ _OBJC_METACLASS_$_NSISO8601DateFormatter	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSIndexPath	Foundation	built	Foundation
 _OBJC_METACLASS_$_NSIndexSet	Foundation	built	Foundation
 _OBJC_METACLASS_$_NSInputStream	CoreFoundation	built	CoreFoundation
-_OBJC_METACLASS_$_NSInvocation	CoreFoundation	by-name	CoreFoundation
+_OBJC_METACLASS_$_NSInvocation	CoreFoundation	built	CoreFoundation
 _OBJC_METACLASS_$_NSItemProvider	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSJSONSerialization	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSKeyedArchiver	Foundation	by-name	Foundation
@@ -1092,6 +1124,7 @@ _OBJC_METACLASS_$_NSLock	Foundation	built	Foundation
 _OBJC_METACLASS_$_NSMapTable	Foundation	built	Foundation
 _OBJC_METACLASS_$_NSMeasurementFormatter	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSMetadataQuery	Foundation	by-name	Foundation
+_OBJC_METACLASS_$_NSMethodSignature	CoreFoundation	public	CoreFoundation
 _OBJC_METACLASS_$_NSMutableArray	CoreFoundation	built	CoreFoundation
 _OBJC_METACLASS_$_NSMutableAttributedString	Foundation	built	CoreFoundation
 _OBJC_METACLASS_$_NSMutableCharacterSet	Foundation	public	CoreFoundation
@@ -1119,6 +1152,7 @@ _OBJC_METACLASS_$_NSPredicate	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSProcessInfo	Foundation	built	Foundation
 _OBJC_METACLASS_$_NSProgress	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSPropertyListSerialization	Foundation	built	Foundation
+_OBJC_METACLASS_$_NSProxy	Foundation	public	CoreFoundation
 _OBJC_METACLASS_$_NSRecursiveLock	Foundation	public	Foundation
 _OBJC_METACLASS_$_NSRegularExpression	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSRunLoop	CoreFoundation	built	CoreFoundation
@@ -1127,7 +1161,7 @@ _OBJC_METACLASS_$_NSScriptClassDescription	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSScriptCommand	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSScriptObjectSpecifier	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSSet	CoreFoundation	built	CoreFoundation
-_OBJC_METACLASS_$_NSSortDescriptor	Foundation	by-name	Foundation
+_OBJC_METACLASS_$_NSSortDescriptor	Foundation	built	Foundation
 _OBJC_METACLASS_$_NSStream	CoreFoundation	public	CoreFoundation
 _OBJC_METACLASS_$_NSString	Foundation	built	CoreFoundation
 _OBJC_METACLASS_$_NSTask	Foundation	by-name	Foundation
@@ -1146,7 +1180,7 @@ _OBJC_METACLASS_$_NSURLSession	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSURLSessionConfiguration	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSURLSessionWebSocketMessage	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSUUID	Foundation	built	CoreFoundation
-_OBJC_METACLASS_$_NSUndoManager	Foundation	by-name	Foundation
+_OBJC_METACLASS_$_NSUndoManager	Foundation	built	Foundation
 _OBJC_METACLASS_$_NSUniqueIDSpecifier	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSUnit	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSUnitDuration	Foundation	by-name	Foundation
@@ -1156,7 +1190,7 @@ _OBJC_METACLASS_$_NSUserNotification	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSUserNotificationAction	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSUserNotificationCenter	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSValue	Foundation	built	CoreFoundation
-_OBJC_METACLASS_$_NSValueTransformer	Foundation	by-name	Foundation
+_OBJC_METACLASS_$_NSValueTransformer	Foundation	built	Foundation
 _OBJC_METACLASS_$_NSXPCConnection	Foundation	by-name	Foundation
 _OBJC_METACLASS_$_NSXPCInterface	Foundation	by-name	Foundation
 __CFCopySystemVersionDictionary	CoreFoundation	built	CoreFoundation

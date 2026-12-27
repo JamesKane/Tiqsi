@@ -86,4 +86,6 @@ Each says which requirements it serves, and ends with the low-level designs it c
 | [lld/preferences.md](lld/preferences.md) | Domains and their files, writing without loss, the search list, conversions |
 | [lld/locale-seam.md](lld/locale-seam.md) | What the seam over ICU offers, locales, comparing in steps, numbers in formats, words, transforms |
 | [lld/calendars.md](lld/calendars.md) | Zone files, the two layers of a calendar, components, arithmetic, ranges, matching |
+| [lld/forwarding.md](lld/forwarding.md) | Calls made and caught by a method's type encoding, `NSInvocation`, messages that no method answers, `NSProxy` |
+| [lld/key-value.md](lld/key-value.md) | How a class has a key, paths, collections as properties, the class made for observing, the order of a change |
 | [lld/by-name.md](lld/by-name.md) | The table of what exists by name, its answers, how a class leaves it |

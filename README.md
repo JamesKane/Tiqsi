@@ -6,7 +6,8 @@ Foundation and CoreFoundation in Objective-C and C, from one source that is buil
 `libobjc2` for FreeBSD programs, and as Mach-O libraries on an Apple-ABI runtime for unmodified macOS programs.
 *Tiqsi* is Quechua for foundation.
 
-Built are the two libraries' frame, constant strings, and the tests and checks that everything later stands on.
+Built are the object model, strings, data, collections, the run loop, files, preferences, locales, key-value coding and
+observing, invocations and undo. What else programs import exists by name ([docs/roadmap.md](docs/roadmap.md) has the order).
 `tools/dev test` builds and tests what the system it runs on can. The documents:
 
 | Document | Contents |

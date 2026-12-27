@@ -87,4 +87,4 @@ process that reads what the first one wrote.
 ## 8. Open items
 
 1. Managed preferences are not read, so no value is forced.
-2. Observing a key of the defaults comes with key-value observing (M8).
+2. An observer of a key ([key-value §5](key-value.md)) is told of changes by the same `NSUserDefaults` only.

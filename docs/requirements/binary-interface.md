@@ -144,7 +144,8 @@ A session service is optional: without it the class works inside the process and
 4. **A Swift object behind a CoreFoundation instance** (§6): held by reference and released in the finaliser,
    laid out to begin as a CoreFoundation object, or stored in C. None is tried. The choice is Otorongo's; the
    interface must allow the first and the third.
-5. **`NSInvocation`** needs libffi or code of our own for each instruction set and calling convention.
+5. **`NSInvocation`** calls and is called through libffi ([forwarding §1](../lld/forwarding.md)). A Mach-O program finds it as
+   `/usr/lib/libffi.dylib`, which the personality has to supply.
 6. **Tagged pointers** for small numbers, dates and strings are Apple's optimisation, not a part of the compiled
    interface of a Mach-O program. In the ELF build the compiler makes them for short constant strings (§4), and
    there they are required. Beyond that they are not required; whether they are worth having is not measured.

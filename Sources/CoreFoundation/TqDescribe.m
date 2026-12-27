@@ -21,7 +21,7 @@ NSString *const NSStringEncodingErrorKey = @"NSStringEncoding";
 #pragma clang diagnostic ignored "-Wobjc-protocol-method-implementation"
 
 @implementation NSObject (TqDescribe)
-- (NSString *)description { return [NSString stringWithFormat:@"<%s: %p>", object_getClassName(self), (void *)self]; }
+- (NSString *)description { return [NSString stringWithFormat:@"<%s: %p>", class_getName([self class]), (void *)self]; }
 - (NSString *)debugDescription { return [self description]; }
 + (NSString *)description { return [NSString stringWithUTF8String:class_getName(self)]; }
 + (NSString *)debugDescription { return [self description]; }

@@ -4,6 +4,7 @@
 #import <Foundation/NSData.h>
 #import <Foundation/NSDictionary.h>
 #import <Foundation/NSException.h>
+#import <Foundation/NSKeyValueObserving.h>
 #import <Foundation/NSPathUtilities.h>
 #import <Foundation/NSPropertyList.h>
 #import <Foundation/NSString.h>
@@ -113,13 +114,30 @@ static CFStringRef domain_named(NSString *name) {
 /* ---- Values */
 
 - (id)objectForKey:(NSString *)key { return [(id)CFPreferencesCopyAppValue((CFStringRef)key, (CFStringRef)_tq_name) autorelease]; }
+
+/* It announces its changes itself, and only those of a value that is there now. */
++ (BOOL)automaticallyNotifiesObserversForKey:(NSString *)key {
+    (void)key;
+    return NO;
+}
+- (bool)tq_announces:(NSString *)key as:(id)value {
+    if (![self respondsToSelector:@selector(observationInfo)] || ![self observationInfo]) /* it is Foundation's */
+        return false;
+    id now = [self objectForKey:key];
+    return now != value && ![now isEqual:value];
+}
 - (void)tq_changed { [[NSNotificationCenter defaultCenter] postNotificationName:NSUserDefaultsDidChangeNotification object:self]; }
 - (void)setObject:(id)value forKey:(NSString *)key {
     if (!key)
         return;
     if (value && !CFPropertyListIsValid((CFPropertyListRef)value, kCFPropertyListBinaryFormat_v1_0))
         [NSException raise:NSInvalidArgumentException format:@"Attempt to insert non-property list object %@ for key %@", value, key];
+    bool announces = [self tq_announces:key as:value];
+    if (announces)
+        [self willChangeValueForKey:key];
     CFPreferencesSetAppValue((CFStringRef)key, (CFPropertyListRef)value, (CFStringRef)_tq_name);
+    if (announces)
+        [self didChangeValueForKey:key];
     [self tq_changed];
 }
 - (void)removeObjectForKey:(NSString *)key { [self setObject:nil forKey:key]; }
@@ -182,8 +200,17 @@ static CFStringRef domain_named(NSString *name) {
 /* ---- Domains */
 
 - (void)registerDefaults:(NSDictionary *)defaults {
-    if (defaults)
-        TqRegister((CFDictionaryRef)defaults);
+    if (!defaults)
+        return;
+    NSMutableArray *announced = [NSMutableArray array];
+    for (NSString *key in defaults)
+        if ([self tq_announces:key as:[defaults objectForKey:key]] && ![self objectForKey:key])
+            [announced addObject:key];
+    for (NSString *key in announced)
+        [self willChangeValueForKey:key];
+    TqRegister((CFDictionaryRef)defaults);
+    for (NSString *key in announced)
+        [self didChangeValueForKey:key];
 }
 - (void)addSuiteNamed:(NSString *)name {
     if (name)

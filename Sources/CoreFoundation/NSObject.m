@@ -49,9 +49,12 @@
 + (Class)class { return self; }
 - (Class)class { return object_getClass(self); }
 + (Class)superclass { return class_getSuperclass(self); }
-- (Class)superclass { return class_getSuperclass(object_getClass(self)); }
+- (Class)superclass { return class_getSuperclass([self class]); }
 
-- (BOOL)isMemberOfClass:(Class)aClass { return object_getClass(self) == aClass; }
+- (id)forwardingTargetForSelector:(SEL)selector { (void)selector; return nil; }
++ (id)forwardingTargetForSelector:(SEL)selector { (void)selector; return nil; }
+
+- (BOOL)isMemberOfClass:(Class)aClass { return [self class] == aClass; }
 
 - (BOOL)isKindOfClass:(Class)aClass {
     for (Class class = object_getClass(self); class; class = class_getSuperclass(class))
@@ -113,40 +116,17 @@ static id load_weak(id object) {
     return [object retainCount] > 0 && [object retainWeakReference] ? object : nil;
 }
 
-/* The runtime asks for a method to call, also for a class alone, with no receiver. Where there is one the
-   exception is raised here: a method that returns a structure would have its arguments in other places. */
-static id not_recognized(id receiver, SEL selector) {
-    [receiver doesNotRecognizeSelector:selector];
-    return nil;
-}
-
-static IMP forward(id receiver, SEL selector) {
-    if (receiver)
-        [receiver doesNotRecognizeSelector:selector];
-    return (IMP)not_recognized;
-}
-
 void TqSetRuntimeHooks(void) {
     _objc_weak_load = load_weak;
-    __objc_msg_forward2 = forward;
+    TqSetForwarding();
     TqSetExceptionHooks();
     TqCompleteBlocks();
 }
 
 #else
 
-static void not_recognized(id receiver, SEL selector) {
-    [receiver doesNotRecognizeSelector:selector];
-}
-
-/* For a method that returns a structure by a pointer, which comes first. */
-static void not_recognized_stret(void *result, id receiver, SEL selector) {
-    (void)result;
-    [receiver doesNotRecognizeSelector:selector];
-}
-
 __attribute__((constructor)) void TqSetRuntimeHooks(void) {
-    objc_setForwardHandler((void *)not_recognized, (void *)not_recognized_stret);
+    TqSetForwarding();
     TqSetExceptionHooks();
     TqCompleteBlocks();
 }
@@ -164,7 +144,7 @@ __attribute__((constructor)) void TqSetRuntimeHooks(void) {
 @implementation NSObject (TqCommon)
 
 - (void)doesNotRecognizeSelector:(SEL)aSelector {
-    TqRaise(TqInvalidArgument, "-[%s %s]: unrecognized selector sent to instance %p", object_getClassName(self),
+    TqRaise(TqInvalidArgument, "-[%s %s]: unrecognized selector sent to instance %p", class_getName([self class]),
             aSelector ? sel_getName(aSelector) : "(null selector)", (void *)self);
 }
 

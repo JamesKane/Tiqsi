@@ -2,7 +2,7 @@
 
 # Key-value coding, observing and forwarding
 
-Status: designed, not built
+Status: built, except `NSPredicate` and `NSOperation`, which stand on it
 
 The parts of Foundation that work on a program's own classes through the runtime. Serves tier 3's key-value coding
 and observing, `NSInvocation` and `NSUndoManager`, and is what `NSPredicate`, `NSSortDescriptor` and `NSOperation`
@@ -44,7 +44,7 @@ the forwarding hook alone, is behind the runtime header ([binary interface §1](
 | | ELF, `libobjc2` | Mach-O |
 |---|---|---|
 | The hook | A function that is given the receiver and the selector, and returns an implementation | One function that is jumped to with the message's registers as they were |
-| What we supply | An implementation made by libffi for the signature | An entry in assembly for each instruction set, which saves the registers into the invocation |
+| What we supply | An implementation made by libffi for the signature | An entry in assembly for each instruction set, which keeps the registers, asks for that same implementation, and jumps to it |
 
 - Above the hook both are one path: `forwardingTargetForSelector:`, `methodSignatureForSelector:`,
   `forwardInvocation:`, `doesNotRecognizeSelector:`.
@@ -56,6 +56,13 @@ the forwarding hook alone, is behind the runtime header ([binary interface §1](
 `NSUndoManager` records invocations. `prepareWithInvocationTarget:` answers a proxy that catches the next message by
 §4. A group closes at the end of a pass of the run loop, by an observer of it ([run loop](run-loop.md)). Otorongo's
 tests of `OtoUndo` describe it, where the oracle agrees.
+
+- Every action lies in a group, and a group in another or on one of two lists, to undo and to redo. While one is undone, a new
+  group takes what is registered, for the other list.
+- **A target is held weakly:** what is left to undo for one that has ended does nothing. Apple's calls it all the same. Objects and
+  the arguments of an invocation are retained.
+- The name belongs to the outermost group, and goes over to the redo.
+- Which notices are posted, in what order, and the texts of the exceptions are Apple's.
 
 ## 6. Low-level designs
 
@@ -69,7 +76,5 @@ tests of `OtoUndo` describe it, where the oracle agrees.
 
 ## 7. Open items
 
-1. **libffi is the owner's to confirm** ([roadmap §5](../roadmap.md)). In the personality it must be in the runtime
-   bundle.
-2. An implementation that libffi makes for the ELF hook needs memory that is written and then run. Which of
-   libffi's ways FreeBSD permits is for `forwarding`.
+1. In the personality, libffi must be in the runtime bundle.
+2. Transformers that read archives, and a sort descriptor from an archive, come with the archives (M11).

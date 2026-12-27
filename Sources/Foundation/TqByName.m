@@ -3,7 +3,6 @@
 #include "../CoreFoundation/TqByName.h"
 
 TQ_NAMED NSString *const NSBundleResourceRequestLowDiskSpaceNotification = @"NSBundleResourceRequestLowDiskSpaceNotification";
-TQ_NAMED NSString *const NSKeyValueChangeNewKey = @"new";
 TQ_NAMED NSString *const NSKeyedArchiveRootObjectKey = @"root";
 TQ_NAMED NSString *const NSMetadataItemFSContentChangeDateKey = @"kMDItemFSContentChangeDate";
 TQ_NAMED NSString *const NSMetadataItemFSNameKey = @"kMDItemFSName";
@@ -26,7 +25,6 @@ TQ_NAMED NSString *const NSProgressKindFile = @"NSProgressKindFile";
 TQ_NAMED NSString *const NSURLErrorDomain = @"NSURLErrorDomain";
 TQ_NAMED NSString *const NSURLErrorFailingURLPeerTrustErrorKey = @"NSURLErrorFailingURLPeerTrustErrorKey";
 TQ_NAMED NSString *const NSURLErrorFailingURLStringErrorKey = @"NSErrorFailingURLStringKey";
-TQ_NAMED NSString *const NSUndefinedKeyException = @"NSUnknownKeyException";
 TQ_NAMED NSString *const NSUserActivityTypeBrowsingWeb = @"NSUserActivityTypeBrowsingWeb";
 TQ_NAMED NSString *const NSUserNotificationDefaultSoundName = @"DefaultSoundName";
 TQ_NAMED const float NSURLSessionTaskPriorityHigh = 0.75;
@@ -1633,42 +1631,6 @@ TQ_PUBLIC_CLASS @interface NSScriptObjectSpecifier : NSObject
 }
 @end
 
-TQ_PUBLIC_CLASS @interface NSSortDescriptor : NSObject
-@end
-@implementation NSSortDescriptor
-+ (id)sortDescriptorWithKey:(id)a ascending:(BOOL)b {
-    static bool said;
-    TqMissing("+[NSSortDescriptor sortDescriptorWithKey:ascending:]", &said);
-    return 0;
-}
-+ (id)sortDescriptorWithKey:(id)a ascending:(BOOL)b selector:(SEL)c {
-    static bool said;
-    TqMissing("+[NSSortDescriptor sortDescriptorWithKey:ascending:selector:]", &said);
-    return 0;
-}
-- (BOOL)ascending {
-    static bool said;
-    TqMissing("-[NSSortDescriptor ascending]", &said);
-    return 0;
-}
-- (id)initWithCoder:(id)a {
-    static bool said;
-    TqMissing("-[NSSortDescriptor initWithCoder:]", &said);
-    [self release];
-    return 0;
-}
-- (id)key {
-    static bool said;
-    TqMissing("-[NSSortDescriptor key]", &said);
-    return 0;
-}
-- (SEL)selector {
-    static bool said;
-    TqMissing("-[NSSortDescriptor selector]", &said);
-    return 0;
-}
-@end
-
 TQ_PUBLIC_CLASS @interface NSTask : NSObject
 @end
 @implementation NSTask
@@ -2173,72 +2135,6 @@ TQ_PUBLIC_CLASS @interface NSURLSessionWebSocketMessage : NSObject
 }
 @end
 
-TQ_PUBLIC_CLASS @interface NSUndoManager : NSObject
-@end
-@implementation NSUndoManager
-- (void)beginUndoGrouping {
-    static bool said;
-    TqMissing("-[NSUndoManager beginUndoGrouping]", &said);
-}
-- (BOOL)canRedo {
-    static bool said;
-    TqMissing("-[NSUndoManager canRedo]", &said);
-    return 0;
-}
-- (BOOL)canUndo {
-    static bool said;
-    TqMissing("-[NSUndoManager canUndo]", &said);
-    return 0;
-}
-- (void)disableUndoRegistration {
-    static bool said;
-    TqMissing("-[NSUndoManager disableUndoRegistration]", &said);
-}
-- (void)enableUndoRegistration {
-    static bool said;
-    TqMissing("-[NSUndoManager enableUndoRegistration]", &said);
-}
-- (void)endUndoGrouping {
-    static bool said;
-    TqMissing("-[NSUndoManager endUndoGrouping]", &said);
-}
-- (BOOL)isUndoRegistrationEnabled {
-    static bool said;
-    TqMissing("-[NSUndoManager isUndoRegistrationEnabled]", &said);
-    return 0;
-}
-- (void)redo {
-    static bool said;
-    TqMissing("-[NSUndoManager redo]", &said);
-}
-- (id)redoActionName {
-    static bool said;
-    TqMissing("-[NSUndoManager redoActionName]", &said);
-    return 0;
-}
-- (void)removeAllActions {
-    static bool said;
-    TqMissing("-[NSUndoManager removeAllActions]", &said);
-}
-- (void)removeAllActionsWithTarget:(id)a {
-    static bool said;
-    TqMissing("-[NSUndoManager removeAllActionsWithTarget:]", &said);
-}
-- (void)setActionName:(id)a {
-    static bool said;
-    TqMissing("-[NSUndoManager setActionName:]", &said);
-}
-- (void)undo {
-    static bool said;
-    TqMissing("-[NSUndoManager undo]", &said);
-}
-- (id)undoActionName {
-    static bool said;
-    TqMissing("-[NSUndoManager undoActionName]", &said);
-    return 0;
-}
-@end
-
 TQ_PUBLIC_CLASS @interface NSUniqueIDSpecifier : NSScriptObjectSpecifier
 @end
 @implementation NSUniqueIDSpecifier
@@ -2482,40 +2378,6 @@ TQ_PUBLIC_CLASS @interface NSUserNotificationCenter : NSObject
 - (void)setDelegate:(id)a {
     static bool said;
     TqMissing("-[NSUserNotificationCenter setDelegate:]", &said);
-}
-@end
-
-TQ_PUBLIC_CLASS @interface NSValueTransformer : NSObject
-@end
-@implementation NSValueTransformer
-+ (BOOL)allowsReverseTransformation {
-    static bool said;
-    TqMissing("+[NSValueTransformer allowsReverseTransformation]", &said);
-    return 0;
-}
-+ (void)setValueTransformer:(id)a forName:(id)b {
-    static bool said;
-    TqMissing("+[NSValueTransformer setValueTransformer:forName:]", &said);
-}
-+ (Class)transformedValueClass {
-    static bool said;
-    TqMissing("+[NSValueTransformer transformedValueClass]", &said);
-    return 0;
-}
-+ (id)valueTransformerForName:(id)a {
-    static bool said;
-    TqMissing("+[NSValueTransformer valueTransformerForName:]", &said);
-    return 0;
-}
-- (id)reverseTransformedValue:(id)a {
-    static bool said;
-    TqMissing("-[NSValueTransformer reverseTransformedValue:]", &said);
-    return 0;
-}
-- (id)transformedValue:(id)a {
-    static bool said;
-    TqMissing("-[NSValueTransformer transformedValue:]", &said);
-    return 0;
 }
 @end
 

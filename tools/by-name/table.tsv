@@ -15,7 +15,6 @@ class	Foundation	NSFormatter : NSObject
 class	Foundation	NSHTTPURLResponse : NSURLResponse	
 class	Foundation	NSHost : NSObject	
 class	Foundation	NSISO8601DateFormatter : NSFormatter	
-class	CoreFoundation	NSInvocation : NSObject	
 class	Foundation	NSItemProvider : NSObject	
 class	Foundation	NSJSONSerialization : NSObject	
 class	Foundation	NSKeyedArchiver : NSCoder	
@@ -36,7 +35,6 @@ class	Foundation	NSScanner : NSObject
 class	Foundation	NSScriptClassDescription : NSClassDescription	
 class	Foundation	NSScriptCommand : NSObject	
 class	Foundation	NSScriptObjectSpecifier : NSObject	
-class	Foundation	NSSortDescriptor : NSObject	
 class	Foundation	NSTask : NSObject	
 class	Foundation	NSURLComponents : NSObject	
 class	Foundation	NSURLConnection : NSObject	
@@ -48,7 +46,6 @@ class	Foundation	NSURLResponse : NSObject
 class	Foundation	NSURLSession : NSObject	
 class	Foundation	NSURLSessionConfiguration : NSObject	
 class	Foundation	NSURLSessionWebSocketMessage : NSObject	
-class	Foundation	NSUndoManager : NSObject	
 class	Foundation	NSUniqueIDSpecifier : NSScriptObjectSpecifier	
 class	Foundation	NSUnit : NSObject	
 class	Foundation	NSUnitDuration : NSDimension	
@@ -56,7 +53,6 @@ class	Foundation	NSUserActivity : NSObject
 class	Foundation	NSUserNotification : NSObject	
 class	Foundation	NSUserNotificationAction : NSObject	
 class	Foundation	NSUserNotificationCenter : NSObject	
-class	Foundation	NSValueTransformer : NSObject	
 class	Foundation	NSXPCConnection : NSObject	
 class	Foundation	NSXPCInterface : NSObject	
 method	NSAffineTransform	+ (id)transform	missing
@@ -175,18 +171,6 @@ method	NSHost	- (id)name	missing
 method	NSISO8601DateFormatter	- (id)dateFromString:(id)a	missing
 method	NSISO8601DateFormatter	- (void)setTimeZone:(id)a	missing
 method	NSISO8601DateFormatter	- (id)stringFromDate:(id)a	missing
-method	NSInvocation	+ (id)invocationWithMethodSignature:(id)a	missing
-method	NSInvocation	- (void)getArgument:(void *)a atIndex:(NSInteger)b	missing
-method	NSInvocation	- (void)getReturnValue:(void *)a	missing
-method	NSInvocation	- (void)invoke	missing
-method	NSInvocation	- (void)invokeWithTarget:(id)a	missing
-method	NSInvocation	- (id)methodSignature	missing
-method	NSInvocation	- (void)retainArguments	missing
-method	NSInvocation	- (SEL)selector	missing
-method	NSInvocation	- (void)setArgument:(void *)a atIndex:(NSInteger)b	missing
-method	NSInvocation	- (void)setSelector:(SEL)a	missing
-method	NSInvocation	- (void)setTarget:(id)a	missing
-method	NSInvocation	- (id)target	missing
 method	NSItemProvider	- (id)initWithContentsOfURL:(id)a	missing
 method	NSItemProvider	- (id)loadDataRepresentationForTypeIdentifier:(id)a completionHandler:(id)b	missing (TqAnswerLater(b, 2), nil)
 method	NSItemProvider	- (id)registeredTypeIdentifiers	missing
@@ -362,12 +346,6 @@ method	NSScriptObjectSpecifier	- (id)descriptor	missing
 method	NSScriptObjectSpecifier	- (id)initWithCoder:(id)a	missing
 method	NSScriptObjectSpecifier	- (id)key	missing
 method	NSScriptObjectSpecifier	- (void)setKey:(id)a	missing
-method	NSSortDescriptor	+ (id)sortDescriptorWithKey:(id)a ascending:(BOOL)b	missing
-method	NSSortDescriptor	+ (id)sortDescriptorWithKey:(id)a ascending:(BOOL)b selector:(SEL)c	missing
-method	NSSortDescriptor	- (BOOL)ascending	missing
-method	NSSortDescriptor	- (id)initWithCoder:(id)a	missing
-method	NSSortDescriptor	- (id)key	missing
-method	NSSortDescriptor	- (SEL)selector	missing
 method	NSTask	+ (id)launchedTaskWithExecutableURL:(id)a arguments:(id)b error:(NSError **)c terminationHandler:(id)d	missing
 method	NSTask	+ (id)launchedTaskWithLaunchPath:(id)a arguments:(id)b	missing
 method	NSTask	- (id)arguments	missing
@@ -480,20 +458,6 @@ method	NSURLSessionWebSocketMessage	- (id)initWithData:(id)a	missing
 method	NSURLSessionWebSocketMessage	- (id)initWithString:(id)a	missing
 method	NSURLSessionWebSocketMessage	- (id)string	missing
 method	NSURLSessionWebSocketMessage	- (NSInteger)type	missing
-method	NSUndoManager	- (void)beginUndoGrouping	missing
-method	NSUndoManager	- (BOOL)canRedo	missing
-method	NSUndoManager	- (BOOL)canUndo	missing
-method	NSUndoManager	- (void)disableUndoRegistration	missing
-method	NSUndoManager	- (void)enableUndoRegistration	missing
-method	NSUndoManager	- (void)endUndoGrouping	missing
-method	NSUndoManager	- (BOOL)isUndoRegistrationEnabled	missing
-method	NSUndoManager	- (void)redo	missing
-method	NSUndoManager	- (id)redoActionName	missing
-method	NSUndoManager	- (void)removeAllActions	missing
-method	NSUndoManager	- (void)removeAllActionsWithTarget:(id)a	missing
-method	NSUndoManager	- (void)setActionName:(id)a	missing
-method	NSUndoManager	- (void)undo	missing
-method	NSUndoManager	- (id)undoActionName	missing
 method	NSUniqueIDSpecifier	- (id)initWithContainerClassDescription:(id)a containerSpecifier:(id)b key:(id)c uniqueID:(id)d	missing
 method	NSUniqueIDSpecifier	- (void)setUniqueID:(id)a	missing
 method	NSUniqueIDSpecifier	- (id)uniqueID	missing
@@ -543,12 +507,6 @@ method	NSUserNotificationCenter	- (void)deliveredNotifications	missing
 method	NSUserNotificationCenter	- (void)removeAllDeliveredNotifications	missing
 method	NSUserNotificationCenter	- (void)removeDeliveredNotification:(id)a	missing
 method	NSUserNotificationCenter	- (void)setDelegate:(id)a	missing
-method	NSValueTransformer	+ (BOOL)allowsReverseTransformation	missing
-method	NSValueTransformer	+ (void)setValueTransformer:(id)a forName:(id)b	missing
-method	NSValueTransformer	+ (Class)transformedValueClass	missing
-method	NSValueTransformer	+ (id)valueTransformerForName:(id)a	missing
-method	NSValueTransformer	- (id)reverseTransformedValue:(id)a	missing
-method	NSValueTransformer	- (id)transformedValue:(id)a	missing
 method	NSXPCConnection	- (void)activate	missing
 method	NSXPCConnection	- (id)initWithMachServiceName:(id)a options:(NSUInteger)b	missing
 method	NSXPCConnection	- (id)initWithServiceName:(id)a	missing
@@ -585,7 +543,6 @@ function	CoreFoundation	void *CFUserNotificationCreate(CFAllocatorRef a, CFTimeI
 function	CoreFoundation	SInt32 CFUserNotificationDisplayAlert(CFTimeInterval a, CFOptionFlags b, CFURLRef c, CFURLRef d, CFURLRef e, CFStringRef f, CFStringRef g, CFStringRef h, CFStringRef i, CFStringRef j, CFOptionFlags *k)	missing -1
 function	CoreFoundation	SInt32 CFUserNotificationReceiveResponse(void *a, CFTimeInterval b, CFOptionFlags *c)	missing -1
 constant	Foundation	NSBundleResourceRequestLowDiskSpaceNotification	NSBundleResourceRequestLowDiskSpaceNotification
-constant	Foundation	NSKeyValueChangeNewKey	new
 constant	Foundation	NSKeyedArchiveRootObjectKey	root
 constant	Foundation	NSMetadataItemFSContentChangeDateKey	kMDItemFSContentChangeDate
 constant	Foundation	NSMetadataItemFSNameKey	kMDItemFSName
@@ -608,7 +565,6 @@ constant	Foundation	NSProgressKindFile	NSProgressKindFile
 constant	Foundation	NSURLErrorDomain	NSURLErrorDomain
 constant	Foundation	NSURLErrorFailingURLPeerTrustErrorKey	NSURLErrorFailingURLPeerTrustErrorKey
 constant	Foundation	NSURLErrorFailingURLStringErrorKey	NSErrorFailingURLStringKey
-constant	Foundation	NSUndefinedKeyException	NSUnknownKeyException
 constant	Foundation	NSUserActivityTypeBrowsingWeb	NSUserActivityTypeBrowsingWeb
 constant	Foundation	NSUserNotificationDefaultSoundName	DefaultSoundName
 constant	CoreFoundation	kCFUserNotificationAlertHeaderKey	AlertHeader

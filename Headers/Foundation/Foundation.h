@@ -23,9 +23,13 @@
 #import <Foundation/NSHashTable.h>
 #import <Foundation/NSIndexPath.h>
 #import <Foundation/NSIndexSet.h>
+#import <Foundation/NSInvocation.h>
+#import <Foundation/NSKeyValueCoding.h>
+#import <Foundation/NSKeyValueObserving.h>
 #import <Foundation/NSLocale.h>
 #import <Foundation/NSLock.h>
 #import <Foundation/NSMapTable.h>
+#import <Foundation/NSMethodSignature.h>
 #import <Foundation/NSNotification.h>
 #import <Foundation/NSNull.h>
 #import <Foundation/NSObjCRuntime.h>
@@ -36,9 +40,11 @@
 #import <Foundation/NSPointerFunctions.h>
 #import <Foundation/NSProcessInfo.h>
 #import <Foundation/NSPropertyList.h>
+#import <Foundation/NSProxy.h>
 #import <Foundation/NSRange.h>
 #import <Foundation/NSRunLoop.h>
 #import <Foundation/NSSet.h>
+#import <Foundation/NSSortDescriptor.h>
 #import <Foundation/NSStream.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSThread.h>
@@ -46,8 +52,10 @@
 #import <Foundation/NSTimer.h>
 #import <Foundation/NSURL.h>
 #import <Foundation/NSUUID.h>
+#import <Foundation/NSUndoManager.h>
 #import <Foundation/NSUserDefaults.h>
 #import <Foundation/NSValue.h>
+#import <Foundation/NSValueTransformer.h>
 #import <Foundation/NSZone.h>
 
 #endif

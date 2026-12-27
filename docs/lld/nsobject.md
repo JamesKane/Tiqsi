@@ -2,10 +2,10 @@
 
 # NSObject and the autorelease pool
 
-Status: partly built
+Status: built
 
 Which build defines how much of `NSObject`. Details [libraries §6](../designs/libraries.md); answers
-[binary interface §10](../requirements/binary-interface.md) item 2. What this document gives to M2 is built: `NSObject.m` and
+[binary interface §10](../requirements/binary-interface.md) item 2. In `NSObject.m` and
 `Sources/Foundation/NSAutoreleasePool.m`.
 
 ## 1. The division
@@ -14,12 +14,12 @@ Which build defines how much of `NSObject`. Details [libraries §6](../designs/l
 |---|---|---|
 | Making, counting, class, equality, `performSelector:` and its two forms, `methodForSelector:`, conforming | Ours, in the class | The runtime's |
 | `doesNotRecognizeSelector:` | Ours | **Ours, in a category:** the runtime's ends the process, and Foundation's raises `NSInvalidArgumentException` |
-| `description`, `debugDescription` | Ours, from M3 | Ours, in the same category |
-| `forwardingTargetForSelector:` | Ours, from M8 | The method is the runtime's. **Calling it and sending the message on is ours,** from M8: it passes all the arguments, which needs the code of `dynamic` |
-| `methodSignatureForSelector:`, `forwardInvocation:` | Ours, from M8 | Ours, in the same category |
+| `description`, `debugDescription` | Ours | Ours, in the same category |
+| `forwardingTargetForSelector:` | Ours | The method is the runtime's. **Calling it and sending the message on is ours** ([forwarding §3](forwarding.md)) |
+| `methodSignatureForSelector:`, `forwardInvocation:` | Ours | Ours, in the category `TqForwarding` |
 | What Foundation adds: `className`, key-value coding, delayed performs and the rest | Categories in the file of their subject, the same in both | The same |
 
-- **A method that is ours in both builds is in one category, `NSObject (TqCommon)`,** compiled twice. What only ELF has is in
+- **A method that is ours in both builds is in a category,** compiled twice. What only ELF has is in
   the class's `@implementation`, under `TQ_DEFINES_NSOBJECT`.
 - On Mach-O the category replaces methods of a class in another image. The runtime applies it when CoreFoundation is loaded,
   before any code of a program. Only `doesNotRecognizeSelector:`, `description`, `debugDescription`,
@@ -41,15 +41,15 @@ surveyed programs override the latter.
 
 ## 3. A message that no one answers
 
-`class_getMethodImplementation` and a message send end in the runtime's forwarding hook. Until M8 it sends
-`doesNotRecognizeSelector:` and never returns, so it needs no assembly:
+`class_getMethodImplementation` and a message send end in the runtime's forwarding hook, which is ours in both builds:
 
 | Build | Set by |
 |---|---|
-| ELF | `__objc_msg_forward2`. It raises itself if there is a receiver: a method that returns a structure has its arguments in other places, so one function could not serve both. For a class alone it answers a function |
-| Mach-O | `objc_setForwardHandler`, with one function for each place of the arguments |
+| ELF | `__objc_msg_forward2`, and `objc_proxy_lookup` for `forwardingTargetForSelector:` |
+| Mach-O | `objc_setForwardHandler`, with one entry in assembly for each place of the arguments |
 
-A trial shows both raising an exception that the caller catches. The reason is Apple's text:
+What happens then is in [forwarding §3](forwarding.md). It ends in `doesNotRecognizeSelector:` if nobody takes the message.
+Both raise an exception that the caller catches. The reason is Apple's text:
 `-[NSObject length]: unrecognized selector sent to instance 0x…`, and with `+` and `class` for a class.
 
 ## 4. The autorelease pool

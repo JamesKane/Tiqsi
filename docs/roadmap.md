@@ -182,7 +182,6 @@ Each has a recommendation, which the designs assume. A different answer changes 
 |---|---|---|---|
 | A Mac with macOS 15 for each instruction set ([oracle §8](requirements/oracle.md)) | M7 | Find them before the first release | Tests admitted on a newer release stay marked until then, and a release fixes behaviour |
 | The project's and the libraries' names ([overview §7](requirements/overview.md)) | M7 | Keep Tiqsi | An ELF library's name cannot change after a release |
-| Calls for `NSInvocation` ([binary interface §10](requirements/binary-interface.md)) | M8 | libffi | [dynamic §4](designs/dynamic.md) |
 | The transport of `NSURLSession` ([surface §7](requirements/surface.md)) | M10 | libcurl, linked dynamically | [URL loading §3](designs/url-loading.md) |
 
 ## 6. Risks, by the milestone that settles them

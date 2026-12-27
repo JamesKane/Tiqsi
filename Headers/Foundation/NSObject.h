@@ -13,7 +13,7 @@ typedef struct _NSZone NSZone;
 #include <objc/NSObject.h>
 #else
 
-@class NSString, Protocol;
+@class NSInvocation, NSMethodSignature, NSString, Protocol;
 
 @protocol NSObject
 - (BOOL)isEqual:(id)object;
@@ -62,11 +62,17 @@ __attribute__((objc_root_class))
 + (IMP)instanceMethodForSelector:(SEL)aSelector;
 - (BOOL)allowsWeakReference;
 - (BOOL)retainWeakReference;
+- (id)forwardingTargetForSelector:(SEL)aSelector;
 @end
 
 /* Ours in both builds (docs/lld/nsobject.md §1). */
 @interface NSObject (TqCommon)
 - (void)doesNotRecognizeSelector:(SEL)aSelector;
+@end
+@interface NSObject (TqForwarding)
+- (void)forwardInvocation:(NSInvocation *)anInvocation;
+- (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector;
++ (NSMethodSignature *)instanceMethodSignatureForSelector:(SEL)aSelector;
 @end
 @interface NSObject (TqDescribe)
 + (NSString *)description;

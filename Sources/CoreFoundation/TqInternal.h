@@ -125,6 +125,7 @@ UniChar TqSendCharacterAtIndex(CFTypeRef string, CFIndex index);
 /* The hooks of the runtime (docs/lld/nsobject.md §5). Called before any code of a program can run. */
 void TqSetRuntimeHooks(void);
 void TqSetExceptionHooks(void);
+void TqSetForwarding(void);
 void TqCompleteBlocks(void);
 
 #ifdef __OBJC__

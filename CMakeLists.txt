@@ -4,7 +4,7 @@
 # tools/dev calls it; TQ_CONFIGURATION is oracle, macho or elf.
 cmake_minimum_required(VERSION 3.25)
 # C++ is for tests alone: an exception must pass its frames (docs/lld/exceptions.md §6).
-project(Tiqsi VERSION 0.1 LANGUAGES C OBJC CXX OBJCXX)
+project(Tiqsi VERSION 0.1 LANGUAGES C OBJC CXX OBJCXX ASM)
 
 set(TQ_CONFIGURATION "" CACHE STRING "oracle, macho or elf")
 if(NOT TQ_CONFIGURATION MATCHES "^(oracle|macho|elf)$")
@@ -61,10 +61,18 @@ if(NOT TQ_CONFIGURATION STREQUAL "oracle")
     endif()
 endif()
 
+# libffi, which TqCall.c alone sees (docs/lld/forwarding.md §1). On a Mac it is the system's, in the SDK.
+if(TQ_CONFIGURATION STREQUAL "macho")
+    set(FFI_LIBRARY ffi)
+elseif(TQ_CONFIGURATION STREQUAL "elf")
+    find_path(FFI_INCLUDE ffi.h REQUIRED)
+    find_library(FFI_LIBRARY ffi REQUIRED)
+endif()
+
 # ---- The libraries
 
 if(NOT TQ_CONFIGURATION STREQUAL "oracle")
-    file(GLOB CF_SOURCES CONFIGURE_DEPENDS Sources/CoreFoundation/*.c Sources/CoreFoundation/*.m
+    file(GLOB CF_SOURCES CONFIGURE_DEPENDS Sources/CoreFoundation/*.c Sources/CoreFoundation/*.m Sources/CoreFoundation/*.S
         Sources/unicode/*.c Sources/apache/*.c Sources/Platform/*.c)
     file(GLOB FOUNDATION_SOURCES CONFIGURE_DEPENDS Sources/Foundation/*.c Sources/Foundation/*.m)
     add_library(CoreFoundation SHARED ${CF_SOURCES})
@@ -75,7 +83,10 @@ if(NOT TQ_CONFIGURATION STREQUAL "oracle")
         target_compile_options(${library} PRIVATE -fvisibility=hidden)
     endforeach()
     target_link_libraries(Foundation PUBLIC CoreFoundation)
-    target_link_libraries(CoreFoundation PRIVATE ${ICU_LIBRARIES})
+    target_link_libraries(CoreFoundation PRIVATE ${ICU_LIBRARIES} ${FFI_LIBRARY})
+    if(FFI_INCLUDE)
+        set_source_files_properties(Sources/CoreFoundation/TqCall.c PROPERTIES COMPILE_OPTIONS "-I${FFI_INCLUDE}")
+    endif()
     set_source_files_properties(Sources/Platform/TqICU.c PROPERTIES COMPILE_OPTIONS "-I${ICU_INCLUDE};${ICU_OPTIONS}")
 
     if(TQ_CONFIGURATION STREQUAL "macho")

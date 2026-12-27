@@ -3,7 +3,7 @@
 Foundation and CoreFoundation in Objective-C and C, one source built twice: ELF on `libobjc2` for FreeBSD, and
 Mach-O on an Apple-ABI runtime for unmodified macOS programs. **Built: the frame, the harness,
 constant strings, the object model, strings and data, collections, errors, notices, attributed strings, threads, the run loop, streams, files,
-property lists, bundles, preferences, locales and calendars, and every other surveyed symbol by name; the `Status:` line of each document says what else.** Read [docs/README.md](docs/README.md) (the index and the rules for
+property lists, bundles, preferences, locales and calendars, key-value coding and observing, invocations and forwarding, undo, and every other surveyed symbol by name; the `Status:` line of each document says what else.** Read [docs/README.md](docs/README.md) (the index and the rules for
 documents), then [docs/requirements/overview.md](docs/requirements/overview.md). The order of the work is
 [docs/roadmap.md](docs/roadmap.md).
 
@@ -61,6 +61,6 @@ test` runs in a container on the Mac.
 
 ## What comes next
 
-M8 ([roadmap §2](docs/roadmap.md)): its low-level designs `key-value` and `forwarding`, then its code. A milestone that builds a class takes its
+M9 ([roadmap §2](docs/roadmap.md)): its low-level designs `operations`, `processes`, `predicates` and `local-ports`, then its code. A milestone that builds a class takes its
 lines out of `tools/by-name/table.tsv` ([by-name §6](docs/lld/by-name.md)). A file of another project is read only if [docs/requirements/sources.tsv](docs/requirements/sources.tsv) gives it a
 licence that [provenance §5](docs/requirements/provenance.md) accepts.

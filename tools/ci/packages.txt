@@ -2,6 +2,7 @@
 # Clang and lld are the base system's.
 cmake-core
 icu
+libffi
 ninja
 libobjc2
 libdispatch

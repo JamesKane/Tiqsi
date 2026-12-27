@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 /* NSTimer, which is CFRunLoopTimer (docs/lld/run-loop.md §4). */
+#import <Foundation/NSInvocation.h>
 #import <Foundation/NSRunLoop.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSTimer.h>
@@ -90,6 +91,14 @@ static const TqInstance placeholder = {TQ_CLASS_ADDRESS(TqTimerPlaceholder), TqT
     return self == [NSTimer class] ? (id)&placeholder : [super allocWithZone:zone];
 }
 - (CFTypeID)tq_typeID { return TqTypeRunLoopTimer; }
++ (NSTimer *)timerWithTimeInterval:(NSTimeInterval)interval invocation:(NSInvocation *)invocation repeats:(BOOL)repeats {
+    [invocation retainArguments];
+    return [self timerWithTimeInterval:interval target:invocation selector:@selector(invoke) userInfo:nil repeats:repeats];
+}
++ (NSTimer *)scheduledTimerWithTimeInterval:(NSTimeInterval)interval invocation:(NSInvocation *)invocation repeats:(BOOL)repeats {
+    [invocation retainArguments];
+    return [self scheduledTimerWithTimeInterval:interval target:invocation selector:@selector(invoke) userInfo:nil repeats:repeats];
+}
 + (NSTimer *)timerWithTimeInterval:(NSTimeInterval)interval target:(id)target selector:(SEL)selector userInfo:(id)info repeats:(BOOL)repeats {
     return [make_for_target(nil, interval, target, selector, info, repeats) autorelease];
 }
