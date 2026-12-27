@@ -8,6 +8,9 @@
 
 @implementation NSObject
 
+/* In TqDescribe.m. */
+@dynamic description, debugDescription;
+
 + (instancetype)alloc { return [self allocWithZone:NULL]; }
 + (instancetype)allocWithZone:(NSZone *)zone {
     (void)zone;
@@ -127,6 +130,7 @@ void TqSetRuntimeHooks(void) {
     _objc_weak_load = load_weak;
     __objc_msg_forward2 = forward;
     TqSetExceptionHooks();
+    TqCompleteBlocks();
 }
 
 #else
@@ -144,6 +148,7 @@ static void not_recognized_stret(void *result, id receiver, SEL selector) {
 __attribute__((constructor)) void TqSetRuntimeHooks(void) {
     objc_setForwardHandler((void *)not_recognized, (void *)not_recognized_stret);
     TqSetExceptionHooks();
+    TqCompleteBlocks();
 }
 
 #endif
@@ -177,6 +182,10 @@ __attribute__((constructor)) void TqSetRuntimeHooks(void) {
 }
 
 @end
+
+CFIndex TqSendRetainCount(CFTypeRef object) {
+    return (CFIndex)[(NSObject *)object retainCount];
+}
 
 CFTypeID TqSendTypeID(CFTypeRef object) {
     return [(NSObject *)object tq_typeID];

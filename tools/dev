@@ -7,6 +7,7 @@
 #                                     directory's name, such as macho-arm64
 #   tools/dev build [configuration]   builds only
 #   tools/dev run CONFIGURATION CASE...   runs cases by name and shows their output
+#   tools/dev install [FOLDER]        installs, below a folder if one is named
 #   tools/dev admit                   records which cases pass on this Mac's own Foundation
 #   tools/dev freebsd COMMAND...      copies the tree to the FreeBSD jail and runs a command there
 #   tools/dev freebsd-vm COMMAND...   the same in the FreeBSD aarch64 machine on this Mac
@@ -19,7 +20,7 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
-usage() { sed -n '4,18p' tools/dev; exit 2; }
+usage() { sed -n '4,19p' tools/dev; exit 2; }
 
 configurations() {
     case $(uname -s)-$(uname -m) in
@@ -32,6 +33,7 @@ configurations() {
 build() {
     name=$1; dir=build/$name
     if [ ! -f "$dir/build.ninja" ]; then
+        targets="$*"
         set -- -S . -B "$dir" -G Ninja -DTQ_CONFIGURATION="${name%%-*}" -DCMAKE_BUILD_TYPE=RelWithDebInfo
         case $name in
             elf-*) cc=$(command -v clang); cxx=$(command -v clang++)
@@ -40,13 +42,21 @@ build() {
             *) set -- "$@" -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OBJC_COMPILER=/usr/bin/clang \
                    -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_OBJCXX_COMPILER=/usr/bin/clang++ \
                    -DCMAKE_OSX_SYSROOT="$(xcrun --sdk macosx --show-sdk-path)" \
-                   -DCMAKE_OSX_ARCHITECTURES="${name#*-}" -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 ;;
+                   -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0
+               case $name in
+                   macho-install) set -- "$@" -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DTQ_ICU_CORE=ON -DCMAKE_INSTALL_PREFIX=/ ;;
+                   *) set -- "$@" -DCMAKE_OSX_ARCHITECTURES="${name#*-}" ;;
+               esac
+               case $name in macho-*) set -- "$@" -DTQ_ICU="$(tools/ci/icu-mac.sh)" ;; esac ;;
         esac
         mkdir -p build
         cmake "$@" >"build/$name.log" 2>&1 || { cat "build/$name.log"; rm -rf "$dir"; return 1; }
+        # shellcheck disable=SC2086
+        set -- $targets
     fi
     # A test that does not link does not keep the others from running.
-    ninja -C "$dir" -k 0 --quiet
+    shift
+    ninja -C "$dir" -k 0 --quiet "$@"
 }
 
 try() { "$@" || status=1; }
@@ -54,14 +64,23 @@ try() { "$@" || status=1; }
 test_all() {
     status=0
     try tools/check-licences
+    try tools/by-name/make --check
     for name in ${1:-$(configurations)}; do
         try build "$name"
         try tools/test-harness "build/$name"
         try tools/run-tests "build/$name"
         case $name in oracle-*) ;; *) try tools/check-exports "build/$name" ;; esac
     done
+    [ $# -gt 0 ] && [ -n "$1" ] || try install_all
     [ $status -eq 0 ] && echo "green on $(uname -s) $(uname -m)" || echo "NOT green"
     return $status
+}
+
+# The build that is installed: on a Mac one for both instruction sets, elsewhere the one that was tested.
+installed() { case $(uname -s) in Darwin) echo macho-install ;; *) configurations ;; esac; }
+
+install_all() {
+    build "$(installed)" CoreFoundation Foundation && tools/check-install "build/$(installed)"
 }
 
 freebsd() {
@@ -94,6 +113,7 @@ case $command in
     test) test_all "${1:-}" ;;
     build) for name in ${1:-$(configurations)}; do build "$name"; done ;;
     run) [ $# -ge 2 ] || usage; build "$1"; dir=build/$1; shift; tools/run-tests "$dir" "$@" ;;
+    install) build "$(installed)" CoreFoundation Foundation; DESTDIR=${1:-} cmake --install "build/$(installed)" --strip ;;
     admit) for name in $(configurations); do
                case $name in oracle-*) build "$name"; tools/run-tests --admit "build/$name" ;; esac
            done ;;

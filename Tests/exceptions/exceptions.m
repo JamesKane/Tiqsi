@@ -156,3 +156,11 @@ TEST(uncaught_with_a_handler, "NSSetUncaughtExceptionHandler") {
     const char *message = strstr(text, "*** Terminating app"), *handled = strstr(text, "handled");
     EXPECT(message && handled && message < handled);
 }
+
+TEST(call_stack, "-[NSException callStackSymbols]") {
+    NSException *exception = [NSException exceptionWithName:@"n" reason:nil userInfo:nil];
+    EXPECT_PTR([exception callStackReturnAddresses], NULL);
+    EXPECT_PTR(CAUGHT([exception raise]), exception);
+    EXPECT([[exception callStackReturnAddresses] count] > 0);
+    EXPECT_UINT([[exception callStackSymbols] count], [[exception callStackReturnAddresses] count]);
+}

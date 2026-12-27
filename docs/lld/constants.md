@@ -2,12 +2,11 @@
 
 # Constant objects
 
-Status: partly built
+Status: built
 
 The objects that a compiler lays out in a program's data, and the classes behind them. Details
 [libraries §5](../designs/libraries.md); serves [binary interface §4](../requirements/binary-interface.md).
-The strings (`TqConstantStrings.m`, `TqStringForms.c`) and the numbers (`NSNumber.m`, `CFNumber.c`) are built. Not built: the
-array and the dictionary (M4), and the hash of a string (M3).
+The files are `TqConstantStrings.m`, `TqStringForms.c`, `NSNumber.m`, `CFNumber.c`, `NSArray.m` and `NSDictionary.m`.
 
 **All of it is written, none adapted.** The layouts are what the compiler emits for source of our own.
 
@@ -158,7 +157,7 @@ M1, in `Tests/constants/`, for each of: empty, one, eight and nine ASCII charact
 - a thousand releases, then a use; a weak reference that still answers, and one to an object of a program's class that
   overrides the counting.
 
-M2: `objCType`, value and equality of each number, and equality with a number made while running. M4: enumeration,
+Also `objCType`, value and equality of each number, and equality with a number made while running; enumeration,
 lookup and nesting of the containers, with a mutable string as the key; and the keys that §6.1 says are found and
 not found.
 

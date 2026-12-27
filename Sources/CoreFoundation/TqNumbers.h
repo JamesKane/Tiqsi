@@ -44,5 +44,7 @@ extern const TqInstance TqNumberPlaceholderObject, TqValuePlaceholderObject;
 
 /* The bytes and the alignment of a value with this encoding. False if it is none that has a size. */
 bool TqEncodingSize(const char *type, size_t *size, size_t *alignment);
+/* The place after the first type of several, or NULL. */
+const char *TqEncodingEnd(const char *type, size_t *size, size_t *alignment);
 
 #endif

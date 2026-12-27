@@ -1,0 +1,10 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+libdir=@CMAKE_INSTALL_FULL_LIBDIR@
+includedir=@CMAKE_INSTALL_FULL_INCLUDEDIR@
+
+Name: Tiqsi Foundation
+Description: Foundation in Objective-C
+Version: @PROJECT_VERSION@
+Requires: tiqsi-corefoundation = @PROJECT_VERSION@
+Cflags: -I@OBJC_INCLUDE@ -fobjc-runtime=gnustep-2.2 -fobjc-exceptions -fexceptions
+Libs: -L${libdir} -lTiqsiFoundation -L@OBJC_LIBRARY_DIR@ -lobjc

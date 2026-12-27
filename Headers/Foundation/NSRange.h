@@ -27,6 +27,12 @@ static inline BOOL NSEqualRanges(NSRange range1, NSRange range2) {
     return range1.location == range2.location && range1.length == range2.length;
 }
 
+@class NSString;
+FOUNDATION_EXPORT NSRange NSUnionRange(NSRange range1, NSRange range2);
+FOUNDATION_EXPORT NSRange NSIntersectionRange(NSRange range1, NSRange range2);
+FOUNDATION_EXPORT NSString *NSStringFromRange(NSRange range);
+FOUNDATION_EXPORT NSRange NSRangeFromString(NSString *aString);
+
 @interface NSValue (NSValueRangeExtensions)
 + (NSValue *)valueWithRange:(NSRange)range;
 @property (readonly) NSRange rangeValue;

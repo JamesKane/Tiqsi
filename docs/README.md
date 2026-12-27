@@ -69,3 +69,21 @@ Each says which requirements it serves, and ends with the low-level designs it c
 | [lld/nsobject.md](lld/nsobject.md) | Which build defines what of `NSObject`, unknown messages, the autorelease pool, the runtime's hooks |
 | [lld/exceptions.md](lld/exceptions.md) | `NSException`, its way through C and C++, the uncaught handler, rules for our code |
 | [lld/kit-interface.md](lld/kit-interface.md) | The C interface by which other kits define CoreFoundation types |
+| [lld/string-storage.md](lld/string-storage.md) | The string classes made while running, equality, comparing and searching, wrong arguments |
+| [lld/encodings.md](lld/encodings.md) | The seven encodings, byte-order marks, loss, sizes |
+| [lld/unicode-tables.md](lld/unicode-tables.md) | The tables of characters' properties, the tool that makes them, case, normal forms, character sets, clusters |
+| [lld/format-strings.md](lld/format-strings.md) | The format engine, descriptions, `NSLog` |
+| [lld/hash-tables.md](lld/hash-tables.md) | How a collection holds its elements, the list, the table, weak references, enumeration, sorting, descriptions |
+| [lld/attributed-runs.md](lld/attributed-runs.md) | The runs of an attributed string and what each change does to them |
+| [lld/errors-and-notices.md](lld/errors-and-notices.md) | `NSError`, notification centers, assertions |
+| [lld/run-loop.md](lld/run-loop.md) | Loops, modes, the order of a pass, timers, performs, descriptors |
+| [lld/wait-set.md](lld/wait-set.md) | What a loop waits in on each system, and the main queue's handle |
+| [lld/streams.md](lld/streams.md) | The states and events of a stream, memory, bound pairs, files, a program's own stream |
+| [lld/urls.md](lld/urls.md) | A URL's text and parts, repairs, resolving, file URLs, resource values, bookmarks |
+| [lld/property-lists.md](lld/property-lists.md) | The three readers and their checks, the two writers, mutability |
+| [lld/files.md](lld/files.md) | Whole files, strings in files, `NSFileManager`, `NSFileHandle`, the trash, the search paths, `NSProcessInfo` |
+| [lld/bundles.md](lld/bundles.md) | The record of a bundle, layouts, the choice of languages, resources, loading code, plug-ins |
+| [lld/preferences.md](lld/preferences.md) | Domains and their files, writing without loss, the search list, conversions |
+| [lld/locale-seam.md](lld/locale-seam.md) | What the seam over ICU offers, locales, comparing in steps, numbers in formats, words, transforms |
+| [lld/calendars.md](lld/calendars.md) | Zone files, the two layers of a calendar, components, arithmetic, ranges, matching |
+| [lld/by-name.md](lld/by-name.md) | The table of what exists by name, its answers, how a class leaves it |

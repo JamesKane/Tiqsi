@@ -2,7 +2,7 @@
 
 # Strings, Unicode and locales
 
-Status: designed, not built
+Status: partly built
 
 How text is held, where the knowledge of Unicode comes from, and how locale-dependent services are kept behind one
 seam. Serves tier 1's strings, locales and calendars, and tier 3's formatters

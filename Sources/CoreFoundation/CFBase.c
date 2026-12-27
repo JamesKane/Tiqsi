@@ -11,6 +11,9 @@
    CoreFoundation of another version (docs/designs/libraries.md §2). */
 __attribute__((visibility("default"))) const char TQ_VERSION_SYMBOL = 0;
 
+/* As macOS 15 answers (docs/lld/by-name.md §5). */
+const double kCFCoreFoundationVersionNumber = 3423;
+
 /* The runtime keeps the one count (docs/designs/libraries.md §3). */
 CFTypeRef CFRetain(CFTypeRef cf) {
     if (!cf)
@@ -50,6 +53,17 @@ CFHashCode CFHash(CFTypeRef cf) {
     if (!cf)
         TqFail("CFHash() of NULL");
     return TqSendHash(cf);
+}
+
+CFIndex CFGetRetainCount(CFTypeRef cf) {
+    if (!cf)
+        TqFail("CFGetRetainCount() of NULL");
+    return (CFIndex)TqSendRetainCount(cf);
+}
+
+/* An object of a class that is not ours was made with none. */
+CFAllocatorRef CFGetAllocator(CFTypeRef cf) {
+    return TqAllocatorOf(cf);
 }
 
 _Noreturn void TqFail(const char *format, ...) {

@@ -4,6 +4,8 @@
 
 #import <Foundation/NSObject.h>
 
+@class NSString;
+
 TQ_PUBLIC_CLASS
 @interface NSValue : NSObject <NSCopying>
 - (void)getValue:(void *)value size:(NSUInteger)size;
@@ -80,6 +82,12 @@ TQ_PUBLIC_CLASS
 + (NSNumber *)numberWithBool:(BOOL)value;
 + (NSNumber *)numberWithInteger:(NSInteger)value;
 + (NSNumber *)numberWithUnsignedInteger:(NSUInteger)value;
+@end
+
+/* Defined in another file than the class. */
+@interface NSNumber (NSNumberDescription)
+@property (readonly, copy) NSString *stringValue;
+- (NSString *)descriptionWithLocale:(id)locale;
 @end
 
 #endif

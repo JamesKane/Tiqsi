@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-2-Clause
+"""Writes the sources of what exists by name from table.tsv (docs/lld/by-name.md §1).
+
+    tools/by-name/make            writes both files
+    tools/by-name/make --check    says whether they are as the table would write them
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+TABLE = os.path.join(ROOT, "tools", "by-name", "table.tsv")
+FILES = {"Foundation": "Sources/Foundation/TqByName.m", "CoreFoundation": "Sources/CoreFoundation/TqByNameCF.m"}
+HEAD = """/* SPDX-License-Identifier: BSD-2-Clause */
+/* Written by tools/by-name/make from tools/by-name/table.tsv. */
+"""
+
+
+def body(name, returns, answer, error, releases=False):
+    lines = []
+    if answer.startswith("missing"):
+        lines += ["static bool said;", f'TqMissing("{name}", &said);']
+        answer = answer[len("missing"):].strip()
+        if error:
+            lines.append(f"if ({error})\n        *{error} = TqNotBuilt();")
+        if releases:
+            lines.append("[self release];")
+    if returns == "void":
+        if answer:
+            lines.append(f"{answer};")
+    else:
+        lines.append(f"return {answer or '0'};")
+    return " {\n" + "".join(f"    {line}\n" for line in lines) + "}\n"
+
+
+def written():
+    with open(TABLE, encoding="utf-8") as file:
+        rows = [line.rstrip("\n").split("\t") for line in file][1:]
+    for row in rows:
+        if len(row) != 4:
+            sys.exit(f"by-name: {row}: a line has four fields")
+    supers = {}
+    library_of = {}
+    for kind, owner, name, _ in rows:
+        if kind == "class":
+            name, above = name.split(" : ")
+            supers[name], library_of[name] = above, owner
+    methods = {name: [] for name in supers}
+    for kind, owner, name, answer in rows:
+        if kind == "method":
+            methods[owner].append((name, answer))
+
+    out = {library: HEAD + '#include "TqByName.h"\n' for library in FILES}
+    out["Foundation"] = out["Foundation"].replace('"TqByName.h"', '"../CoreFoundation/TqByName.h"')
+    for library in FILES:
+        for kind, owner, name, answer in rows:
+            if kind == "constant" and owner == library:
+                kind_of = "CFStringRef const" if library == "CoreFoundation" else "NSString *const"
+                start = "CFSTR(" if library == "CoreFoundation" else "@"
+                end = ")" if library == "CoreFoundation" else ""
+                out[library] += f'\nTQ_NAMED {kind_of} {name} = {start}"{answer}"{end};'
+            if kind == "value" and owner == library:
+                out[library] += f"\nTQ_NAMED const {name} = {answer};"
+        out[library] += "\n"
+        for kind, owner, name, answer in rows:
+            if kind == "function" and owner == library:
+                called = re.search(r"(\w+)\(", name)[1]
+                returns = "void" if name.startswith("void " + called) else "value"
+                out[library] += f"\nTQ_NAMED {name}" + body(called, returns, answer, None)
+
+    done = []
+
+    def write(name):
+        if name in done or name not in supers:
+            return
+        write(supers[name])
+        done.append(name)
+        text = f"\nTQ_PUBLIC_CLASS @interface {name} : {supers[name]}\n@end\n@implementation {name}\n"
+        for declaration, answer in methods[name]:
+            sign, returns, rest = re.fullmatch(r"([-+]) \((.+?)\)(.+)", declaration).groups()
+            selector = "".join(re.findall(r"(\w+:)\(", rest)) or rest
+            error = re.search(r":\(NSError \*\*\)(\w)", rest)
+            text += f"{sign} ({returns}){rest}" + body(f"{sign}[{name} {selector}]", returns, answer, error and error[1],
+                                                      sign == "-" and selector.startswith("init"))
+        out[library_of[name]] += text + "@end\n"
+
+    for name in sorted(supers):
+        write(name)
+    return out
+
+
+def symbols():
+    """What the table makes, as (symbol, library that defines it)."""
+    made = set()
+    with open(TABLE, encoding="utf-8") as file:
+        for kind, owner, name, _ in [line.rstrip("\n").split("\t") for line in file][1:]:
+            if kind == "class":
+                made |= {(f"_OBJC_{meta}CLASS_$_{name.split(' : ')[0]}", owner) for meta in ("", "META")}
+            elif kind == "function":
+                made.add(("_" + re.search(r"(\w+)\(", name)[1], owner))
+            elif kind != "method":
+                made.add(("_" + name.split()[-1], owner))
+    return made
+
+
+def main(check):
+    status = 0
+    for library, text in written().items():
+        path = os.path.join(ROOT, FILES[library])
+        if not check:
+            with open(path, "w", encoding="utf-8") as file:
+                file.write(text)
+            continue
+        with open(path, encoding="utf-8") as file:
+            if file.read() != text:
+                print(f"PROBLEM by-name: {FILES[library]} is not what the table says: run tools/by-name/make")
+                status = 1
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:] == ["--check"]))

@@ -2,7 +2,7 @@
 
 # Exceptions
 
-Status: partly built
+Status: built
 
 `NSException`, its way through code of three languages, and what our own code does when one passes. Details
 [libraries §6](../designs/libraries.md); serves [binary interface §9](../requirements/binary-interface.md).
@@ -39,9 +39,9 @@ an Objective-C exception is running. Trials show both on FreeBSD for each instru
 - It holds a name, a reason, user information, and the return addresses of the stack at the throw. The addresses are taken by
   `raise`, by the unwinder, and by a preprocessor of the runtime for an `@throw`, where the runtime has one (Mach-O,
   `objc_setExceptionPreprocessor`).
-- `raise` is `@throw self`. `+raise:format:` waits for the format engine (M3); until then code of ours raises by
-  `TqRaise`, whose text is ASCII, formatted by the C library and held by a string class for that alone.
-- `callStackSymbols` waits for arrays (M4).
+- `raise` is `@throw self`. Code of ours raises by `TqRaise`, whose text is ASCII and formatted by the C library.
+- `callStackSymbols` has a line for each address: its number, itself, and the name of the function with the distance from its
+  start, if the system knows one. Both lists are `nil` before the throw.
 - A program's subclass is thrown as itself. Any object can be thrown.
 
 The names of the standard exceptions are constant strings whose text is their name.
@@ -71,7 +71,7 @@ Tests of this run in a child process ([harness §2.2](harness.md)).
 ## 6. Tests
 
 In `Tests/exceptions/`, with a C, a C++ and an Objective-C++ file beside the cases: each line of §1; an `NSException` with its
-name, reason and information after each; the uncaught message and handler; `+raise:format:` from M3. The build takes `.cc` and
+name, reason and information after each; the uncaught message and handler; `+raise:format:`. The build takes `.cc` and
 `.mm` files in a test's folder for this, and nothing else of the project is C++. A case itself is C or Objective-C.
 
 ## 7. Open items

@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: BSD-2-Clause
+framework module Foundation {
+    umbrella header "Foundation.h"
+    export *
+    module * { export * }
+}

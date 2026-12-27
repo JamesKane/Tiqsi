@@ -63,7 +63,7 @@ until pkg install -y doas $packages; do
     n=\$((n + 1)); [ \$n -lt 5 ] || break
     sleep 5
 done
-echo "permit nopass tiqsi cmd shutdown" >/usr/local/etc/doas.conf
+echo "permit nopass tiqsi" >/usr/local/etc/doas.conf
 service sshd onestart
 touch /var/db/tiqsi-ready
 SCRIPT

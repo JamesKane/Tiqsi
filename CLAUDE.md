@@ -2,7 +2,8 @@
 
 Foundation and CoreFoundation in Objective-C and C, one source built twice: ELF on `libobjc2` for FreeBSD, and
 Mach-O on an Apple-ABI runtime for unmodified macOS programs. **Built: the frame, the harness,
-constant strings and the object model; the `Status:` line of each document says what else.** Read [docs/README.md](docs/README.md) (the index and the rules for
+constant strings, the object model, strings and data, collections, errors, notices, attributed strings, threads, the run loop, streams, files,
+property lists, bundles, preferences, locales and calendars, and every other surveyed symbol by name; the `Status:` line of each document says what else.** Read [docs/README.md](docs/README.md) (the index and the rules for
 documents), then [docs/requirements/overview.md](docs/requirements/overview.md). The order of the work is
 [docs/roadmap.md](docs/roadmap.md).
 
@@ -53,13 +54,13 @@ Nothing in this repository may depend on a file outside it.
 
 ## The one command
 
-`tools/dev test` builds, tests and checks all that this system can. `tools/dev admit` records what a new test does on
+`tools/dev test` builds, tests and checks all that this system can. `tools/dev install FOLDER` installs. `tools/dev admit` records what a new test does on
 Apple's Foundation, before it counts. `tools/dev freebsd tools/dev test` needs `TQ_CI_HOST`; `tools/dev
 freebsd-vm tools/dev test` runs in an aarch64 machine on the Mac; `tools/dev linux tools/dev
 test` runs in a container on the Mac.
 
 ## What comes next
 
-The low-level designs of M3 ([roadmap §2](docs/roadmap.md)): `string-storage`, `encodings`, `unicode-tables`,
-`format-strings`. A file of another project is read only if [docs/requirements/sources.tsv](docs/requirements/sources.tsv) gives it a
+M8 ([roadmap §2](docs/roadmap.md)): its low-level designs `key-value` and `forwarding`, then its code. A milestone that builds a class takes its
+lines out of `tools/by-name/table.tsv` ([by-name §6](docs/lld/by-name.md)). A file of another project is read only if [docs/requirements/sources.tsv](docs/requirements/sources.tsv) gives it a
 licence that [provenance §5](docs/requirements/provenance.md) accepts.

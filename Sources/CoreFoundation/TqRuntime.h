@@ -28,6 +28,12 @@
 extern id objc_retain(id object);
 extern void objc_release(id object);
 extern id objc_autorelease(id object);
+extern id objc_loadWeak(id *place);
+extern id objc_loadWeakRetained(id *place);
+extern id objc_initWeak(id *place, id object);
+extern id objc_storeWeak(id *place, id object);
+extern void objc_destroyWeak(id *place);
+extern void objc_moveWeak(id *to, id *from);
 extern void *objc_autoreleasePoolPush(void);
 extern void objc_autoreleasePoolPop(void *pool);
 
@@ -50,5 +56,8 @@ extern void objc_autoreleasePoolPop(void *pool);
 #define TQ_PACKED_STRING_TAG 4
 
 #endif
+
+/* objc_msgSend as the function that the method is: its result, and its arguments after the selector. */
+#define TQ_SEND(RESULT, ...) ((RESULT (*)(id, SEL __VA_OPT__(, ) __VA_ARGS__))(void *)objc_msgSend)
 
 #endif

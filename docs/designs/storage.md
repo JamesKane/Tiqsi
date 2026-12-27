@@ -2,7 +2,7 @@
 
 # URLs, files, property lists, bundles, preferences, archives
 
-Status: designed, not built
+Status: partly built
 
 Serves tier 1's process and places, and tier 3's archives ([surface §4](../requirements/surface.md)).
 
@@ -63,7 +63,7 @@ A layer uses the ones below it, through their internal functions.
 
 ## 6. Keyed archives
 
-A keyed archive is a binary property list with references. The archiver makes the tree and §3 writes it.
+Not built. A keyed archive is a binary property list with references. The archiver makes the tree and §3 writes it.
 
 - **Decoding assumes a hostile file.** A class is looked up only by the rules of the unarchiver in use, and with
   secure coding a class outside the allowed set is an error.
@@ -78,12 +78,12 @@ A keyed archive is a binary property list with references. The archiver makes th
 | `urls` | M6 | Resolving, escaping, and file URLs, where the standard and the oracle differ |
 | `property-lists` | M6 | The binary form's checks; which objects are made one; when bytes must match Apple's |
 | `bundles` | M6 | Layouts, the order of languages, caches, the main bundle of a bare executable |
+| `files` | M6 | What is never replaced or followed, who closes a descriptor, the trash, the folders of each system |
 | `preferences` | M6 | Locking, the noticing of changes, domains by host |
 | `keyed-archives` | M11 | The keys of each class, replacing of classes, secure coding; nibs are read by it |
 
-`NSFileManager`, `NSFileHandle`, `NSProcessInfo` and JSON need none.
+JSON needs none.
 
 ## 8. Open items
 
-1. `trashItemAtURL:` follows the rule of Otorongo's Finder ([surface §6](../requirements/surface.md)). The rule is
-   restated here when M6 is built, because nothing here may depend on that tree.
+1. JSON is not built (M9).

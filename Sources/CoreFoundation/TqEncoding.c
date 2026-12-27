@@ -86,6 +86,10 @@ static const char *read_type(const char *at, size_t *size, size_t *alignment) {
 #undef IS
 }
 
+const char *TqEncodingEnd(const char *type, size_t *size, size_t *alignment) {
+    return read_type(type, size, alignment);
+}
+
 bool TqEncodingSize(const char *type, size_t *size, size_t *alignment) {
     *size = 0, *alignment = 1;
     if (!type)

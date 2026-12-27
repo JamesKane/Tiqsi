@@ -1,0 +1,617 @@
+kind	owner	name	answer
+class	Foundation	NSAffineTransform : NSObject	
+class	Foundation	NSAppleEventDescriptor : NSObject	
+class	Foundation	NSAppleEventManager : NSObject	
+class	Foundation	NSAppleScript : NSObject	
+class	Foundation	NSByteCountFormatter : NSFormatter	
+class	Foundation	NSClassDescription : NSObject	
+class	Foundation	NSCoder : NSObject	
+class	Foundation	NSDateFormatter : NSFormatter	
+class	Foundation	NSDimension : NSUnit	
+class	Foundation	NSDistributedNotificationCenter : NSNotificationCenter	
+class	Foundation	NSFileAccessIntent : NSObject	
+class	Foundation	NSFileCoordinator : NSObject	
+class	Foundation	NSFormatter : NSObject	
+class	Foundation	NSHTTPURLResponse : NSURLResponse	
+class	Foundation	NSHost : NSObject	
+class	Foundation	NSISO8601DateFormatter : NSFormatter	
+class	CoreFoundation	NSInvocation : NSObject	
+class	Foundation	NSItemProvider : NSObject	
+class	Foundation	NSJSONSerialization : NSObject	
+class	Foundation	NSKeyedArchiver : NSCoder	
+class	Foundation	NSKeyedUnarchiver : NSCoder	
+class	Foundation	NSLayoutConstraint : NSObject	
+class	Foundation	NSMeasurementFormatter : NSFormatter	
+class	Foundation	NSMetadataQuery : NSObject	
+class	Foundation	NSMutableURLRequest : NSURLRequest	
+class	Foundation	NSNetService : NSObject	
+class	Foundation	NSNetServiceBrowser : NSObject	
+class	Foundation	NSNumberFormatter : NSFormatter	
+class	Foundation	NSOperation : NSObject	
+class	Foundation	NSOperationQueue : NSObject	
+class	Foundation	NSPredicate : NSObject	
+class	Foundation	NSProgress : NSObject	
+class	Foundation	NSRegularExpression : NSObject	
+class	Foundation	NSScanner : NSObject	
+class	Foundation	NSScriptClassDescription : NSClassDescription	
+class	Foundation	NSScriptCommand : NSObject	
+class	Foundation	NSScriptObjectSpecifier : NSObject	
+class	Foundation	NSSortDescriptor : NSObject	
+class	Foundation	NSTask : NSObject	
+class	Foundation	NSURLComponents : NSObject	
+class	Foundation	NSURLConnection : NSObject	
+class	Foundation	NSURLCredential : NSObject	
+class	Foundation	NSURLProtocol : NSObject	
+class	Foundation	NSURLQueryItem : NSObject	
+class	Foundation	NSURLRequest : NSObject	
+class	Foundation	NSURLResponse : NSObject	
+class	Foundation	NSURLSession : NSObject	
+class	Foundation	NSURLSessionConfiguration : NSObject	
+class	Foundation	NSURLSessionWebSocketMessage : NSObject	
+class	Foundation	NSUndoManager : NSObject	
+class	Foundation	NSUniqueIDSpecifier : NSScriptObjectSpecifier	
+class	Foundation	NSUnit : NSObject	
+class	Foundation	NSUnitDuration : NSDimension	
+class	Foundation	NSUserActivity : NSObject	
+class	Foundation	NSUserNotification : NSObject	
+class	Foundation	NSUserNotificationAction : NSObject	
+class	Foundation	NSUserNotificationCenter : NSObject	
+class	Foundation	NSValueTransformer : NSObject	
+class	Foundation	NSXPCConnection : NSObject	
+class	Foundation	NSXPCInterface : NSObject	
+method	NSAffineTransform	+ (id)transform	missing
+method	NSAffineTransform	- (void)invert	missing
+method	NSAffineTransform	- (void)rotateByDegrees:(double)a	missing
+method	NSAffineTransform	- (void)scaleBy:(double)a	missing
+method	NSAffineTransform	- (void)scaleXBy:(double)a yBy:(double)b	missing
+method	NSAffineTransform	- (void)translateXBy:(double)a yBy:(double)b	missing
+method	NSAppleEventDescriptor	+ (id)descriptorWithBoolean:(BOOL)a	missing
+method	NSAppleEventDescriptor	+ (id)descriptorWithDescriptorType:(unsigned int)a bytes:(const void *)b length:(NSUInteger)c	missing
+method	NSAppleEventDescriptor	+ (id)descriptorWithInt32:(int)a	missing
+method	NSAppleEventDescriptor	+ (id)descriptorWithString:(id)a	missing
+method	NSAppleEventDescriptor	+ (id)descriptorWithTypeCode:(unsigned int)a	missing
+method	NSAppleEventDescriptor	+ (id)listDescriptor	missing
+method	NSAppleEventDescriptor	+ (id)recordDescriptor	missing
+method	NSAppleEventDescriptor	- (const void *)aeDesc	missing
+method	NSAppleEventDescriptor	- (id)attributeDescriptorForKeyword:(unsigned int)a	missing
+method	NSAppleEventDescriptor	- (BOOL)booleanValue	missing
+method	NSAppleEventDescriptor	- (id)data	missing
+method	NSAppleEventDescriptor	- (id)dateValue	missing
+method	NSAppleEventDescriptor	- (double)doubleValue	missing
+method	NSAppleEventDescriptor	- (unsigned int)enumCodeValue	missing
+method	NSAppleEventDescriptor	- (unsigned int)eventID	missing
+method	NSAppleEventDescriptor	- (id)initWithDescriptorType:(unsigned int)a data:(id)b	missing
+method	NSAppleEventDescriptor	- (void)insertDescriptor:(id)a atIndex:(NSInteger)b	missing
+method	NSAppleEventDescriptor	- (int)int32Value	missing
+method	NSAppleEventDescriptor	- (NSInteger)numberOfItems	missing
+method	NSAppleEventDescriptor	- (id)paramDescriptorForKeyword:(unsigned int)a	missing
+method	NSAppleEventDescriptor	- (void)setDescriptor:(id)a forKeyword:(unsigned int)b	missing
+method	NSAppleEventDescriptor	- (void)setParamDescriptor:(id)a forKeyword:(unsigned int)b	missing
+method	NSAppleEventDescriptor	- (id)stringValue	missing
+method	NSAppleEventDescriptor	- (unsigned int)typeCodeValue	missing
+method	NSAppleEventManager	+ (id)sharedAppleEventManager	missing
+method	NSAppleEventManager	- (id)currentAppleEvent	nil
+method	NSAppleEventManager	- (void)removeEventHandlerForEventClass:(unsigned int)a andEventID:(unsigned int)b	missing
+method	NSAppleEventManager	- (id)replyAppleEventForSuspensionID:(void *)a	missing
+method	NSAppleEventManager	- (void)resumeWithSuspensionID:(void *)a	missing
+method	NSAppleEventManager	- (void)setEventHandler:(id)a andSelector:(SEL)b forEventClass:(unsigned int)c andEventID:(unsigned int)d	missing
+method	NSAppleEventManager	- (void *)suspendCurrentAppleEvent	missing
+method	NSAppleScript	- (id)executeAndReturnError:(id *)a	missing
+method	NSAppleScript	- (id)initWithContentsOfURL:(id)a error:(NSError **)b	missing
+method	NSAppleScript	- (id)initWithSource:(id)a	missing
+method	NSAppleScript	- (id)source	missing
+method	NSByteCountFormatter	+ (id)stringFromByteCount:(NSInteger)a countStyle:(NSInteger)b	missing
+method	NSByteCountFormatter	- (void)setZeroPadsFractionDigits:(BOOL)a	missing
+method	NSByteCountFormatter	- (id)stringFromByteCount:(NSInteger)a	missing
+method	NSCoder	- (BOOL)decodeBoolForKey:(id)a	missing
+method	NSCoder	- (const char *)decodeBytesForKey:(id)a returnedLength:(NSUInteger *)b	missing
+method	NSCoder	- (id)decodeDataObject	missing
+method	NSCoder	- (double)decodeDoubleForKey:(id)a	missing
+method	NSCoder	- (int)decodeInt32ForKey:(id)a	missing
+method	NSCoder	- (NSInteger)decodeInt64ForKey:(id)a	missing
+method	NSCoder	- (NSInteger)decodeIntegerForKey:(id)a	missing
+method	NSCoder	- (id)decodeObjectForKey:(id)a	missing
+method	NSCoder	- (id)decodeObjectOfClass:(Class)a forKey:(id)b	missing
+method	NSCoder	- (id)decodeObjectOfClasses:(id)a forKey:(id)b	missing
+method	NSCoder	- (void)encodeBool:(BOOL)a forKey:(id)b	missing
+method	NSCoder	- (void)encodeBytes:(const char *)a length:(NSUInteger)b forKey:(id)c	missing
+method	NSCoder	- (void)encodeConditionalObject:(id)a forKey:(id)b	missing
+method	NSCoder	- (void)encodeDataObject:(id)a	missing
+method	NSCoder	- (void)encodeDouble:(double)a forKey:(id)b	missing
+method	NSCoder	- (void)encodeInt32:(int)a forKey:(id)b	missing
+method	NSCoder	- (void)encodeInt64:(NSInteger)a forKey:(id)b	missing
+method	NSCoder	- (void)encodeInteger:(NSInteger)a forKey:(id)b	missing
+method	NSCoder	- (void)encodeObject:(id)a forKey:(id)b	missing
+method	NSCoder	- (id)error	missing
+method	NSCoder	- (BOOL)requiresSecureCoding	missing
+method	NSDateFormatter	+ (id)dateFormatFromTemplate:(id)a options:(NSUInteger)b locale:(id)c	missing
+method	NSDateFormatter	+ (id)localizedStringFromDate:(id)a dateStyle:(NSUInteger)b timeStyle:(NSUInteger)c	missing
+method	NSDateFormatter	- (id)AMSymbol	missing
+method	NSDateFormatter	- (id)PMSymbol	missing
+method	NSDateFormatter	- (id)dateFormat	missing
+method	NSDateFormatter	- (id)dateFromString:(id)a	missing
+method	NSDateFormatter	- (id)monthSymbols	missing
+method	NSDateFormatter	- (void)setCalendar:(id)a	missing
+method	NSDateFormatter	- (void)setDateFormat:(id)a	missing
+method	NSDateFormatter	- (void)setDateStyle:(NSUInteger)a	missing
+method	NSDateFormatter	- (void)setFormatterBehavior:(NSUInteger)a	missing
+method	NSDateFormatter	- (void)setLocale:(id)a	missing
+method	NSDateFormatter	- (void)setTimeStyle:(NSUInteger)a	missing
+method	NSDateFormatter	- (void)setTimeZone:(id)a	missing
+method	NSDateFormatter	- (id)shortMonthSymbols	missing
+method	NSDateFormatter	- (id)shortStandaloneMonthSymbols	missing
+method	NSDateFormatter	- (id)standaloneMonthSymbols	missing
+method	NSDateFormatter	- (id)stringFromDate:(id)a	missing
+method	NSDateFormatter	- (id)veryShortWeekdaySymbols	missing
+method	NSDistributedNotificationCenter	+ (id)defaultCenter	missing TqCenterOver(self, CFNotificationCenterGetDistributedCenter())
+method	NSDistributedNotificationCenter	- (void)addObserver:(id)a selector:(SEL)b name:(id)c object:(id)d suspensionBehavior:(NSUInteger)e	[self addObserver:a selector:b name:c object:d]
+method	NSDistributedNotificationCenter	- (void)postNotificationName:(id)a object:(id)b userInfo:(id)c deliverImmediately:(BOOL)d	[self postNotificationName:a object:b userInfo:c]
+method	NSDistributedNotificationCenter	- (void)setSuspended:(BOOL)a	(void)a
+method	NSFileAccessIntent	+ (id)writingIntentWithURL:(id)a options:(NSUInteger)b	missing
+method	NSFileAccessIntent	- (id)URL	missing
+method	NSFileCoordinator	+ (void)addFilePresenter:(id)a	(void)a
+method	NSFileCoordinator	+ (id)filePresenters	@[]
+method	NSFileCoordinator	+ (void)removeFilePresenter:(id)a	(void)a
+method	NSFileCoordinator	- (void)cancel	(void)0
+method	NSFileCoordinator	- (void)coordinateAccessWithIntents:(id)a queue:(id)b byAccessor:(id)c	missing TqAnswerLater(c, 1)
+method	NSFileCoordinator	- (void)coordinateReadingItemAtURL:(id)a options:(NSUInteger)b error:(NSError **)c byAccessor:(id)d	((void (^)(NSURL *))d)(a)
+method	NSFileCoordinator	- (void)coordinateWritingItemAtURL:(id)a options:(NSUInteger)b error:(NSError **)c byAccessor:(id)d	((void (^)(NSURL *))d)(a)
+method	NSFileCoordinator	- (id)initWithFilePresenter:(id)a	[self init]
+method	NSFormatter	- (id)attributedStringForObjectValue:(id)a withDefaultAttributes:(id)b	missing
+method	NSFormatter	- (id)editingStringForObjectValue:(id)a	missing
+method	NSFormatter	- (BOOL)getObjectValue:(id *)a forString:(id)b errorDescription:(id *)c	missing
+method	NSFormatter	- (BOOL)isPartialStringValid:(id *)a proposedSelectedRange:(NSRange *)b originalString:(id)c originalSelectedRange:(NSRange)d errorDescription:(id *)e	missing
+method	NSFormatter	- (id)stringForObjectValue:(id)a	missing
+method	NSHTTPURLResponse	+ (id)localizedStringForStatusCode:(NSInteger)a	missing
+method	NSHTTPURLResponse	- (id)allHeaderFields	missing
+method	NSHTTPURLResponse	- (id)initWithURL:(id)a statusCode:(NSInteger)b HTTPVersion:(id)c headerFields:(id)d	missing
+method	NSHTTPURLResponse	- (NSInteger)statusCode	missing
+method	NSHTTPURLResponse	- (id)valueForHTTPHeaderField:(id)a	missing
+method	NSHost	+ (id)currentHost	missing
+method	NSHost	- (id)address	missing
+method	NSHost	- (id)addresses	missing
+method	NSHost	- (id)localizedName	missing
+method	NSHost	- (id)name	missing
+method	NSISO8601DateFormatter	- (id)dateFromString:(id)a	missing
+method	NSISO8601DateFormatter	- (void)setTimeZone:(id)a	missing
+method	NSISO8601DateFormatter	- (id)stringFromDate:(id)a	missing
+method	NSInvocation	+ (id)invocationWithMethodSignature:(id)a	missing
+method	NSInvocation	- (void)getArgument:(void *)a atIndex:(NSInteger)b	missing
+method	NSInvocation	- (void)getReturnValue:(void *)a	missing
+method	NSInvocation	- (void)invoke	missing
+method	NSInvocation	- (void)invokeWithTarget:(id)a	missing
+method	NSInvocation	- (id)methodSignature	missing
+method	NSInvocation	- (void)retainArguments	missing
+method	NSInvocation	- (SEL)selector	missing
+method	NSInvocation	- (void)setArgument:(void *)a atIndex:(NSInteger)b	missing
+method	NSInvocation	- (void)setSelector:(SEL)a	missing
+method	NSInvocation	- (void)setTarget:(id)a	missing
+method	NSInvocation	- (id)target	missing
+method	NSItemProvider	- (id)initWithContentsOfURL:(id)a	missing
+method	NSItemProvider	- (id)loadDataRepresentationForTypeIdentifier:(id)a completionHandler:(id)b	missing (TqAnswerLater(b, 2), nil)
+method	NSItemProvider	- (id)registeredTypeIdentifiers	missing
+method	NSJSONSerialization	+ (id)JSONObjectWithData:(id)a options:(NSUInteger)b error:(NSError **)c	missing
+method	NSJSONSerialization	+ (id)dataWithJSONObject:(id)a options:(NSUInteger)b error:(NSError **)c	missing
+method	NSKeyedArchiver	+ (id)archivedDataWithRootObject:(id)a requiringSecureCoding:(BOOL)b error:(NSError **)c	missing
+method	NSKeyedArchiver	- (id)delegate	missing
+method	NSKeyedArchiver	- (id)encodedData	missing
+method	NSKeyedArchiver	- (void)finishEncoding	missing
+method	NSKeyedArchiver	- (id)initRequiringSecureCoding:(BOOL)a	missing
+method	NSKeyedArchiver	- (void)setDelegate:(id)a	missing
+method	NSKeyedArchiver	- (void)setRequiresSecureCoding:(BOOL)a	missing
+method	NSKeyedUnarchiver	+ (id)unarchivedObjectOfClass:(Class)a fromData:(id)b error:(NSError **)c	missing
+method	NSKeyedUnarchiver	+ (id)unarchivedObjectOfClasses:(id)a fromData:(id)b error:(NSError **)c	missing
+method	NSKeyedUnarchiver	- (id)delegate	missing
+method	NSKeyedUnarchiver	- (void)finishDecoding	missing
+method	NSKeyedUnarchiver	- (id)initForReadingFromData:(id)a error:(NSError **)b	missing
+method	NSKeyedUnarchiver	- (void)setDelegate:(id)a	missing
+method	NSKeyedUnarchiver	- (void)setRequiresSecureCoding:(BOOL)a	missing
+method	NSMeasurementFormatter	- (void)setLocale:(id)a	missing
+method	NSMeasurementFormatter	- (void)setUnitOptions:(NSUInteger)a	missing
+method	NSMetadataQuery	- (id)delegate	nil
+method	NSMetadataQuery	- (void)disableUpdates	(void)0
+method	NSMetadataQuery	- (void)enableUpdates	(void)0
+method	NSMetadataQuery	- (BOOL)isStopped	YES
+method	NSMetadataQuery	- (id)operationQueue	nil
+method	NSMetadataQuery	- (id)results	@[]
+method	NSMetadataQuery	- (void)setDelegate:(id)a	(void)a
+method	NSMetadataQuery	- (void)setNotificationBatchingInterval:(double)a	(void)a
+method	NSMetadataQuery	- (void)setOperationQueue:(id)a	(void)a
+method	NSMetadataQuery	- (void)setPredicate:(id)a	(void)a
+method	NSMetadataQuery	- (void)setSearchScopes:(id)a	(void)a
+method	NSMetadataQuery	- (void)setSortDescriptors:(id)a	(void)a
+method	NSMetadataQuery	- (id)sortDescriptors	nil
+method	NSMetadataQuery	- (BOOL)startQuery	TqQueryIsEmpty(self)
+method	NSMetadataQuery	- (void)stopQuery	(void)0
+method	NSMutableURLRequest	- (void)addValue:(id)a forHTTPHeaderField:(id)b	missing
+method	NSMutableURLRequest	- (void)setAllHTTPHeaderFields:(id)a	missing
+method	NSMutableURLRequest	- (void)setAllowsCellularAccess:(BOOL)a	missing
+method	NSMutableURLRequest	- (void)setAllowsConstrainedNetworkAccess:(BOOL)a	missing
+method	NSMutableURLRequest	- (void)setAllowsExpensiveNetworkAccess:(BOOL)a	missing
+method	NSMutableURLRequest	- (void)setCachePolicy:(NSUInteger)a	missing
+method	NSMutableURLRequest	- (void)setHTTPBody:(id)a	missing
+method	NSMutableURLRequest	- (void)setHTTPBodyStream:(id)a	missing
+method	NSMutableURLRequest	- (void)setHTTPMethod:(id)a	missing
+method	NSMutableURLRequest	- (void)setNetworkServiceType:(NSUInteger)a	missing
+method	NSMutableURLRequest	- (void)setTimeoutInterval:(double)a	missing
+method	NSMutableURLRequest	- (void)setURL:(id)a	missing
+method	NSMutableURLRequest	- (void)setValue:(id)a forHTTPHeaderField:(id)b	missing
+method	NSNetService	- (id)TXTRecordData	missing
+method	NSNetService	- (id)addresses	missing
+method	NSNetService	- (id)delegate	missing
+method	NSNetService	- (id)domain	missing
+method	NSNetService	- (id)hostName	missing
+method	NSNetService	- (id)initWithDomain:(id)a type:(id)b name:(id)c	missing
+method	NSNetService	- (id)name	missing
+method	NSNetService	- (NSInteger)port	missing
+method	NSNetService	- (void)publish	missing
+method	NSNetService	- (void)removeFromRunLoop:(id)a forMode:(id)b	missing
+method	NSNetService	- (void)resolveWithTimeout:(double)a	missing
+method	NSNetService	- (void)scheduleInRunLoop:(id)a forMode:(id)b	missing
+method	NSNetService	- (void)setDelegate:(id)a	missing
+method	NSNetService	- (void)startMonitoring	missing
+method	NSNetService	- (void)stop	missing
+method	NSNetService	- (void)stopMonitoring	missing
+method	NSNetService	- (id)type	missing
+method	NSNetServiceBrowser	- (id)delegate	missing
+method	NSNetServiceBrowser	- (void)removeFromRunLoop:(id)a forMode:(id)b	missing
+method	NSNetServiceBrowser	- (void)scheduleInRunLoop:(id)a forMode:(id)b	missing
+method	NSNetServiceBrowser	- (void)searchForServicesOfType:(id)a inDomain:(id)b	missing
+method	NSNetServiceBrowser	- (void)setDelegate:(id)a	missing
+method	NSNetServiceBrowser	- (void)stop	missing
+method	NSNumberFormatter	- (id)currencyCode	missing
+method	NSNumberFormatter	- (id)decimalSeparator	missing
+method	NSNumberFormatter	- (id)format	missing
+method	NSNumberFormatter	- (id)groupingSeparator	missing
+method	NSNumberFormatter	- (id)maximum	missing
+method	NSNumberFormatter	- (id)negativePrefix	missing
+method	NSNumberFormatter	- (id)negativeSuffix	missing
+method	NSNumberFormatter	- (id)positivePrefix	missing
+method	NSNumberFormatter	- (id)positiveSuffix	missing
+method	NSNumberFormatter	- (void)setFormat:(id)a	missing
+method	NSNumberFormatter	- (void)setFormatterBehavior:(NSUInteger)a	missing
+method	NSNumberFormatter	- (void)setLocale:(id)a	missing
+method	NSNumberFormatter	- (void)setMaximum:(id)a	missing
+method	NSNumberFormatter	- (void)setMaximumFractionDigits:(NSUInteger)a	missing
+method	NSNumberFormatter	- (void)setMinimumFractionDigits:(NSUInteger)a	missing
+method	NSNumberFormatter	- (void)setMinimumIntegerDigits:(NSUInteger)a	missing
+method	NSNumberFormatter	- (void)setNumberStyle:(NSUInteger)a	missing
+method	NSNumberFormatter	- (void)setUsesGroupingSeparator:(BOOL)a	missing
+method	NSNumberFormatter	- (id)stringFromNumber:(id)a	missing
+method	NSOperation	- (void)cancel	missing
+method	NSOperation	- (id)completionBlock	missing
+method	NSOperation	- (BOOL)isCancelled	missing
+method	NSOperation	- (BOOL)isFinished	missing
+method	NSOperation	- (void)main	missing
+method	NSOperation	- (id)name	missing
+method	NSOperation	- (void)setCompletionBlock:(id)a	missing
+method	NSOperation	- (void)setName:(id)a	missing
+method	NSOperation	- (void)start	missing
+method	NSOperation	- (double)threadPriority	missing
+method	NSOperationQueue	+ (id)currentQueue	nil
+method	NSOperationQueue	+ (id)mainQueue	missing
+method	NSOperationQueue	- (void)addOperation:(id)a	missing
+method	NSOperationQueue	- (void)addOperationWithBlock:(id)a	missing
+method	NSOperationQueue	- (void)cancelAllOperations	missing
+method	NSOperationQueue	- (BOOL)isSuspended	missing
+method	NSOperationQueue	- (id)name	missing
+method	NSOperationQueue	- (id)operations	missing
+method	NSOperationQueue	- (id)progress	missing
+method	NSOperationQueue	- (void)setMaxConcurrentOperationCount:(NSInteger)a	missing
+method	NSOperationQueue	- (void)setName:(id)a	missing
+method	NSOperationQueue	- (void)setSuspended:(BOOL)a	missing
+method	NSOperationQueue	- (void)waitUntilAllOperationsAreFinished	missing
+method	NSPredicate	+ (id)predicateWithBlock:(id)a	missing
+method	NSPredicate	+ (id)predicateWithFormat:(id)a	missing
+method	NSPredicate	- (BOOL)evaluateWithObject:(id)a	missing
+method	NSProgress	+ (id)progressWithTotalUnitCount:(NSInteger)a	missing
+method	NSProgress	- (void)cancel	missing
+method	NSProgress	- (id)fileURL	missing
+method	NSProgress	- (BOOL)isCancelled	missing
+method	NSProgress	- (BOOL)isFinished	missing
+method	NSProgress	- (BOOL)isIndeterminate	missing
+method	NSProgress	- (BOOL)isPaused	missing
+method	NSProgress	- (id)kind	missing
+method	NSProgress	- (id)localizedDescription	missing
+method	NSProgress	- (void)pause	missing
+method	NSProgress	- (void)publish	missing
+method	NSProgress	- (void)resignCurrent	missing
+method	NSProgress	- (void)resume	missing
+method	NSProgress	- (void)setCancellable:(BOOL)a	missing
+method	NSProgress	- (void)setCancellationHandler:(id)a	missing
+method	NSProgress	- (void)setCompletedUnitCount:(NSInteger)a	missing
+method	NSProgress	- (void)setEstimatedTimeRemaining:(id)a	missing
+method	NSProgress	- (void)setFileOperationKind:(id)a	missing
+method	NSProgress	- (void)setFileURL:(id)a	missing
+method	NSProgress	- (void)setKind:(id)a	missing
+method	NSProgress	- (void)setLocalizedDescription:(id)a	missing
+method	NSProgress	- (void)setPausable:(BOOL)a	missing
+method	NSProgress	- (void)setThroughput:(id)a	missing
+method	NSProgress	- (void)setTotalUnitCount:(NSInteger)a	missing
+method	NSProgress	- (void)unpublish	missing
+method	NSProgress	- (id)userInfo	missing
+method	NSRegularExpression	+ (id)regularExpressionWithPattern:(id)a options:(NSUInteger)b error:(NSError **)c	missing
+method	NSRegularExpression	- (id)firstMatchInString:(id)a options:(NSUInteger)b range:(NSRange)c	missing
+method	NSRegularExpression	- (id)matchesInString:(id)a options:(NSUInteger)b range:(NSRange)c	missing
+method	NSRegularExpression	- (NSUInteger)options	missing
+method	NSRegularExpression	- (id)stringByReplacingMatchesInString:(id)a options:(NSUInteger)b range:(NSRange)c withTemplate:(id)d	missing
+method	NSScanner	+ (id)scannerWithString:(id)a	missing
+method	NSScanner	- (BOOL)caseSensitive	missing
+method	NSScanner	- (id)initWithString:(id)a	missing
+method	NSScanner	- (BOOL)isAtEnd	missing
+method	NSScanner	- (BOOL)scanDouble:(double *)a	missing
+method	NSScanner	- (BOOL)scanHexInt:(unsigned int *)a	missing
+method	NSScanner	- (BOOL)scanHexLongLong:(NSUInteger *)a	missing
+method	NSScanner	- (BOOL)scanInt:(int *)a	missing
+method	NSScanner	- (BOOL)scanInteger:(long long *)a	missing
+method	NSScanner	- (BOOL)scanString:(id)a intoString:(id *)b	missing
+method	NSScanner	- (void)setCaseSensitive:(BOOL)a	missing
+method	NSScanner	- (void)setLocale:(id)a	missing
+method	NSScanner	- (id)string	missing
+method	NSScriptCommand	+ (id)currentCommand	nil
+method	NSScriptCommand	- (id)arguments	missing
+method	NSScriptCommand	- (id)directParameter	missing
+method	NSScriptCommand	- (id)evaluatedArguments	missing
+method	NSScriptCommand	- (id)initWithCoder:(id)a	missing
+method	NSScriptCommand	- (id)initWithCommandDescription:(id)a	missing
+method	NSScriptCommand	- (id)performDefaultImplementation	missing
+method	NSScriptCommand	- (void)setArguments:(id)a	missing
+method	NSScriptCommand	- (void)setScriptErrorNumber:(NSInteger)a	missing
+method	NSScriptCommand	- (void)setScriptErrorString:(id)a	missing
+method	NSScriptObjectSpecifier	- (id)descriptor	missing
+method	NSScriptObjectSpecifier	- (id)initWithCoder:(id)a	missing
+method	NSScriptObjectSpecifier	- (id)key	missing
+method	NSScriptObjectSpecifier	- (void)setKey:(id)a	missing
+method	NSSortDescriptor	+ (id)sortDescriptorWithKey:(id)a ascending:(BOOL)b	missing
+method	NSSortDescriptor	+ (id)sortDescriptorWithKey:(id)a ascending:(BOOL)b selector:(SEL)c	missing
+method	NSSortDescriptor	- (BOOL)ascending	missing
+method	NSSortDescriptor	- (id)initWithCoder:(id)a	missing
+method	NSSortDescriptor	- (id)key	missing
+method	NSSortDescriptor	- (SEL)selector	missing
+method	NSTask	+ (id)launchedTaskWithExecutableURL:(id)a arguments:(id)b error:(NSError **)c terminationHandler:(id)d	missing
+method	NSTask	+ (id)launchedTaskWithLaunchPath:(id)a arguments:(id)b	missing
+method	NSTask	- (id)arguments	missing
+method	NSTask	- (id)currentDirectoryPath	missing
+method	NSTask	- (id)environment	missing
+method	NSTask	- (id)executableURL	missing
+method	NSTask	- (BOOL)isRunning	missing
+method	NSTask	- (void)launch	missing
+method	NSTask	- (BOOL)launchAndReturnError:(NSError **)a	missing
+method	NSTask	- (int)processIdentifier	missing
+method	NSTask	- (BOOL)resume	missing
+method	NSTask	- (void)setArguments:(id)a	missing
+method	NSTask	- (void)setCurrentDirectoryPath:(id)a	missing
+method	NSTask	- (void)setEnvironment:(id)a	missing
+method	NSTask	- (void)setExecutableURL:(id)a	missing
+method	NSTask	- (void)setLaunchPath:(id)a	missing
+method	NSTask	- (void)setStandardError:(id)a	missing
+method	NSTask	- (void)setStandardInput:(id)a	missing
+method	NSTask	- (void)setStandardOutput:(id)a	missing
+method	NSTask	- (void)setTerminationHandler:(id)a	missing
+method	NSTask	- (id)standardOutput	missing
+method	NSTask	- (BOOL)suspend	missing
+method	NSTask	- (void)terminate	missing
+method	NSTask	- (int)terminationStatus	missing
+method	NSTask	- (id)waitUntilExit	missing
+method	NSURLComponents	- (id)URL	missing
+method	NSURLComponents	- (id)host	missing
+method	NSURLComponents	- (id)initWithString:(id)a	missing
+method	NSURLComponents	- (id)initWithURL:(id)a resolvingAgainstBaseURL:(BOOL)b	missing
+method	NSURLComponents	- (id)password	missing
+method	NSURLComponents	- (id)path	missing
+method	NSURLComponents	- (id)port	missing
+method	NSURLComponents	- (id)query	missing
+method	NSURLComponents	- (id)queryItems	missing
+method	NSURLComponents	- (id)scheme	missing
+method	NSURLComponents	- (void)setHost:(id)a	missing
+method	NSURLComponents	- (void)setPassword:(id)a	missing
+method	NSURLComponents	- (void)setPath:(id)a	missing
+method	NSURLComponents	- (void)setQueryItems:(id)a	missing
+method	NSURLComponents	- (id)string	missing
+method	NSURLConnection	+ (void)sendAsynchronousRequest:(id)a queue:(id)b completionHandler:(id)c	missing TqAnswerLater(c, 3)
+method	NSURLConnection	+ (id)sendSynchronousRequest:(id)a returningResponse:(id *)b error:(NSError **)c	missing
+method	NSURLConnection	- (void)cancel	missing
+method	NSURLConnection	- (id)currentRequest	missing
+method	NSURLConnection	- (id)initWithRequest:(id)a delegate:(id)b startImmediately:(BOOL)c	missing
+method	NSURLConnection	- (id)originalRequest	missing
+method	NSURLConnection	- (void)scheduleInRunLoop:(id)a forMode:(id)b	missing
+method	NSURLConnection	- (void)start	missing
+method	NSURLCredential	- (void *)identity	missing
+method	NSURLCredential	- (id)password	missing
+method	NSURLProtocol	+ (BOOL)canInitWithRequest:(id)a	missing
+method	NSURLProtocol	+ (id)canonicalRequestForRequest:(id)a	missing
+method	NSURLProtocol	- (id)client	missing
+method	NSURLProtocol	- (id)request	missing
+method	NSURLProtocol	- (void)startLoading	missing
+method	NSURLProtocol	- (void)stopLoading	missing
+method	NSURLQueryItem	+ (id)queryItemWithName:(id)a value:(id)b	missing
+method	NSURLQueryItem	- (id)initWithName:(id)a value:(id)b	missing
+method	NSURLQueryItem	- (id)name	missing
+method	NSURLQueryItem	- (id)value	missing
+method	NSURLRequest	+ (id)requestWithURL:(id)a	missing
+method	NSURLRequest	+ (id)requestWithURL:(id)a cachePolicy:(NSUInteger)b timeoutInterval:(double)c	missing
+method	NSURLRequest	- (id)HTTPBody	missing
+method	NSURLRequest	- (id)HTTPMethod	missing
+method	NSURLRequest	- (id)URL	missing
+method	NSURLRequest	- (id)allHTTPHeaderFields	missing
+method	NSURLRequest	- (NSUInteger)cachePolicy	missing
+method	NSURLRequest	- (id)initWithURL:(id)a	missing
+method	NSURLRequest	- (NSUInteger)networkServiceType	missing
+method	NSURLRequest	- (double)timeoutInterval	missing
+method	NSURLRequest	- (id)valueForHTTPHeaderField:(id)a	missing
+method	NSURLResponse	- (id)MIMEType	missing
+method	NSURLResponse	- (id)URL	missing
+method	NSURLResponse	- (NSInteger)expectedContentLength	missing
+method	NSURLResponse	- (id)suggestedFilename	missing
+method	NSURLResponse	- (id)textEncodingName	missing
+method	NSURLSession	+ (id)sessionWithConfiguration:(id)a	missing
+method	NSURLSession	+ (id)sessionWithConfiguration:(id)a delegate:(id)b delegateQueue:(id)c	missing
+method	NSURLSession	+ (id)sharedSession	missing
+method	NSURLSession	- (id)configuration	missing
+method	NSURLSession	- (id)dataTaskWithRequest:(id)a	missing
+method	NSURLSession	- (id)dataTaskWithRequest:(id)a completionHandler:(id)b	missing (TqAnswerLater(b, 3), nil)
+method	NSURLSession	- (id)dataTaskWithURL:(id)a completionHandler:(id)b	missing (TqAnswerLater(b, 3), nil)
+method	NSURLSession	- (id)delegate	missing
+method	NSURLSession	- (id)downloadTaskWithRequest:(id)a	missing
+method	NSURLSession	- (void)finishTasksAndInvalidate	missing
+method	NSURLSession	- (void)flushWithCompletionHandler:(id)a	missing TqAnswerLater(a, 0)
+method	NSURLSession	- (void)getAllTasksWithCompletionHandler:(id)a	missing TqAnswerLater(a, -1)
+method	NSURLSession	- (void)invalidateAndCancel	missing
+method	NSURLSession	- (id)uploadTaskWithStreamedRequest:(id)a	missing
+method	NSURLSession	- (id)webSocketTaskWithURL:(id)a	missing
+method	NSURLSessionConfiguration	+ (id)backgroundSessionConfigurationWithIdentifier:(id)a	missing
+method	NSURLSessionConfiguration	+ (id)defaultSessionConfiguration	missing
+method	NSURLSessionConfiguration	+ (id)ephemeralSessionConfiguration	missing
+method	NSURLSessionConfiguration	- (id)identifier	missing
+method	NSURLSessionConfiguration	- (NSUInteger)networkServiceType	missing
+method	NSURLSessionConfiguration	- (void)setAllowsCellularAccess:(BOOL)a	missing
+method	NSURLSessionConfiguration	- (void)setAllowsConstrainedNetworkAccess:(BOOL)a	missing
+method	NSURLSessionConfiguration	- (void)setAllowsExpensiveNetworkAccess:(BOOL)a	missing
+method	NSURLSessionConfiguration	- (void)setHTTPAdditionalHeaders:(id)a	missing
+method	NSURLSessionConfiguration	- (void)setHTTPShouldSetCookies:(BOOL)a	missing
+method	NSURLSessionConfiguration	- (void)setNetworkServiceType:(NSUInteger)a	missing
+method	NSURLSessionConfiguration	- (void)setProtocolClasses:(id)a	missing
+method	NSURLSessionConfiguration	- (void)setTimeoutIntervalForRequest:(double)a	missing
+method	NSURLSessionConfiguration	- (void)setTimeoutIntervalForResource:(double)a	missing
+method	NSURLSessionConfiguration	- (void)setURLCredentialStorage:(id)a	missing
+method	NSURLSessionConfiguration	- (void)setWaitsForConnectivity:(BOOL)a	missing
+method	NSURLSessionWebSocketMessage	- (id)data	missing
+method	NSURLSessionWebSocketMessage	- (id)initWithData:(id)a	missing
+method	NSURLSessionWebSocketMessage	- (id)initWithString:(id)a	missing
+method	NSURLSessionWebSocketMessage	- (id)string	missing
+method	NSURLSessionWebSocketMessage	- (NSInteger)type	missing
+method	NSUndoManager	- (void)beginUndoGrouping	missing
+method	NSUndoManager	- (BOOL)canRedo	missing
+method	NSUndoManager	- (BOOL)canUndo	missing
+method	NSUndoManager	- (void)disableUndoRegistration	missing
+method	NSUndoManager	- (void)enableUndoRegistration	missing
+method	NSUndoManager	- (void)endUndoGrouping	missing
+method	NSUndoManager	- (BOOL)isUndoRegistrationEnabled	missing
+method	NSUndoManager	- (void)redo	missing
+method	NSUndoManager	- (id)redoActionName	missing
+method	NSUndoManager	- (void)removeAllActions	missing
+method	NSUndoManager	- (void)removeAllActionsWithTarget:(id)a	missing
+method	NSUndoManager	- (void)setActionName:(id)a	missing
+method	NSUndoManager	- (void)undo	missing
+method	NSUndoManager	- (id)undoActionName	missing
+method	NSUniqueIDSpecifier	- (id)initWithContainerClassDescription:(id)a containerSpecifier:(id)b key:(id)c uniqueID:(id)d	missing
+method	NSUniqueIDSpecifier	- (void)setUniqueID:(id)a	missing
+method	NSUniqueIDSpecifier	- (id)uniqueID	missing
+method	NSUnitDuration	+ (id)milliseconds	missing
+method	NSUserActivity	- (id)activityType	missing
+method	NSUserActivity	- (void)addUserInfoEntriesFromDictionary:(id)a	missing
+method	NSUserActivity	- (void)becomeCurrent	missing
+method	NSUserActivity	- (id)delegate	missing
+method	NSUserActivity	- (id)initWithActivityType:(id)a	missing
+method	NSUserActivity	- (void)invalidate	missing
+method	NSUserActivity	- (void)resignCurrent	missing
+method	NSUserActivity	- (void)setDelegate:(id)a	missing
+method	NSUserActivity	- (void)setNeedsSave:(BOOL)a	missing
+method	NSUserActivity	- (void)setTitle:(id)a	missing
+method	NSUserActivity	- (void)setUserInfo:(id)a	missing
+method	NSUserActivity	- (void)setWebpageURL:(id)a	missing
+method	NSUserActivity	- (id)title	missing
+method	NSUserActivity	- (id)userInfo	missing
+method	NSUserActivity	- (id)webpageURL	missing
+method	NSUserNotification	- (NSInteger)activationType	missing
+method	NSUserNotification	- (id)additionalActivationAction	missing
+method	NSUserNotification	- (id)identifier	missing
+method	NSUserNotification	- (id)informativeText	missing
+method	NSUserNotification	- (id)response	missing
+method	NSUserNotification	- (void)setActionButtonTitle:(id)a	missing
+method	NSUserNotification	- (void)setAdditionalActions:(id)a	missing
+method	NSUserNotification	- (void)setContentImage:(id)a	missing
+method	NSUserNotification	- (void)setHasActionButton:(BOOL)a	missing
+method	NSUserNotification	- (void)setHasReplyButton:(BOOL)a	missing
+method	NSUserNotification	- (void)setIdentifier:(id)a	missing
+method	NSUserNotification	- (void)setInformativeText:(id)a	missing
+method	NSUserNotification	- (void)setOtherButtonTitle:(id)a	missing
+method	NSUserNotification	- (void)setResponsePlaceholder:(id)a	missing
+method	NSUserNotification	- (void)setSoundName:(id)a	missing
+method	NSUserNotification	- (void)setSubtitle:(id)a	missing
+method	NSUserNotification	- (void)setTitle:(id)a	missing
+method	NSUserNotification	- (void)setUserInfo:(id)a	missing
+method	NSUserNotification	- (id)title	missing
+method	NSUserNotification	- (id)userInfo	missing
+method	NSUserNotificationAction	+ (id)actionWithIdentifier:(id)a title:(id)b	missing
+method	NSUserNotificationAction	- (id)identifier	missing
+method	NSUserNotificationAction	- (id)title	missing
+method	NSUserNotificationCenter	+ (id)defaultUserNotificationCenter	nil
+method	NSUserNotificationCenter	- (void)delegate	missing
+method	NSUserNotificationCenter	- (void)deliverNotification:(id)a	missing
+method	NSUserNotificationCenter	- (void)deliveredNotifications	missing
+method	NSUserNotificationCenter	- (void)removeAllDeliveredNotifications	missing
+method	NSUserNotificationCenter	- (void)removeDeliveredNotification:(id)a	missing
+method	NSUserNotificationCenter	- (void)setDelegate:(id)a	missing
+method	NSValueTransformer	+ (BOOL)allowsReverseTransformation	missing
+method	NSValueTransformer	+ (void)setValueTransformer:(id)a forName:(id)b	missing
+method	NSValueTransformer	+ (Class)transformedValueClass	missing
+method	NSValueTransformer	+ (id)valueTransformerForName:(id)a	missing
+method	NSValueTransformer	- (id)reverseTransformedValue:(id)a	missing
+method	NSValueTransformer	- (id)transformedValue:(id)a	missing
+method	NSXPCConnection	- (void)activate	missing
+method	NSXPCConnection	- (id)initWithMachServiceName:(id)a options:(NSUInteger)b	missing
+method	NSXPCConnection	- (id)initWithServiceName:(id)a	missing
+method	NSXPCConnection	- (void)invalidate	missing
+method	NSXPCConnection	- (int)processIdentifier	missing
+method	NSXPCConnection	- (id)remoteObjectProxy	missing
+method	NSXPCConnection	- (id)remoteObjectProxyWithErrorHandler:(id)a	missing
+method	NSXPCConnection	- (void)resume	missing
+method	NSXPCConnection	- (void)setCodeSigningRequirement:(id)a	missing
+method	NSXPCConnection	- (void)setExportedInterface:(id)a	missing
+method	NSXPCConnection	- (void)setExportedObject:(id)a	missing
+method	NSXPCConnection	- (void)setInterruptionHandler:(id)a	missing
+method	NSXPCConnection	- (void)setInvalidationHandler:(id)a	missing
+method	NSXPCConnection	- (void)setRemoteObjectInterface:(id)a	missing
+method	NSXPCConnection	- (void)suspend	missing
+method	NSXPCInterface	+ (id)interfaceWithProtocol:(id)a	missing
+method	NSXPCInterface	- (id)protocol	missing
+method	NSXPCInterface	- (void)setProtocol:(id)a	missing
+function	Foundation	int NSExtensionMain(int a, char *b[])	missing 1
+function	CoreFoundation	const void *CFDateFormatterCreate(CFAllocatorRef a, CFLocaleRef b, CFIndex c, CFIndex d)	missing
+function	CoreFoundation	CFStringRef CFDateFormatterCreateStringWithAbsoluteTime(CFAllocatorRef a, const void *b, CFAbsoluteTime c)	missing
+function	CoreFoundation	CFRunLoopSourceRef CFMachPortCreateRunLoopSource(CFAllocatorRef a, void *b, CFIndex c)	missing
+function	CoreFoundation	void CFMachPortInvalidate(void *a)	missing
+function	CoreFoundation	void *CFMessagePortCreateLocal(CFAllocatorRef a, CFStringRef b, void *c, void *d, Boolean *e)	missing
+function	CoreFoundation	void *CFMessagePortCreateRemote(CFAllocatorRef a, CFStringRef b)	NULL
+function	CoreFoundation	CFRunLoopSourceRef CFMessagePortCreateRunLoopSource(CFAllocatorRef a, void *b, CFIndex c)	missing
+function	CoreFoundation	void CFMessagePortInvalidate(void *a)	missing
+function	CoreFoundation	Boolean CFMessagePortIsValid(void *a)	missing
+function	CoreFoundation	SInt32 CFMessagePortSendRequest(void *a, SInt32 b, CFDataRef c, CFTimeInterval d, CFTimeInterval e, CFStringRef f, CFDataRef *g)	missing -3
+function	CoreFoundation	void CFMessagePortSetInvalidationCallBack(void *a, void *b)	missing
+function	CoreFoundation	CFNotificationCenterRef CFNotificationCenterGetDarwinNotifyCenter(void)	missing TqCenterOfItsOwn(0)
+function	CoreFoundation	CFNotificationCenterRef CFNotificationCenterGetDistributedCenter(void)	missing TqCenterOfItsOwn(1)
+function	CoreFoundation	void *CFUserNotificationCreate(CFAllocatorRef a, CFTimeInterval b, CFOptionFlags c, SInt32 *d, CFDictionaryRef e)	missing (d ? (void)(*d = -1) : (void)0, NULL)
+function	CoreFoundation	SInt32 CFUserNotificationDisplayAlert(CFTimeInterval a, CFOptionFlags b, CFURLRef c, CFURLRef d, CFURLRef e, CFStringRef f, CFStringRef g, CFStringRef h, CFStringRef i, CFStringRef j, CFOptionFlags *k)	missing -1
+function	CoreFoundation	SInt32 CFUserNotificationReceiveResponse(void *a, CFTimeInterval b, CFOptionFlags *c)	missing -1
+constant	Foundation	NSBundleResourceRequestLowDiskSpaceNotification	NSBundleResourceRequestLowDiskSpaceNotification
+constant	Foundation	NSKeyValueChangeNewKey	new
+constant	Foundation	NSKeyedArchiveRootObjectKey	root
+constant	Foundation	NSMetadataItemFSContentChangeDateKey	kMDItemFSContentChangeDate
+constant	Foundation	NSMetadataItemFSNameKey	kMDItemFSName
+constant	Foundation	NSMetadataItemFSSizeKey	kMDItemFSSize
+constant	Foundation	NSMetadataItemURLKey	kMDItemURL
+constant	Foundation	NSMetadataQueryAccessibleUbiquitousExternalDocumentsScope	NSMetadataQueryAccessibleUbiquitousExternalDocumentsScope
+constant	Foundation	NSMetadataQueryDidFinishGatheringNotification	NSMetadataQueryDidFinishGatheringNotification
+constant	Foundation	NSMetadataQueryDidStartGatheringNotification	NSMetadataQueryDidStartGatheringNotification
+constant	Foundation	NSMetadataQueryDidUpdateNotification	NSMetadataQueryDidUpdateNotification
+constant	Foundation	NSMetadataQueryGatheringProgressNotification	NSMetadataQueryGatheringProgressNotification
+constant	Foundation	NSMetadataQueryUbiquitousDataScope	NSMetadataQueryUbiquitousDataScope
+constant	Foundation	NSMetadataQueryUbiquitousDocumentsScope	NSMetadataQueryUbiquitousDocumentsScope
+constant	Foundation	NSMetadataUbiquitousItemDownloadingStatusCurrent	NSMetadataUbiquitousItemDownloadingStatusCurrent
+constant	Foundation	NSMetadataUbiquitousItemDownloadingStatusDownloaded	NSMetadataUbiquitousItemDownloadingStatusDownloaded
+constant	Foundation	NSMetadataUbiquitousItemDownloadingStatusKey	NSMetadataUbiquitousItemDownloadingStatusKey
+constant	Foundation	NSMetadataUbiquitousItemDownloadingStatusNotDownloaded	NSMetadataUbiquitousItemDownloadingStatusNotDownloaded
+constant	Foundation	NSMetadataUbiquitousItemURLInLocalContainerKey	NSMetadataUbiquitousItemURLInLocalContainerKey
+constant	Foundation	NSProgressFileOperationKindDownloading	NSProgressFileOperationKindDownloading
+constant	Foundation	NSProgressKindFile	NSProgressKindFile
+constant	Foundation	NSURLErrorDomain	NSURLErrorDomain
+constant	Foundation	NSURLErrorFailingURLPeerTrustErrorKey	NSURLErrorFailingURLPeerTrustErrorKey
+constant	Foundation	NSURLErrorFailingURLStringErrorKey	NSErrorFailingURLStringKey
+constant	Foundation	NSUndefinedKeyException	NSUnknownKeyException
+constant	Foundation	NSUserActivityTypeBrowsingWeb	NSUserActivityTypeBrowsingWeb
+constant	Foundation	NSUserNotificationDefaultSoundName	DefaultSoundName
+constant	CoreFoundation	kCFUserNotificationAlertHeaderKey	AlertHeader
+constant	CoreFoundation	kCFUserNotificationAlertMessageKey	AlertMessage
+constant	CoreFoundation	kCFUserNotificationDefaultButtonTitleKey	DefaultButtonTitle
+value	Foundation	float NSURLSessionTaskPriorityHigh	0.75

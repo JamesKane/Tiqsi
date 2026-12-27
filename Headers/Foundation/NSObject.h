@@ -13,7 +13,7 @@ typedef struct _NSZone NSZone;
 #include <objc/NSObject.h>
 #else
 
-@class Protocol;
+@class NSString, Protocol;
 
 @protocol NSObject
 - (BOOL)isEqual:(id)object;
@@ -34,6 +34,9 @@ typedef struct _NSZone NSZone;
 - (instancetype)autorelease;
 - (NSUInteger)retainCount;
 - (NSZone *)zone;
+@property (readonly, copy) NSString *description;
+@optional
+@property (readonly, copy) NSString *debugDescription;
 @end
 
 TQ_PUBLIC_CLASS
@@ -64,6 +67,10 @@ __attribute__((objc_root_class))
 /* Ours in both builds (docs/lld/nsobject.md §1). */
 @interface NSObject (TqCommon)
 - (void)doesNotRecognizeSelector:(SEL)aSelector;
+@end
+@interface NSObject (TqDescribe)
++ (NSString *)description;
++ (NSString *)debugDescription;
 @end
 
 #endif

@@ -208,3 +208,8 @@ Boolean CFNumberGetValue(CFNumberRef number, CFNumberType type, void *pointer) {
     }
     return !TQ_IS(number, TqNumber) || is_kept(value, wanted);
 }
+
+CFComparisonResult CFNumberCompare(CFNumberRef number, CFNumberRef other, void *context) {
+    (void)context;
+    return (CFComparisonResult)TqCompareNumbers(TqNumberGet(number), TqNumberGet(other));
+}

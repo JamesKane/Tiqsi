@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-2-Clause
+"""Checks what a build installs (docs/designs/build-and-harness.md §9).
+
+    check-install BUILD_DIR
+
+Installs below BUILD_DIR/root, looks through it, and builds and runs programs against it and nothing of the tree.
+"""
+import os
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FOUNDATION = """#import <Foundation/Foundation.h>
+int main(void) {
+    @autoreleasepool {
+        NSString *text = [NSString stringWithFormat:@"%@ %d", [@[ @"a", @"b" ] componentsJoinedByString:@"-"], 7];
+        return [text isEqualToString:@"a-b 7"] && [NSCalendar currentCalendar] && [[NSBundle mainBundle] bundlePath] ? 0 : 1;
+    }
+}
+"""
+C = """#include <CoreFoundation/CoreFoundation.h>
+int main(void) {
+    CFStringRef name = CFStringCreateWithCString(NULL, "a", kCFStringEncodingUTF8);
+    int wrong = CFStringCompare(name, CFSTR("a"), 0) != kCFCompareEqualTo || CFGetTypeID(name) != CFStringGetTypeID();
+    CFRelease(name);
+    return wrong;
+}
+"""
+
+
+def run(*command, **options):
+    return subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False, **options)
+
+
+def main(build):
+    build = os.path.abspath(build)
+    root = os.path.join(build, "root")
+    work = os.path.join(build, "clients")
+    for folder in (root, work):
+        shutil.rmtree(folder, ignore_errors=True)
+    os.mkdir(work)
+    done = run("cmake", "--install", build, "--strip", env={**os.environ, "DESTDIR": root})
+    if done.returncode:
+        print(f"PROBLEM install: {done.stdout}")
+        return 1
+    wrong = []
+    is_macho = os.path.isdir(os.path.join(root, "System"))
+    text = [os.path.join(folder, name) for folder, _, names in os.walk(root) for name in names]
+    for path in text:
+        with open(path, "rb") as file:
+            data = file.read()
+        for place in (ROOT, os.path.expanduser("~")):
+            if place.encode() in data:
+                wrong.append(f"{path[len(root):]} has the path {place} in it")
+
+    if is_macho:
+        frameworks = os.path.join(root, "System", "Library", "Frameworks")
+        sdk = run("xcrun", "--sdk", "macosx", "--show-sdk-path").stdout.strip()
+        # Our frameworks before the SDK's, linked by the stubs alone.
+        common = ["/usr/bin/clang", "-isysroot", sdk, "-mmacosx-version-min=15.0", "-F", frameworks]
+        links = {"f.m": ["-framework", "Foundation"], "c.c": ["-framework", "CoreFoundation"]}
+        environment = {**os.environ, "DYLD_FRAMEWORK_PATH": frameworks, "DYLD_PRINT_LIBRARIES": "1"}
+        for library, version in (("CoreFoundation", "A"), ("Foundation", "C")):
+            name = f"/System/Library/Frameworks/{library}.framework/Versions/{version}/{library}"
+            loads = run("otool", "-D", root + name).stdout.splitlines()
+            if name not in loads:
+                wrong.append(f"{library} has the install name {loads[-1:]}")
+            if not os.path.exists(os.path.join(frameworks, f"{library}.framework", f"{library}.tbd")):
+                wrong.append(f"{library} has no text stub")
+    else:
+        settings = next((folder for folder, _, names in os.walk(root) if "tiqsi-foundation.pc" in names), None)
+        library = next(folder for folder, _, names in os.walk(root) if "libTiqsiFoundation.so" in names)
+        environment = {**os.environ, "LD_LIBRARY_PATH": library}
+        common = ["clang"]
+        links = {}
+        for source, package in (("f.m", "tiqsi-foundation"), ("c.c", "tiqsi-corefoundation")):
+            links[source] = flags(settings, package, root)
+    for source, code in (("f.m", FOUNDATION), ("c.c", C)):
+        with open(os.path.join(work, source), "w", encoding="utf-8") as file:
+            file.write(code)
+        for modules in ([], ["-fmodules", "-fmodules-cache-path=" + os.path.join(work, "modules")]):
+            if modules and source == "f.m" and not is_macho:
+                continue  # the module map there is for CoreFoundation's C
+            program = os.path.join(work, source + ".out")
+            made = run(*common, *modules, os.path.join(work, source), "-o", program, *links[source])
+            if made.returncode:
+                wrong.append(f"{source} does not build {' '.join(modules[:1])}: {made.stdout[:3000]}")
+                continue
+            ran = run(program, env=environment)
+            if ran.returncode:
+                wrong.append(f"{source} ends with {ran.returncode}: {ran.stdout[-2000:]}")
+            elif is_macho and any("/CoreFoundation" in line and root not in line for line in ran.stdout.splitlines()):
+                wrong.append(f"{source} ran with another CoreFoundation")
+    print("\n".join(f"PROBLEM install: {w}" for w in wrong) or
+          f"{os.path.basename(build)}: {len(text)} files installed, and programs build and run against them")
+    return 1 if wrong else 0
+
+
+def flags(settings, package, root):
+    """What pkg-config would say, for a tree that is not in its place yet."""
+    values, cflags, libs = {}, [], []
+    with open(os.path.join(settings, package + ".pc"), encoding="utf-8") as file:
+        for line in file.read().splitlines():
+            for name, value in values.items():
+                line = line.replace("${" + name + "}", value)
+            if line.startswith("Requires:"):
+                more = flags(settings, line.split()[1], root)
+                cflags += more
+            elif line.startswith("Cflags:"):
+                cflags += line.split()[1:]
+            elif line.startswith("Libs:"):
+                libs += line.split()[1:]
+            elif "=" in line:
+                name, value = line.split("=", 1)
+                values[name] = root + value if name != "prefix" and not value.startswith(root) else value
+    return cflags + libs
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

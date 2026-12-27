@@ -4,12 +4,19 @@
 FROM docker.io/library/debian:trixie
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
     ca-certificates clang lld binutils cmake ninja-build git python3 robin-map-dev \
-    libc++-dev libc++abi-dev libunwind-19-dev libclang-rt-dev
+    libicu-dev libc++-dev libc++abi-dev libunwind-19-dev libclang-rt-dev
 RUN echo "--rtlib=compiler-rt --unwindlib=libunwind" >/usr/lib/llvm-19/bin/clang.cfg && \
     echo "--rtlib=compiler-rt --unwindlib=libunwind -stdlib=libc++" >/usr/lib/llvm-19/bin/clang++.cfg
 RUN git init -q /src && cd /src && \
     git fetch -q --depth 1 https://github.com/gnustep/libobjc2 82affec66250e86bb204b41e1bf9a6a6aecbf022 && \
     git checkout -q FETCH_HEAD && \
     cmake -S . -B b -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DTESTS=OFF \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local && \
+    ninja -C b install && ldconfig && rm -rf /src
+# libdispatch, with the blocks runtime that libobjc2 has (docs/lld/wait-set.md §3).
+RUN git init -q /src && cd /src && \
+    git fetch -q --depth 1 https://github.com/swiftlang/swift-corelibs-libdispatch refs/tags/swift-6.1-RELEASE && \
+    git checkout -q FETCH_HEAD && \
+    cmake -S . -B b -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DBUILD_TESTING=OFF -DENABLE_SWIFT=OFF \
         -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local && \
     ninja -C b install && ldconfig && rm -rf /src

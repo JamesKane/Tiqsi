@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-2-Clause
+"""Adds to claims.tsv what a Mach-O build exports and does not claim (docs/designs/build-and-harness.md §6).
+
+    tools/exports/claim BUILD_DIR
+
+A symbol that a surveyed program imports is claimed as built, for the library that it is imported from. Another is
+claimed as public, for the library to which the Mac's own linker binds a program that uses it: a program of ours is
+linked with both, and its own list of imports is read. What the linker does not find is not Apple's, and is reported.
+"""
+import importlib.machinery
+import importlib.util
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CLAIMS = os.path.join(ROOT, "tools", "exports", "claims.tsv")
+loader = importlib.machinery.SourceFileLoader("check_exports", os.path.join(ROOT, "tools", "check-exports"))
+check = importlib.util.module_from_spec(importlib.util.spec_from_loader("check_exports", loader))
+sys.dont_write_bytecode = True
+loader.exec_module(check)
+
+
+def bound_to(symbols):
+    """The library of each symbol, as the linker finds it."""
+    with tempfile.TemporaryDirectory(dir=os.path.join(ROOT, "build")) as folder:
+        source, program = os.path.join(folder, "a.c"), os.path.join(folder, "a")
+        while True:
+            with open(source, "w", encoding="utf-8") as file:
+                for i, symbol in enumerate(symbols):
+                    file.write(f'extern char s{i} __asm__("{symbol}");\n')
+                file.write("void *all[] = {" + ", ".join(f"&s{i}" for i in range(len(symbols))) + "};\nint main(void) {}\n")
+            done = subprocess.run(["/usr/bin/clang", "-mmacosx-version-min=15.0", source, "-o", program, "-framework",
+                                   "Foundation", "-framework", "CoreFoundation"], stderr=subprocess.PIPE, text=True)
+            if done.returncode == 0:
+                break
+            missing = set(re.findall(r'^  "(.+)", referenced from', done.stderr, re.M))
+            if not missing:
+                sys.exit(done.stderr)
+            symbols = [s for s in symbols if s not in missing]
+        text = check.output("dyld_info", "-fixups", program)
+    return {symbol: library for library, symbol in re.findall(r"bind\s+(\w+)/(\S+)", text)}
+
+
+def main(build):
+    claims = check.rows(CLAIMS)
+    known = {(row[0], row[1]) for row in claims}
+    names = {row[0] for row in claims}
+    imported = {name: {row[0] for row in check.rows(os.path.join(check.IMPORTS, file))}
+                for name, file in check.LIBRARIES.items()}
+    new = {}
+    for library in ("CoreFoundation", "Foundation"):
+        for symbol in check.macho(build, library)[0]:
+            if not check.OURS.match(symbol) and symbol not in names:
+                new.setdefault(symbol, library)
+    public = []
+    named = check.by_name()
+    for symbol, holder in new.items():
+        users = [name for name in imported if symbol.replace("METACLASS", "CLASS") in imported[name]]
+        for library in users:
+            claims.append([symbol, library, "by-name" if (symbol, holder) in named else "built", holder])
+        if not users:
+            public.append(symbol)
+    libraries = bound_to(public) if public else {}
+    for symbol in public:
+        if symbol in libraries:
+            claims.append([symbol, libraries[symbol], "by-name" if (symbol, new[symbol]) in named else "public", new[symbol]])
+        else:
+            print(f"PROBLEM claim: {symbol} is not Apple's")
+    with open(CLAIMS, encoding="utf-8") as file:
+        head = next(file)
+    with open(CLAIMS, "w", encoding="utf-8") as file:
+        file.write(head + "".join("\t".join(row) + "\n" for row in sorted(claims)))
+    print(f"{len(claims) - len(known)} new claims")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

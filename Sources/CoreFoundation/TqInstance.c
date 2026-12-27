@@ -67,3 +67,19 @@ void TqDestroy(void *object) {
     else
         object_dispose((id)object);
 }
+
+/* Whether TqCreate made it is told by the name of its class: names that begin with Tq and a capital are ours
+   (docs/lld/instances.md §2). */
+CFAllocatorRef TqAllocatorOf(const void *object) {
+    if (!object)
+        return kCFAllocatorSystemDefault;
+    const char *name = class_getName(object_getClass((id)object));
+    bool made = strncmp(name, "Tq", 2) == 0 && name[2] >= 'A' && name[2] <= 'Z' && strcmp(name, "TqPackedString") != 0;
+    if (!made || !(((const TqInstance *)object)->info & TqInstanceHasAllocator))
+        return kCFAllocatorSystemDefault;
+#if TQ_PLACES_INSTANCES
+    return ((const TqPrefix *)object - 1)->allocator;
+#else
+    return (CFAllocatorRef)objc_getAssociatedObject((id)object, &allocator_key);
+#endif
+}

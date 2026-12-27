@@ -45,6 +45,23 @@ typedef struct {
     double value;
 } TqConstantDoubleLayout;
 
+/* @[…] and @{…} of constants on Mach-O. */
+typedef struct {
+    void *isa;
+    uint64_t count;
+    const void *objects; /* an array of id */
+} TqConstantArrayLayout;
+
+typedef struct {
+    void *isa;
+    uint64_t options;
+    uint64_t count;
+    const void *keys;
+    const void *objects;
+} TqConstantDictionaryLayout;
+
+enum { TqConstantDictionaryIsSorted = 1 };
+
 _Static_assert(sizeof(void *) == 8, "64-bit systems only");
 _Static_assert(offsetof(TqCFConstantStringLayout, characters) == 16, "fixed by the compiler");
 _Static_assert(offsetof(TqCFConstantStringLayout, length) == 24, "fixed by the compiler");

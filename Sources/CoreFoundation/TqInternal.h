@@ -15,12 +15,48 @@ enum {
     TqTypeNull,
     TqTypeBoolean,
     TqTypeNumber,
+    TqTypeData,
+    TqTypeDate,
+    TqTypeCharacterSet,
+    TqTypeUUID,
+    TqTypeArray,
+    TqTypeDictionary,
+    TqTypeSet,
+    TqTypeBag,
+    TqTypeError,
+    TqTypeAttributedString,
+    TqTypeNotificationCenter,
+    TqTypeRunLoop,
+    TqTypeRunLoopSource,
+    TqTypeRunLoopObserver,
+    TqTypeRunLoopTimer,
+    TqTypeFileDescriptor,
+    TqTypeReadStream,
+    TqTypeWriteStream,
+    TqTypeURL,
+    TqTypeArchiveReference,
+    TqTypeBundle,
+    TqTypePlugIn,
+    TqTypeLocale,
+    TqTypeTimeZone,
+    TqTypeCalendar,
+    TqTypeStringTokenizer,
+    TqTypeEndOfOurs,
     TqTypeFirstOfKits = 256,
     TqTypeEnd = 1 << 16,
 };
 
 /* What the Foundation library may use too. */
 #define TQ_SHARED __attribute__((visibility("default")))
+
+/* The center of other processes' notices (docs/lld/by-name.md §2): 0 is Darwin's, 1 the distributed one. What is posted stays
+   in this process. */
+CFNotificationCenterRef TqCenterOfItsOwn(int which);
+CFNotificationCenterRef CFNotificationCenterGetDistributedCenter(void);
+#ifdef __OBJC__
+/* The one object of a class of notification centers that stands for a center. */
+TQ_SHARED id TqCenterOver(Class class, CFNotificationCenterRef center);
+#endif
 
 /* How each object that we make begins (docs/lld/instances.md §1). */
 typedef struct {
@@ -38,12 +74,21 @@ void TqDestroy(void *object);
 /* What an object holds. NULL is the default allocator. */
 void *TqAllocate(CFAllocatorRef allocator, size_t size);
 void TqDeallocate(CFAllocatorRef allocator, void *memory);
+/* Of an object that TqCreate may have made. */
+CFAllocatorRef TqAllocatorOf(const void *object);
 /* One of ours, which need not be remembered. */
 bool TqAllocatorIsStatic(CFAllocatorRef allocator);
+
+void *TqAllocatorInfo(CFAllocatorRef allocator);
+
+/* The name of a type, such as CFString, or NULL. */
+const char *TqTypeName(CFTypeID type);
+const char *TqKitTypeName(CFTypeID type);
 
 /* Raises an NSException of this name. The text is ASCII. */
 TQ_SHARED _Noreturn void TqRaise(CFStringRef name, const char *format, ...) __attribute__((format(printf, 2, 3)));
 TQ_SHARED extern const CFStringRef TqInvalidArgument; /* NSInvalidArgumentException */
+TQ_SHARED extern const CFStringRef TqRangeException;  /* NSRangeException */
 
 /* A string of ASCII characters. The caller releases it. */
 CFStringRef TqStringCreateASCII(const char *characters, size_t length);
@@ -55,6 +100,11 @@ typedef struct {
     const UniChar *units;
     uint8_t unpacked[8];   /* where bytes points for a packed string */
 } TqCharacters;
+
+/* The bytes of data, and a zero after them, in an object that the caller releases. */
+CFTypeRef TqBytesCreate(CFAllocatorRef allocator, const void *bytes, CFIndex length);
+/* The same in an autoreleased object. It returns the bytes, which malloc allocated and which it takes. */
+void *TqAutoreleasedBytes(void *bytes);
 
 /* False if the string's class is not one of ours; then it is reached by its methods
    (docs/designs/libraries.md §4). The result points into characters: do not copy it. */
@@ -68,12 +118,14 @@ static inline UniChar TqCharacterAt(const TqCharacters *characters, CFIndex inde
 CFTypeID TqSendTypeID(CFTypeRef object);
 bool TqSendIsEqual(CFTypeRef a, CFTypeRef b);
 CFHashCode TqSendHash(CFTypeRef object);
+CFIndex TqSendRetainCount(CFTypeRef object);
 CFIndex TqSendLength(CFTypeRef string);
 UniChar TqSendCharacterAtIndex(CFTypeRef string, CFIndex index);
 
 /* The hooks of the runtime (docs/lld/nsobject.md §5). Called before any code of a program can run. */
 void TqSetRuntimeHooks(void);
 void TqSetExceptionHooks(void);
+void TqCompleteBlocks(void);
 
 #ifdef __OBJC__
 /* The type that an object's class stands for. */
@@ -83,6 +135,6 @@ void TqSetExceptionHooks(void);
 #endif
 
 /* Ends the process with a message. For what cannot be reported in another way. */
-_Noreturn void TqFail(const char *format, ...) __attribute__((format(printf, 1, 2)));
+TQ_SHARED _Noreturn void TqFail(const char *format, ...) __attribute__((format(printf, 1, 2)));
 
 #endif

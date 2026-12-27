@@ -243,3 +243,9 @@ TEST(subclass_without_init, "+[NSNumber numberWithInt:]") {
     NSException *thrown = CAUGHT([TqtNumber numberWithInt:4]);
     EXPECT([thrown isKindOfClass:[NSException class]]);
 }
+
+TEST(cf_order, "CFNumberCompare") {
+    EXPECT_INT(CFNumberCompare((CFNumberRef)@1, (CFNumberRef)@1.5, NULL), kCFCompareLessThan);
+    EXPECT_INT(CFNumberCompare((CFNumberRef)@2, (CFNumberRef)@2.0, NULL), kCFCompareEqualTo);
+    EXPECT_INT(CFNumberCompare((CFNumberRef)@-1, (CFNumberRef)@-2, NULL), kCFCompareGreaterThan);
+}

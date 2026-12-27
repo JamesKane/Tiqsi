@@ -1,0 +1,9 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+libdir=@CMAKE_INSTALL_FULL_LIBDIR@
+includedir=@CMAKE_INSTALL_FULL_INCLUDEDIR@
+
+Name: Tiqsi CoreFoundation
+Description: CoreFoundation, whose types are classes of the Objective-C runtime
+Version: @PROJECT_VERSION@
+Cflags: -I${includedir} -I@DISPATCH_INCLUDE@ -fblocks
+Libs: -L${libdir} -lTiqsiCoreFoundation

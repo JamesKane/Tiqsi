@@ -81,3 +81,32 @@ void TqDeallocate(CFAllocatorRef allocator, void *memory) {
     if (context->deallocate && memory)
         context->deallocate(memory, context->info);
 }
+
+void *TqAllocatorInfo(CFAllocatorRef allocator) {
+    return context_of(allocator)->info;
+}
+
+CFTypeID CFAllocatorGetTypeID(void) {
+    return TqTypeAllocator;
+}
+
+void *CFAllocatorAllocate(CFAllocatorRef allocator, CFIndex size, CFOptionFlags hint) {
+    const CFAllocatorContext *context = context_of(allocator);
+    return context->allocate && size > 0 ? context->allocate(size, hint, context->info) : NULL;
+}
+
+/* As documented, with no memory it allocates, and with no size it frees. */
+void *CFAllocatorReallocate(CFAllocatorRef allocator, void *memory, CFIndex size, CFOptionFlags hint) {
+    const CFAllocatorContext *context = context_of(allocator);
+    if (!memory)
+        return CFAllocatorAllocate(allocator, size, hint);
+    if (size <= 0) {
+        TqDeallocate(allocator, memory);
+        return NULL;
+    }
+    return context->reallocate ? context->reallocate(memory, size, hint, context->info) : NULL;
+}
+
+void CFAllocatorDeallocate(CFAllocatorRef allocator, void *memory) {
+    TqDeallocate(allocator, memory);
+}

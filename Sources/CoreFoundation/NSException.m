@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 /* docs/lld/exceptions.md */
+#import <Foundation/NSArray.h>
+#import <Foundation/NSDictionary.h>
 #import <Foundation/NSException.h>
+#import <Foundation/NSValue.h>
 
 #include <dlfcn.h>
 #include <stdarg.h>
@@ -13,7 +16,16 @@
 #include "TqRuntime.h"
 
 NSExceptionName const NSInternalInconsistencyException = @"NSInternalInconsistencyException";
+NSExceptionName const NSGenericException = @"NSGenericException";
+NSExceptionName const NSRangeException = @"NSRangeException";
+NSExceptionName const NSInvalidArgumentException = @"NSInvalidArgumentException";
+NSExceptionName const NSMallocException = @"NSMallocException";
+NSExceptionName const NSObjectNotAvailableException = @"NSObjectNotAvailableException";
+NSExceptionName const NSObjectInaccessibleException = @"NSObjectInaccessibleException";
+NSExceptionName const NSParseErrorException = @"NSParseErrorException";
+NSExceptionName const NSDestinationInvalidException = @"NSDestinationInvalidException";
 const CFStringRef TqInvalidArgument = CFSTR("NSInvalidArgumentException");
+const CFStringRef TqRangeException = CFSTR("NSRangeException");
 
 /* The return addresses of a stack. */
 enum { TqStackDepth = 128 };
@@ -52,6 +64,15 @@ __attribute__((noinline)) static TqStack *copy_stack(void) {
     return stack;
 }
 
+static void describe_frame(const TqStack *stack, int i, char *line, size_t size) {
+    Dl_info info;
+    if (dladdr(stack->addresses[i], &info) && info.dli_sname)
+        snprintf(line, size, "%-3d %p %s + %td", i, stack->addresses[i], info.dli_sname,
+                 (char *)stack->addresses[i] - (char *)info.dli_saddr);
+    else
+        snprintf(line, size, "%-3d %p", i, stack->addresses[i]);
+}
+
 @implementation NSException {
     NSExceptionName name;
     NSString *reason;
@@ -74,15 +95,46 @@ __attribute__((noinline)) static TqStack *copy_stack(void) {
     if (self) {
         name = [aName copy];
         reason = [aReason copy];
-        userInfo = [(id)aUserInfo copy];
+        userInfo = [aUserInfo copy];
     }
     return self;
+}
+
++ (void)raise:(NSExceptionName)aName format:(NSString *)format, ... {
+    va_list arguments;
+    va_start(arguments, format);
+    [self raise:aName format:format arguments:arguments];
+    va_end(arguments);
+}
+
++ (void)raise:(NSExceptionName)aName format:(NSString *)format arguments:(va_list)arguments {
+    NSString *text = [[[NSString alloc] initWithFormat:format arguments:arguments] autorelease];
+    [[self exceptionWithName:aName reason:text userInfo:nil] raise];
+}
+
+- (NSString *)description {
+    return reason ? reason : name;
+}
+
+- (BOOL)isEqual:(id)object {
+    if (self == object)
+        return YES;
+    if (![object isKindOfClass:[NSException class]])
+        return NO;
+    NSException *other = object;
+#define SAME(FIELD) (FIELD == other->FIELD || [(id)FIELD isEqual:(id)other->FIELD])
+    return SAME(name) && SAME(reason) && SAME(userInfo);
+#undef SAME
+}
+
+- (NSUInteger)hash {
+    return [name hash];
 }
 
 - (void)dealloc {
     [name release];
     [reason release];
-    [(id)userInfo release];
+    [userInfo release];
     free(stack);
     [super dealloc];
 }
@@ -100,6 +152,24 @@ __attribute__((noinline)) static TqStack *copy_stack(void) {
 
 - (const TqStack *)tq_stack {
     return stack;
+}
+
+/* nil before it is thrown. */
+- (NSArray *)callStackReturnAddresses {
+    NSMutableArray *result = stack ? [NSMutableArray array] : nil;
+    for (int i = 0; stack && i < stack->count; i++)
+        [result addObject:[NSNumber numberWithUnsignedLong:(uintptr_t)stack->addresses[i]]];
+    return result;
+}
+- (NSArray *)callStackSymbols {
+    NSMutableArray *result = stack ? [NSMutableArray array] : nil;
+    for (int i = 0; stack && i < stack->count; i++) {
+        char line[512];
+        describe_frame(stack, i, line, sizeof line);
+        NSString *text = [NSString stringWithUTF8String:line];
+        [result addObject:text ? text : @"?"];
+    }
+    return result;
 }
 
 - (void)raise {
@@ -171,17 +241,16 @@ static void write_string(NSString *string, FILE *file) {
 static void write_stack(const TqStack *stack, FILE *file) {
     fputs("*** First throw call stack:\n(\n", file);
     for (int i = 0; i < stack->count; i++) {
-        Dl_info info;
-        if (dladdr(stack->addresses[i], &info) && info.dli_sname)
-            fprintf(file, "\t%-3d %p %s + %td\n", i, stack->addresses[i], info.dli_sname,
-                    (char *)stack->addresses[i] - (char *)info.dli_saddr);
-        else
-            fprintf(file, "\t%-3d %p\n", i, stack->addresses[i]);
+        char line[512];
+        describe_frame(stack, i, line, sizeof line);
+        fprintf(file, "\t%s\n", line);
     }
     fputs(")\n", file);
 }
 
 static NSUncaughtExceptionHandler *programs_handler;
+
+NSUncaughtExceptionHandler *NSGetUncaughtExceptionHandler(void) { return __atomic_load_n(&programs_handler, __ATOMIC_ACQUIRE); }
 
 void NSSetUncaughtExceptionHandler(NSUncaughtExceptionHandler *handler) {
     __atomic_store_n(&programs_handler, handler, __ATOMIC_RELEASE);
@@ -215,9 +284,19 @@ static id before_throw(id object) {
 }
 #endif
 
+static _Noreturn void mutated(id collection) {
+    TqRaise((CFStringRef)NSGenericException, "*** Collection <%s: %p> was mutated while being enumerated.",
+            object_getClassName(collection), (void *)collection);
+}
+#ifndef __APPLE__
+/* The runtime's own is weak and ends the program. */
+TQ_SHARED void objc_enumerationMutation(id collection) { mutated(collection); }
+#endif
+
 void TqSetExceptionHooks(void) {
     objc_setUncaughtExceptionHandler(uncaught);
 #ifdef __APPLE__
     objc_setExceptionPreprocessor(before_throw);
+    objc_setEnumerationMutationHandler(mutated);
 #endif
 }

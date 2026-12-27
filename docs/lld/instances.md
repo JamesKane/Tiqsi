@@ -2,7 +2,7 @@
 
 # Instances
 
-Status: partly built
+Status: built
 
 What an object of CoreFoundation is in memory, how it is made and ended, and how a function knows it. Details
 [libraries §3, §4](../designs/libraries.md). Built in M2, with the allocators, `NSNull`, `NSValue` and `NSNumber` as
@@ -91,13 +91,13 @@ class of its own for its static ones.
 | Function | Does |
 |---|---|
 | `CFRetain`, `CFRelease`, `CFAutorelease` | The runtime's function |
-| `CFGetRetainCount` | `retainCount`. Not built (§8) |
+| `CFGetRetainCount` | `retainCount` |
 | `CFGetTypeID` | Sends `tq_typeID`: an abstract class answers its type, so a program's subclass of `NSNumber` is a number; any other object answers 1, as on a Mac |
 | `CFEqual` | True for one object; else `isEqual:` of the first |
 | `CFHash` | `hash` |
-| `CFGetAllocator` | §3; the default for an object that is no instance of ours. Not built (§8) |
+| `CFGetAllocator` | §3; the default for an object that is no instance of ours |
 | `CFMakeCollectable` | Gives back its argument |
-| `CFCopyDescription` | `description`. Not built (M3) |
+| `CFCopyDescription` | `description`, or for the types that have one a form with the type's name and the address |
 
 `NULL` ends the process with a message, except in `CFMakeCollectable`. `CFTypeID`s are given in the order of an enumeration,
 and to the kits after it. No program can depend on a number, since Apple's are not published.
@@ -131,10 +131,3 @@ and to the kits after it. No program can depend on a number, since Apple's are n
 In `Tests/objects/`: count, weak reference and end of each kind; `CFGetTypeID` of an instance, a program's subclass and a
 plain object; `CFNumberGetValue` of a program's subclass; `CFEqual` between a constant, a made and a program's number; an
 allocator's calls; `objCType` for each constructor.
-
-## 8. Open items
-
-1. **Public functions that no surveyed program imports are not exported:** `CFGetRetainCount`, `CFGetAllocator`,
-   `CFAllocatorAllocate`, `CFNumberCompare`, and of the names of exceptions `NSInvalidArgumentException` and
-   `NSRangeException`. The export check refuses them ([build §6](../designs/build-and-harness.md)). A kit or a program written
-   for Otorongo may need them, and whether they are then claimed is the owner's to decide ([roadmap §5](../roadmap.md)).

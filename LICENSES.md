@@ -8,19 +8,21 @@ In use:
 | Dependency | Licence | For | How |
 |---|---|---|---|
 | libobjc2 (Objective-C runtime and blocks runtime), with robin-map at build time | MIT | the ELF build | dynamic link |
+| libdispatch (swift-corelibs-libdispatch), with the blocks runtime that it brings | Apache-2.0; MIT for the blocks runtime | the main queue on the run loop ([wait-set §3](docs/lld/wait-set.md)), the ELF build | dynamic link |
 | Apple's `libobjc` and `libSystem`, as installed on a Mac | proprietary system libraries | the Mach-O build's tests on a Mac ([oracle §2](docs/requirements/oracle.md)) | dynamic link; never shipped |
 | Apple's Foundation and CoreFoundation, as installed on a Mac | proprietary system libraries | the oracle configuration of the tests only | dynamic link; never shipped, never linked with Tiqsi's libraries |
 | Clang, `lld`, `compiler-rt`, `libunwind` | Apache-2.0 with LLVM Exception | all builds | toolchain |
 | `libc++`, with `libc++abi` or `libcxxrt` | Apache-2.0 with LLVM Exception; BSD-2-Clause and MIT for `libcxxrt` | the tests of exceptions in C++, and `libobjc2`'s own need | dynamic link in the test executables |
 | CMake, Ninja | BSD-3-Clause, Apache-2.0 | all builds ([build-and-test §3](docs/requirements/build-and-test.md)) | build tools; never shipped |
 | QEMU, as installed on a developer's Mac | GPL-2.0 | runs the FreeBSD aarch64 test machine ([build-and-test §1](docs/requirements/build-and-test.md)) | a separate program that nothing is built from, linked with or shipped with; its sources are not consulted |
+| The Unicode Character Database 17.0, and its test files | Unicode License v3 | the tables of characters' properties ([unicode-tables §2](docs/lld/unicode-tables.md)), and fixtures of the tests | `Sources/unicode/TqUnicodeData.c` is generated from it, and carries its notice |
+| `Sources/apache/CFLocaleIdentifier.c`, from swift-corelibs-foundation's file of that name | Apache-2.0 with the Swift Runtime Library Exception | the names of locales and their canonical forms ([locale-seam §2](docs/lld/locale-seam.md)) | compiled in; the file keeps its notice and says what is changed |
+| ICU 76 | Unicode License v3 | collation, locales, calendars, formatters, regular expressions ([text §5](docs/designs/text.md)) | dynamic link: the system's package natively, `libicucore` for macOS programs, as the install links it. On a Mac the tests use one that `tools/ci/icu-mac.sh` builds |
 
 Candidates, each with what is still to settle:
 
 | Candidate | Licence | For | Decision |
 |---|---|---|---|
-| libdispatch (swift-corelibs-libdispatch) | Apache-2.0 | the main queue on the run loop, operation queues, the ELF build | none: listed when added |
-| ICU | Unicode License v3 | collation, locales, calendars, formatters, regular expressions | [surface §7](docs/requirements/surface.md) |
 | libffi | MIT | `NSInvocation` and message forwarding | [binary-interface §9](docs/requirements/binary-interface.md) |
 | libcurl | curl licence (MIT-style) | `NSURLSession` | [surface §7](docs/requirements/surface.md) |
 | The C CoreFoundation inside swift-corelibs-foundation, as a source | Apache-2.0 | parts of CoreFoundation | a check file by file ([provenance §5](docs/requirements/provenance.md)); each file used is listed here by path |

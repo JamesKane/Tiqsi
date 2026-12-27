@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 /* docs/lld/kit-interface.md §3, §4 */
 #include <Kit/TiqsiKit.h>
+#import <Foundation/NSString.h>
 
 #include <pthread.h>
 #include <stdio.h>
@@ -71,6 +72,12 @@ CFTypeID TqKitRegister(const TqKitType *type) {
     return why ? refuse(known.name, why) : made;
 }
 
+const char *TqKitTypeName(CFTypeID type) {
+    if (type < TqTypeFirstOfKits || type - TqTypeFirstOfKits >= __atomic_load_n(&count, __ATOMIC_ACQUIRE))
+        return NULL;
+    return entry_of(type)->type.name;
+}
+
 /* A subclass of the face with the methods of TqKitInstance. */
 static Class make_class(const TqKitType *type, Class face) {
     if (class_getInstanceSize(face) != sizeof(void *))
@@ -135,6 +142,13 @@ void *TqKitCreate(CFAllocatorRef allocator, CFTypeID type, size_t extra) {
 - (NSUInteger)hash {
     const TqKitType *type = &entry_of(type_of(self))->type;
     return type->hash ? type->hash(self) : (NSUInteger)self >> 4;
+}
+
+- (NSString *)description {
+    const TqKitType *type = &entry_of(type_of(self))->type;
+    if (type->copy_description)
+        return [(NSString *)type->copy_description(self) autorelease];
+    return [NSString stringWithFormat:@"<%s %p>", type->name, (void *)self];
 }
 
 - (void)dealloc {

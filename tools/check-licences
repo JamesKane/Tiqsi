@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = (".c", ".h", ".m", ".S", ".sh", ".py", ".cmake")
 NAMES = ("CMakeLists.txt", "Containerfile")
 # A folder for each licence that is not ours, and what its files say.
-FOLDERS = {"Sources/apache/": "Apache-2.0", "Sources/apsl/": "APSL-2.0"}
+FOLDERS = {"Sources/apache/": "Apache-2.0", "Sources/apsl/": "APSL-2.0", "Sources/unicode/": "Unicode-3.0"}
 
 
 def main():

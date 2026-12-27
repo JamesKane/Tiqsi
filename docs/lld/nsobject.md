@@ -66,8 +66,9 @@ So the two nest in each other in any order.
 
 ## 5. The hooks, together
 
-`TqSetRuntimeHooks` sets, once, before a program's code: `_objc_weak_load`, the forwarding hook, and the handler of
-[exceptions §4](exceptions.md). On ELF it is called from the one `+load` ([constants §4](constants.md)), and on Mach-O from a
+`TqSetRuntimeHooks` sets, once, before a program's code: `_objc_weak_load`, the forwarding hook, the handler of
+[exceptions §4](exceptions.md), what a change during enumeration raises ([hash-tables §5](hash-tables.md)), and the methods of
+blocks (§7). On ELF it is called from the one `+load` ([constants §4](constants.md)), and on Mach-O from a
 constructor of CoreFoundation.
 
 A program may set the same hooks after us, and then answers for them.
@@ -76,3 +77,14 @@ A program may set the same hooks after us, and then answers for them.
 
 In `Tests/objects/`: each method of the root class, on an instance and on the class; an unknown message to both, caught by
 name; a class that overrides the counting, and `retainWeakReference`; pools nested in both ways; `+allocWithZone:` overridden.
+
+## 7. Blocks
+
+A block is an object, and a program keeps it in an array, copies it and autoreleases it. The runtime has the classes.
+
+- On ELF they are made subclasses of `NSObject` by `objc_create_block_classes_as_subclasses_of`, and the base class gets `copy`,
+  `copyWithZone:`, `retain` and `release`, which are the functions of the blocks runtime. One on the stack is not counted.
+- On Mach-O the four classes are there and lack only `copy` and `copyWithZone:`. Each gets them if it has none.
+- On ELF `objc_enumerationMutation` is a weak function of the runtime's that ends the process. CoreFoundation exports one that
+  raises. The program finds it if CoreFoundation is before the runtime in its list of libraries, which is the order that a
+  linker gets from `-lTiqsiFoundation -lTiqsiCoreFoundation -lobjc`.

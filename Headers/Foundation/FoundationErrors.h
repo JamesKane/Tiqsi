@@ -1,0 +1,65 @@
+/* SPDX-License-Identifier: BSD-2-Clause */
+/* The codes of NSCocoaErrorDomain. */
+#ifndef FOUNDATION_FOUNDATIONERRORS_H
+#define FOUNDATION_FOUNDATIONERRORS_H
+
+#import <Foundation/NSObjCRuntime.h>
+
+enum {
+    NSFileNoSuchFileError = 4,
+    NSFileLockingError = 255,
+    NSFileReadUnknownError = 256,
+    NSFileReadNoPermissionError = 257,
+    NSFileReadInvalidFileNameError = 258,
+    NSFileReadCorruptFileError = 259,
+    NSFileReadNoSuchFileError = 260,
+    NSFileReadInapplicableStringEncodingError = 261,
+    NSFileReadUnsupportedSchemeError = 262,
+    NSFileReadTooLargeError = 263,
+    NSFileReadUnknownStringEncodingError = 264,
+    NSFileWriteUnknownError = 512,
+    NSFileWriteNoPermissionError = 513,
+    NSFileWriteInvalidFileNameError = 514,
+    NSFileWriteFileExistsError = 516,
+    NSFileWriteInapplicableStringEncodingError = 517,
+    NSFileWriteUnsupportedSchemeError = 518,
+    NSFileWriteOutOfSpaceError = 640,
+    NSFileWriteVolumeReadOnlyError = 642,
+    NSFileManagerUnmountUnknownError = 768,
+    NSFileManagerUnmountBusyError = 769,
+    NSKeyValueValidationError = 1024,
+    NSFormattingError = 2048,
+    NSUserCancelledError = 3072,
+    NSFeatureUnsupportedError = 3328,
+    NSExecutableNotLoadableError = 3584,
+    NSExecutableArchitectureMismatchError = 3585,
+    NSExecutableRuntimeMismatchError = 3586,
+    NSExecutableLoadError = 3587,
+    NSExecutableLinkError = 3588,
+    NSPropertyListReadCorruptError = 3840,
+    NSPropertyListReadUnknownVersionError = 3841,
+    NSPropertyListReadStreamError = 3842,
+    NSPropertyListWriteStreamError = 3851,
+    NSPropertyListWriteInvalidError = 3852,
+    NSXPCConnectionInterrupted = 4097,
+    NSXPCConnectionInvalid = 4099,
+    NSXPCConnectionReplyInvalid = 4101,
+    NSCoderReadCorruptError = 4864,
+    NSCoderValueNotFoundError = 4865,
+    NSCoderInvalidValueError = 4866,
+
+    NSFileErrorMinimum = 0,
+    NSFileErrorMaximum = 1023,
+    NSValidationErrorMinimum = 1024,
+    NSValidationErrorMaximum = 2047,
+    NSFormattingErrorMinimum = 2048,
+    NSFormattingErrorMaximum = 2559,
+    NSExecutableErrorMinimum = 3584,
+    NSExecutableErrorMaximum = 3839,
+    NSPropertyListErrorMinimum = 3840,
+    NSPropertyListErrorMaximum = 4095,
+    NSCoderErrorMinimum = 4864,
+    NSCoderErrorMaximum = 4991
+};
+
+#endif

@@ -1,6 +1,7 @@
 # Packages of the FreeBSD jail (tools/ci/make-jail.sh), one a line.
 # Clang and lld are the base system's.
 cmake-core
+icu
 ninja
 libobjc2
 libdispatch

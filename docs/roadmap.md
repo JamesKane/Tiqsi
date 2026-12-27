@@ -34,7 +34,7 @@ said by the `Status:` line of each design, not here.
 | M3 | Strings and data | M2 | [text](designs/text.md) | `string-storage`, `encodings`, `unicode-tables`, `format-strings` |
 | M4 | Collections, errors, notices | M3 | [libraries §7](designs/libraries.md), [run loop §8](designs/run-loop.md) | `hash-tables`, `attributed-runs` |
 | M5 | Threads and the run loop | M4 | [run loop](designs/run-loop.md) | `run-loop`, `wait-set`, `streams` |
-| M6 | Files, property lists, bundles, preferences | M4 | [storage](designs/storage.md) | `urls`, `property-lists`, `bundles`, `preferences` |
+| M6 | Files, property lists, bundles, preferences | M4 | [storage](designs/storage.md) | `urls`, `property-lists`, `files`, `bundles`, `preferences` |
 | M7 | Locales and calendars; tier 1 complete | M5, M6 | [text §5](designs/text.md), [libraries §8](designs/libraries.md) | `locale-seam`, `calendars`, `by-name` |
 | M8 | Keys, observing, forwarding | M5 | [dynamic](designs/dynamic.md) | `key-value`, `forwarding` |
 | M9 | Tier 2 without the network | M7, M8 | [run loop §6, §7](designs/run-loop.md) | `operations`, `processes`, `predicates`, `local-ports` |
@@ -84,7 +84,8 @@ of C and of C++ on FreeBSD and on a Mac. From here Otorongo can try `CoreGraphic
 
 **Exit.** Every `CFString`, `CFData`, `CFDate`, `CFCharacterSet` and `CFUUID` symbol of `imports/` is exported and
 tested, except those that return a collection (M4) or need a locale's data (M7, and `CFDateFormatter` in M11). A program's `NSString` subclass with only `length` and `characterAtIndex:` passes the same tests as our own strings.
-Unicode's published normalisation and segmentation tests pass.
+Unicode's published normalisation and segmentation tests pass, but for the lines that a Mac answers otherwise
+([unicode-tables §7](lld/unicode-tables.md)).
 
 ### 3.4 M4: Collections, errors, notices
 
@@ -180,7 +181,6 @@ Each has a recommendation, which the designs assume. A different answer changes 
 | Decision | Before | Recommendation | Why |
 |---|---|---|---|
 | Introspection of Apple's classes ([provenance §6](requirements/provenance.md)) | M3 | Keep it forbidden | A subclass that logs its own calls shows which primitives are called, through public API alone |
-| Public functions that no surveyed program imports ([instances §8](lld/instances.md)) | M3 | Export them, each marked as such in `claims.tsv` | A kit in C needs `CFAllocatorAllocate` and `CFGetAllocator`, and a native program `NSInvalidArgumentException` |
 | Unicode's data ([surface §7](requirements/surface.md)) | M3 | Tables of our own for what no locale changes; ICU, linked dynamically, for the rest | [text §5](designs/text.md) |
 | A Mac with macOS 15 for each instruction set ([oracle §8](requirements/oracle.md)) | M7 | Find them before the first release | Tests admitted on a newer release stay marked until then, and a release fixes behaviour |
 | The project's and the libraries' names ([overview §7](requirements/overview.md)) | M7 | Keep Tiqsi | An ELF library's name cannot change after a release |
@@ -194,6 +194,5 @@ Each has a recommendation, which the designs assume. A different answer changes 
 | Something in `libSystem` loads Apple's CoreFoundation into a `macho` process ([oracle §8](requirements/oracle.md)) | M1 for the base, and again wherever a library is added | That library is replaced by a build of our own |
 | `libobjc2` ends the process at a C++ exception after a `@finally`, or in a handler ([exceptions §2](lld/exceptions.md)) | M2 | A fix to `libobjc2`, offered upstream |
 | Two CoreFoundations in one native process with Swift's ([binary interface §10](requirements/binary-interface.md)) | M2 | Otorongo's Swift kits stop importing the toolchain's Foundation |
-| `libdispatch`'s main-queue interface on FreeBSD | M5 | A block that wakes the loop, queued by us, takes its place |
 | Observing and exchanged method implementations on one class | M8 | None is known; this is why `key-value` has an LLD |
 | Unicode data of another version than macOS 15's | M7, M11 | Tests name the difference, and state structure and not text |

@@ -2,7 +2,7 @@
 
 # Threads, the run loop and what waits on it
 
-Status: designed, not built
+Status: partly built
 
 Serves tier 1's threads and loop, and tier 2's operations and processes ([surface §3, §4](../requirements/surface.md)).
 
@@ -23,8 +23,8 @@ The loop is one file for all systems. The wait set is in the platform seam
 
 | | FreeBSD | Linux | Mach-O |
 |---|---|---|---|
-| Waits in | `kqueue` | `epoll` | `kqueue`, with Mach port sets in it |
-| Is woken by | A user event | `eventfd` | A Mach port |
+| Waits in | `kqueue` | `epoll` | `kqueue` |
+| Is woken by | A user event | `eventfd` | A user event |
 | Can wait for | Descriptors | Descriptors | Mach ports and descriptors |
 
 **Timers are the loop's.** The wait set is given only the nearest deadline, so a timer's order and tolerance are the
@@ -75,7 +75,8 @@ sockets.
 
 - `NSThread` is a `pthread`. The `NSThread` of a thread that something else created is made when it is first asked
   for.
-- `NSLock`, `NSCondition` and `NSRecursiveLock` are the system's own, with Apple's behaviour on misuse.
+- `NSLock`, `NSRecursiveLock`, `NSCondition` and `NSConditionLock` are one structure over a mutex and a condition, since a Mac has no
+  lock with a deadline. Misuse writes a line to the log and goes on, as on a Mac.
 - **`NSNotificationCenter` and the local `CFNotificationCenter` are one table.** Observers are called outside its
   lock, on the posting thread, in the order they were added.
 
@@ -94,7 +95,5 @@ Threads, locks, timers and the notification centre need none.
 
 ## 10. Open items
 
-1. libdispatch's interface for the loop is private to it, though exported. It is read from its published source;
-   that it works on FreeBSD's port is not tried.
-2. Whether `CFMessagePort` natively finds names through Otorongo's `bootstrapd` or by a path of its own is for
+1. Whether `CFMessagePort` natively finds names through Otorongo's `bootstrapd` or by a path of its own is for
    `local-ports`.
