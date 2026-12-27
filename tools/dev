@@ -44,9 +44,10 @@ build() {
                    -DCMAKE_OSX_SYSROOT="$(xcrun --sdk macosx --show-sdk-path)" \
                    -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0
                case $name in
-                   macho-install) set -- "$@" -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DTQ_ICU_CORE=ON -DCMAKE_INSTALL_PREFIX=/ ;;
+                   macho-install) set -- "$@" -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DTQ_ICU_CORE=ON -DTQ_CURL_SYSTEM=ON -DCMAKE_INSTALL_PREFIX=/ ;;
                    *) set -- "$@" -DCMAKE_OSX_ARCHITECTURES="${name#*-}" ;;
                esac
+               set -- "$@" -DTQ_CURL="$(tools/ci/curl-mac.sh)"
                case $name in macho-*) set -- "$@" -DTQ_ICU="$(tools/ci/icu-mac.sh)" ;; esac ;;
         esac
         mkdir -p build

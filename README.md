@@ -7,7 +7,7 @@ Foundation and CoreFoundation in Objective-C and C, from one source that is buil
 *Tiqsi* is Quechua for foundation.
 
 Built are the object model, strings, data, collections, the run loop, files, preferences, locales, key-value coding and
-observing, invocations, undo, operations, processes, predicates, regular expressions, JSON and message ports. What else programs import exists by name ([docs/roadmap.md](docs/roadmap.md) has the order).
+observing, invocations, undo, operations, processes, predicates, regular expressions, JSON, message ports and URL loading. What else programs import exists by name ([docs/roadmap.md](docs/roadmap.md) has the order).
 `tools/dev test` builds and tests what the system it runs on can. The documents:
 
 | Document | Contents |

@@ -604,6 +604,19 @@ int TqDataHostInASCII(const char *host, long length, char *result, int room) {
     return U_SUCCESS(error) && !info.errors && made <= room ? made : 0;
 }
 
+int TqDataHostInUnicode(const char *host, long length, char *result, int room) {
+    UErrorCode error = U_ZERO_ERROR;
+    if (length > room)
+        return 0;
+    UIDNA *rules = uidna_openUTS46(UIDNA_NONTRANSITIONAL_TO_UNICODE | UIDNA_CHECK_BIDI | UIDNA_CHECK_CONTEXTJ, &error);
+    if (U_FAILURE(error))
+        return 0;
+    UIDNAInfo info = UIDNA_INFO_INITIALIZER;
+    int32_t made = uidna_nameToUnicodeUTF8(rules, host, (int32_t)length, result, room, &info, &error);
+    uidna_close(rules);
+    return U_SUCCESS(error) && !info.errors && made <= room ? made : 0;
+}
+
 /* ---- Regular expressions. A TqRegex is ICU's own object. */
 
 TqRegex *TqRegexOpen(const UniChar *text, CFIndex length, unsigned options, const char **error) {

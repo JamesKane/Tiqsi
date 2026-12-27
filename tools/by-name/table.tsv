@@ -12,7 +12,6 @@ class	Foundation	NSDistributedNotificationCenter : NSNotificationCenter
 class	Foundation	NSFileAccessIntent : NSObject	
 class	Foundation	NSFileCoordinator : NSObject	
 class	Foundation	NSFormatter : NSObject	
-class	Foundation	NSHTTPURLResponse : NSURLResponse	
 class	Foundation	NSISO8601DateFormatter : NSFormatter	
 class	Foundation	NSItemProvider : NSObject	
 class	Foundation	NSKeyedArchiver : NSCoder	
@@ -20,23 +19,12 @@ class	Foundation	NSKeyedUnarchiver : NSCoder
 class	Foundation	NSLayoutConstraint : NSObject	
 class	Foundation	NSMeasurementFormatter : NSFormatter	
 class	Foundation	NSMetadataQuery : NSObject	
-class	Foundation	NSMutableURLRequest : NSURLRequest	
 class	Foundation	NSNetService : NSObject	
 class	Foundation	NSNetServiceBrowser : NSObject	
 class	Foundation	NSNumberFormatter : NSFormatter	
 class	Foundation	NSScriptClassDescription : NSClassDescription	
 class	Foundation	NSScriptCommand : NSObject	
 class	Foundation	NSScriptObjectSpecifier : NSObject	
-class	Foundation	NSURLComponents : NSObject	
-class	Foundation	NSURLConnection : NSObject	
-class	Foundation	NSURLCredential : NSObject	
-class	Foundation	NSURLProtocol : NSObject	
-class	Foundation	NSURLQueryItem : NSObject	
-class	Foundation	NSURLRequest : NSObject	
-class	Foundation	NSURLResponse : NSObject	
-class	Foundation	NSURLSession : NSObject	
-class	Foundation	NSURLSessionConfiguration : NSObject	
-class	Foundation	NSURLSessionWebSocketMessage : NSObject	
 class	Foundation	NSUniqueIDSpecifier : NSScriptObjectSpecifier	
 class	Foundation	NSUnit : NSObject	
 class	Foundation	NSUnitDuration : NSDimension	
@@ -149,11 +137,6 @@ method	NSFormatter	- (id)editingStringForObjectValue:(id)a	missing
 method	NSFormatter	- (BOOL)getObjectValue:(id *)a forString:(id)b errorDescription:(id *)c	missing
 method	NSFormatter	- (BOOL)isPartialStringValid:(id *)a proposedSelectedRange:(NSRange *)b originalString:(id)c originalSelectedRange:(NSRange)d errorDescription:(id *)e	missing
 method	NSFormatter	- (id)stringForObjectValue:(id)a	missing
-method	NSHTTPURLResponse	+ (id)localizedStringForStatusCode:(NSInteger)a	missing
-method	NSHTTPURLResponse	- (id)allHeaderFields	missing
-method	NSHTTPURLResponse	- (id)initWithURL:(id)a statusCode:(NSInteger)b HTTPVersion:(id)c headerFields:(id)d	missing
-method	NSHTTPURLResponse	- (NSInteger)statusCode	missing
-method	NSHTTPURLResponse	- (id)valueForHTTPHeaderField:(id)a	missing
 method	NSISO8601DateFormatter	- (id)dateFromString:(id)a	missing
 method	NSISO8601DateFormatter	- (void)setTimeZone:(id)a	missing
 method	NSISO8601DateFormatter	- (id)stringFromDate:(id)a	missing
@@ -190,19 +173,6 @@ method	NSMetadataQuery	- (void)setSortDescriptors:(id)a	(void)a
 method	NSMetadataQuery	- (id)sortDescriptors	nil
 method	NSMetadataQuery	- (BOOL)startQuery	TqQueryIsEmpty(self)
 method	NSMetadataQuery	- (void)stopQuery	(void)0
-method	NSMutableURLRequest	- (void)addValue:(id)a forHTTPHeaderField:(id)b	missing
-method	NSMutableURLRequest	- (void)setAllHTTPHeaderFields:(id)a	missing
-method	NSMutableURLRequest	- (void)setAllowsCellularAccess:(BOOL)a	missing
-method	NSMutableURLRequest	- (void)setAllowsConstrainedNetworkAccess:(BOOL)a	missing
-method	NSMutableURLRequest	- (void)setAllowsExpensiveNetworkAccess:(BOOL)a	missing
-method	NSMutableURLRequest	- (void)setCachePolicy:(NSUInteger)a	missing
-method	NSMutableURLRequest	- (void)setHTTPBody:(id)a	missing
-method	NSMutableURLRequest	- (void)setHTTPBodyStream:(id)a	missing
-method	NSMutableURLRequest	- (void)setHTTPMethod:(id)a	missing
-method	NSMutableURLRequest	- (void)setNetworkServiceType:(NSUInteger)a	missing
-method	NSMutableURLRequest	- (void)setTimeoutInterval:(double)a	missing
-method	NSMutableURLRequest	- (void)setURL:(id)a	missing
-method	NSMutableURLRequest	- (void)setValue:(id)a forHTTPHeaderField:(id)b	missing
 method	NSNetService	- (id)TXTRecordData	missing
 method	NSNetService	- (id)addresses	missing
 method	NSNetService	- (id)delegate	missing
@@ -259,93 +229,6 @@ method	NSScriptObjectSpecifier	- (id)descriptor	missing
 method	NSScriptObjectSpecifier	- (id)initWithCoder:(id)a	missing
 method	NSScriptObjectSpecifier	- (id)key	missing
 method	NSScriptObjectSpecifier	- (void)setKey:(id)a	missing
-method	NSURLComponents	- (id)URL	missing
-method	NSURLComponents	- (id)host	missing
-method	NSURLComponents	- (id)initWithString:(id)a	missing
-method	NSURLComponents	- (id)initWithURL:(id)a resolvingAgainstBaseURL:(BOOL)b	missing
-method	NSURLComponents	- (id)password	missing
-method	NSURLComponents	- (id)path	missing
-method	NSURLComponents	- (id)port	missing
-method	NSURLComponents	- (id)query	missing
-method	NSURLComponents	- (id)queryItems	missing
-method	NSURLComponents	- (id)scheme	missing
-method	NSURLComponents	- (void)setHost:(id)a	missing
-method	NSURLComponents	- (void)setPassword:(id)a	missing
-method	NSURLComponents	- (void)setPath:(id)a	missing
-method	NSURLComponents	- (void)setQueryItems:(id)a	missing
-method	NSURLComponents	- (id)string	missing
-method	NSURLConnection	+ (void)sendAsynchronousRequest:(id)a queue:(id)b completionHandler:(id)c	missing TqAnswerLater(c, 3)
-method	NSURLConnection	+ (id)sendSynchronousRequest:(id)a returningResponse:(id *)b error:(NSError **)c	missing
-method	NSURLConnection	- (void)cancel	missing
-method	NSURLConnection	- (id)currentRequest	missing
-method	NSURLConnection	- (id)initWithRequest:(id)a delegate:(id)b startImmediately:(BOOL)c	missing
-method	NSURLConnection	- (id)originalRequest	missing
-method	NSURLConnection	- (void)scheduleInRunLoop:(id)a forMode:(id)b	missing
-method	NSURLConnection	- (void)start	missing
-method	NSURLCredential	- (void *)identity	missing
-method	NSURLCredential	- (id)password	missing
-method	NSURLProtocol	+ (BOOL)canInitWithRequest:(id)a	missing
-method	NSURLProtocol	+ (id)canonicalRequestForRequest:(id)a	missing
-method	NSURLProtocol	- (id)client	missing
-method	NSURLProtocol	- (id)request	missing
-method	NSURLProtocol	- (void)startLoading	missing
-method	NSURLProtocol	- (void)stopLoading	missing
-method	NSURLQueryItem	+ (id)queryItemWithName:(id)a value:(id)b	missing
-method	NSURLQueryItem	- (id)initWithName:(id)a value:(id)b	missing
-method	NSURLQueryItem	- (id)name	missing
-method	NSURLQueryItem	- (id)value	missing
-method	NSURLRequest	+ (id)requestWithURL:(id)a	missing
-method	NSURLRequest	+ (id)requestWithURL:(id)a cachePolicy:(NSUInteger)b timeoutInterval:(double)c	missing
-method	NSURLRequest	- (id)HTTPBody	missing
-method	NSURLRequest	- (id)HTTPMethod	missing
-method	NSURLRequest	- (id)URL	missing
-method	NSURLRequest	- (id)allHTTPHeaderFields	missing
-method	NSURLRequest	- (NSUInteger)cachePolicy	missing
-method	NSURLRequest	- (id)initWithURL:(id)a	missing
-method	NSURLRequest	- (NSUInteger)networkServiceType	missing
-method	NSURLRequest	- (double)timeoutInterval	missing
-method	NSURLRequest	- (id)valueForHTTPHeaderField:(id)a	missing
-method	NSURLResponse	- (id)MIMEType	missing
-method	NSURLResponse	- (id)URL	missing
-method	NSURLResponse	- (NSInteger)expectedContentLength	missing
-method	NSURLResponse	- (id)suggestedFilename	missing
-method	NSURLResponse	- (id)textEncodingName	missing
-method	NSURLSession	+ (id)sessionWithConfiguration:(id)a	missing
-method	NSURLSession	+ (id)sessionWithConfiguration:(id)a delegate:(id)b delegateQueue:(id)c	missing
-method	NSURLSession	+ (id)sharedSession	missing
-method	NSURLSession	- (id)configuration	missing
-method	NSURLSession	- (id)dataTaskWithRequest:(id)a	missing
-method	NSURLSession	- (id)dataTaskWithRequest:(id)a completionHandler:(id)b	missing (TqAnswerLater(b, 3), nil)
-method	NSURLSession	- (id)dataTaskWithURL:(id)a completionHandler:(id)b	missing (TqAnswerLater(b, 3), nil)
-method	NSURLSession	- (id)delegate	missing
-method	NSURLSession	- (id)downloadTaskWithRequest:(id)a	missing
-method	NSURLSession	- (void)finishTasksAndInvalidate	missing
-method	NSURLSession	- (void)flushWithCompletionHandler:(id)a	missing TqAnswerLater(a, 0)
-method	NSURLSession	- (void)getAllTasksWithCompletionHandler:(id)a	missing TqAnswerLater(a, -1)
-method	NSURLSession	- (void)invalidateAndCancel	missing
-method	NSURLSession	- (id)uploadTaskWithStreamedRequest:(id)a	missing
-method	NSURLSession	- (id)webSocketTaskWithURL:(id)a	missing
-method	NSURLSessionConfiguration	+ (id)backgroundSessionConfigurationWithIdentifier:(id)a	missing
-method	NSURLSessionConfiguration	+ (id)defaultSessionConfiguration	missing
-method	NSURLSessionConfiguration	+ (id)ephemeralSessionConfiguration	missing
-method	NSURLSessionConfiguration	- (id)identifier	missing
-method	NSURLSessionConfiguration	- (NSUInteger)networkServiceType	missing
-method	NSURLSessionConfiguration	- (void)setAllowsCellularAccess:(BOOL)a	missing
-method	NSURLSessionConfiguration	- (void)setAllowsConstrainedNetworkAccess:(BOOL)a	missing
-method	NSURLSessionConfiguration	- (void)setAllowsExpensiveNetworkAccess:(BOOL)a	missing
-method	NSURLSessionConfiguration	- (void)setHTTPAdditionalHeaders:(id)a	missing
-method	NSURLSessionConfiguration	- (void)setHTTPShouldSetCookies:(BOOL)a	missing
-method	NSURLSessionConfiguration	- (void)setNetworkServiceType:(NSUInteger)a	missing
-method	NSURLSessionConfiguration	- (void)setProtocolClasses:(id)a	missing
-method	NSURLSessionConfiguration	- (void)setTimeoutIntervalForRequest:(double)a	missing
-method	NSURLSessionConfiguration	- (void)setTimeoutIntervalForResource:(double)a	missing
-method	NSURLSessionConfiguration	- (void)setURLCredentialStorage:(id)a	missing
-method	NSURLSessionConfiguration	- (void)setWaitsForConnectivity:(BOOL)a	missing
-method	NSURLSessionWebSocketMessage	- (id)data	missing
-method	NSURLSessionWebSocketMessage	- (id)initWithData:(id)a	missing
-method	NSURLSessionWebSocketMessage	- (id)initWithString:(id)a	missing
-method	NSURLSessionWebSocketMessage	- (id)string	missing
-method	NSURLSessionWebSocketMessage	- (NSInteger)type	missing
 method	NSUniqueIDSpecifier	- (id)initWithContainerClassDescription:(id)a containerSpecifier:(id)b key:(id)c uniqueID:(id)d	missing
 method	NSUniqueIDSpecifier	- (void)setUniqueID:(id)a	missing
 method	NSUniqueIDSpecifier	- (id)uniqueID	missing
@@ -436,9 +319,5 @@ constant	Foundation	NSMetadataUbiquitousItemDownloadingStatusDownloaded	NSMetada
 constant	Foundation	NSMetadataUbiquitousItemDownloadingStatusKey	NSMetadataUbiquitousItemDownloadingStatusKey
 constant	Foundation	NSMetadataUbiquitousItemDownloadingStatusNotDownloaded	NSMetadataUbiquitousItemDownloadingStatusNotDownloaded
 constant	Foundation	NSMetadataUbiquitousItemURLInLocalContainerKey	NSMetadataUbiquitousItemURLInLocalContainerKey
-constant	Foundation	NSURLErrorDomain	NSURLErrorDomain
-constant	Foundation	NSURLErrorFailingURLPeerTrustErrorKey	NSURLErrorFailingURLPeerTrustErrorKey
-constant	Foundation	NSURLErrorFailingURLStringErrorKey	NSErrorFailingURLStringKey
 constant	Foundation	NSUserActivityTypeBrowsingWeb	NSUserActivityTypeBrowsingWeb
 constant	Foundation	NSUserNotificationDefaultSoundName	DefaultSoundName
-value	Foundation	float NSURLSessionTaskPriorityHigh	0.75

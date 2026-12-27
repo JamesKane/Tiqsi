@@ -19,12 +19,13 @@ In use:
 | `Sources/apache/CFLocaleIdentifier.c`, from swift-corelibs-foundation's file of that name | Apache-2.0 with the Swift Runtime Library Exception | the names of locales and their canonical forms ([locale-seam §2](docs/lld/locale-seam.md)) | compiled in; the file keeps its notice and says what is changed |
 | ICU 76 | Unicode License v3 | collation, locales, calendars, formatters, regular expressions ([text §5](docs/designs/text.md)) | dynamic link: the system's package natively, `libicucore` for macOS programs, as the install links it. On a Mac the tests use one that `tools/ci/icu-mac.sh` builds |
 | libffi | MIT | calls and forwarded messages ([forwarding §1](docs/lld/forwarding.md)) | dynamic link: the system's package natively, and for macOS programs the `libffi` that macOS has in its public SDK, which the personality supplies |
+| libcurl | curl licence (MIT-style) | the transport of `NSURLSession` ([transport](docs/lld/transport.md)) | dynamic link: the system's package natively; for macOS programs the `libcurl` that macOS has in its public SDK, which the personality supplies, opened when it is first used. On a Mac the tests use one that `tools/ci/curl-mac.sh` builds |
+| OpenSSL 3 | Apache-2.0 | TLS in the tests' own server; behind the libcurl of the tests on a Mac | dynamic link in the test executables: the system's natively, and on a Mac one that `tools/ci/curl-mac.sh` builds. Our libraries do not name it |
 
 Candidates, each with what is still to settle:
 
 | Candidate | Licence | For | Decision |
 |---|---|---|---|
-| libcurl | curl licence (MIT-style) | `NSURLSession` | [surface §7](docs/requirements/surface.md) |
 | The C CoreFoundation inside swift-corelibs-foundation, as a source | Apache-2.0 | parts of CoreFoundation | a check file by file ([provenance §5](docs/requirements/provenance.md)); each file used is listed here by path |
 | Apple's published CoreFoundation, as a source | APSL-2.0 | parts of CoreFoundation that swift-corelibs-foundation lacks | a check file by file ([provenance §5](docs/requirements/provenance.md)); each file used is listed here by path and stays APSL |
 | Cocotron's Foundation, as a source | MIT | parts of Foundation | a check file by file ([provenance §5](docs/requirements/provenance.md)); each file used is listed here by path |

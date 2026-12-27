@@ -3,6 +3,7 @@
 #ifndef KIT_TIQSIKIT_H
 #define KIT_TIQSIKIT_H
 
+#include <CoreFoundation/CFArray.h>
 #include <CoreFoundation/CFBase.h>
 
 /* A kit's structure begins with this, and the kit does not touch it. */
@@ -29,5 +30,10 @@ CF_EXPORT CFTypeID TqKitRegister(const TqKitType *type);
 
 /* Zeroed memory of the kit's structure and extra bytes after it, with a count of one. */
 CF_EXPORT void *TqKitCreate(CFAllocatorRef allocator, CFTypeID type, size_t extra);
+
+/* Of what -[NSURLProtectionSpace serverTrust] gives (docs/lld/url-session.md §5): the certificates that the server showed, its own
+   first, each a CFData in DER, and the name by which it was called. NULL for another object. */
+CF_EXPORT CFArrayRef TqServerTrustCopyCertificates(CFTypeRef trust);
+CF_EXPORT CFStringRef TqServerTrustCopyHost(CFTypeRef trust);
 
 #endif

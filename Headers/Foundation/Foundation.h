@@ -23,6 +23,8 @@
 #import <Foundation/NSFileHandle.h>
 #import <Foundation/NSFileManager.h>
 #import <Foundation/NSGeometry.h>
+#import <Foundation/NSHTTPCookie.h>
+#import <Foundation/NSHTTPCookieStorage.h>
 #import <Foundation/NSHashTable.h>
 #import <Foundation/NSHost.h>
 #import <Foundation/NSIndexPath.h>
@@ -63,6 +65,17 @@
 #import <Foundation/NSTimeZone.h>
 #import <Foundation/NSTimer.h>
 #import <Foundation/NSURL.h>
+#import <Foundation/NSURLAuthenticationChallenge.h>
+#import <Foundation/NSURLCache.h>
+#import <Foundation/NSURLConnection.h>
+#import <Foundation/NSURLCredential.h>
+#import <Foundation/NSURLCredentialStorage.h>
+#import <Foundation/NSURLError.h>
+#import <Foundation/NSURLProtectionSpace.h>
+#import <Foundation/NSURLProtocol.h>
+#import <Foundation/NSURLRequest.h>
+#import <Foundation/NSURLResponse.h>
+#import <Foundation/NSURLSession.h>
 #import <Foundation/NSUUID.h>
 #import <Foundation/NSUndoManager.h>
 #import <Foundation/NSUserDefaults.h>

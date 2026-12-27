@@ -125,6 +125,8 @@ CFStringRef TqDataCopyVersionOfZones(void);
 /* ---- Hosts */
 
 /* The host, which is UTF-8, by UTS 46 and in Punycode. The length of the result, or 0 if it has no such form. */
-int TqDataHostInASCII(const char *host, long length, char *result, int room);
+__attribute__((visibility("default"))) int TqDataHostInASCII(const char *host, long length, char *result, int room);
+/* The other way: Punycode as the characters that it stands for, in UTF-8. */
+__attribute__((visibility("default"))) int TqDataHostInUnicode(const char *host, long length, char *result, int room);
 
 #endif

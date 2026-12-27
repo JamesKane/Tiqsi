@@ -101,3 +101,13 @@ wrong registration, in a child process.
 ## 6. Open items
 
 1. Whether `CoreGraphics` of Otorongo works on this is shown by trying it, once M2 is built.
+
+## 7. A server's certificates
+
+For the personality's `Security`, whose `SecTrust` stands on what a delegate of `NSURLSession` is shown ([url-session §5](url-session.md)). `serverTrust` of a protection space is an object of a kit's type named
+`TqServerTrust`:
+
+```c
+CF_EXPORT CFArrayRef TqServerTrustCopyCertificates(CFTypeRef trust);  /* CFData in DER, the server's own first */
+CF_EXPORT CFStringRef TqServerTrustCopyHost(CFTypeRef trust);         /* the name that was connected to */
+```

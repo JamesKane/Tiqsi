@@ -112,7 +112,7 @@ The build description and the checks need none: §2 and §6 are enough to write 
 
 | | ELF | Mach-O |
 |---|---|---|
-| The build | The one that was tested | `build/macho-install`, for both instruction sets, with `libicucore` in place of ICU's own libraries |
+| The build | The one that was tested | `build/macho-install`, for both instruction sets, with `libicucore` in place of ICU's own libraries, and the system's `libcurl` in place of a built one |
 | Names | `libTiqsiFoundation.so.0`. Each library looks for the other beside itself | The paths, versions and compatibility versions that programs have in their load commands |
 | For builds | `tiqsi-foundation.pc`, `tiqsi-corefoundation.pc`, a module map of CoreFoundation's C interface | A module map in each framework, and a text stub that `tapi` reads from the installed library |
 

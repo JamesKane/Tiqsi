@@ -2,7 +2,7 @@
 
 # URL loading
 
-Status: designed, not built
+Status: built
 
 Serves tier 2's `NSURLSession` and its companions ([surface §4.2](../requirements/surface.md)).
 
@@ -31,7 +31,7 @@ program registers. So a program's protocol class needs no special case. WebSocke
 
 ## 3. The transport
 
-- **libcurl, linked dynamically,** through its interface for many transfers, driven by one thread for each process.
+- **libcurl, as a dynamic library,** through its interface for many transfers, driven by one thread for each process.
   Our own would need HTTP/1.1, HTTP/2, proxies and a TLS library all the same.
 - **curl's names appear in the transport alone.** Its interface is ours, so another transport can take its place.
 - **On a Mac the `macho` tests link a libcurl that we built.** The system's loads Apple's CoreFoundation, which a
@@ -58,7 +58,8 @@ Requests, responses, credentials and `NSURLComponents` need none.
 
 ## 6. Open items
 
-1. **libcurl is the owner's to confirm** ([roadmap §5](../roadmap.md)).
-2. The TLS library behind curl is the one it was built with. How a delegate is shown the server's certificate, which
-   on a Mac is an object of `Security`, is not designed: `Security` is the personality's
-   ([overview §3](../requirements/overview.md)).
+1. **libcurl is the owner's to confirm** ([roadmap §5](../roadmap.md)). `TqTransport.c` alone would change.
+2. The TLS library behind curl is the one it was built with. A delegate is shown the server's certificates as an object of ours ([url-session §5](../lld/url-session.md)). On a Mac it is one of `Security`,
+   which is the personality's ([overview §3](../requirements/overview.md)): its `SecTrust` has to stand on ours.
+3. A client's certificate cannot be given: `NSURLAuthenticationMethodClientCertificate` makes no challenge.
+4. Cookies, kept answers and credentials last as long as the process, and there is no list of public suffixes, so a server may set a cookie for a whole registry's domain.

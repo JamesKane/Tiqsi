@@ -30,7 +30,7 @@ RUNTIMES = re.compile(r"\._OBJC_(INIT_CLASS|REF_CLASS|PROTOCOL)_|\.objc|__objc|_
 LOADS = {"libobjc": "libobjc", "libdispatch": "libdispatch", "libBlocksRuntime": "libdispatch",
          "libSystem": "libSystem", "CoreFoundation": None, "Foundation": None, "libthr": None,
          "libTiqsiCoreFoundation": None, "libc": None, "libm": None, "libgcc_s": None,
-         "libunwind": "libunwind", "libicui18n": "ICU 76", "libicuuc": "ICU 76", "libffi": "libffi", "ld-linux-aarch64": None, "ld-linux-x86-64": None}
+         "libunwind": "libunwind", "libicui18n": "ICU 76", "libicuuc": "ICU 76", "libffi": "libffi", "libcurl": "libcurl", "ld-linux-aarch64": None, "ld-linux-x86-64": None}
 
 
 def by_name():

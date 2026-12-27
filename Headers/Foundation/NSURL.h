@@ -212,4 +212,6 @@ TQ_PUBLIC_CLASS
 @property (readonly, copy) NSURL *URLByResolvingSymlinksInPath;
 @end
 
+#import <Foundation/NSURLComponents.h>
+
 #endif

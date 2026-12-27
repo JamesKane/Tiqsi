@@ -141,8 +141,8 @@ tests describe where the oracle agrees:
    and regular expressions need Unicode's data. Tables of our own, made from the Unicode Character Database, serve
    what no locale changes; ICU, linked dynamically, serves the rest ([text §5](../designs/text.md)). The programs also
    import 164 symbols of `libicucore` themselves, which is the personality's to supply.
-3. **`NSURLSession`'s transport:** libcurl linked dynamically, or our own over sockets and a TLS library. Not
-   decided. One surveyed game links the system's `libcurl` itself.
+3. **`NSURLSession`'s transport:** libcurl as a dynamic library ([transport](../lld/transport.md)), and the owner's to confirm. One surveyed
+   game links the system's `libcurl` itself.
 4. **The run-time lookups** (`NSClassFromString`, `dlsym`) of the surveyed programs are not listed. A trace on a
    Mac lists them.
 5. **Apple events** are a part of the personality's Mach side. What `NSAppleEventManager` does natively is not

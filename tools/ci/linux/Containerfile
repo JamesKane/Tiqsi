@@ -4,7 +4,7 @@
 FROM docker.io/library/debian:trixie
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
     ca-certificates clang lld binutils cmake ninja-build git python3 robin-map-dev \
-    libicu-dev libffi-dev libc++-dev libc++abi-dev libunwind-19-dev libclang-rt-dev
+    libicu-dev libffi-dev libcurl4-openssl-dev libssl-dev libc++-dev libc++abi-dev libunwind-19-dev libclang-rt-dev
 RUN echo "--rtlib=compiler-rt --unwindlib=libunwind" >/usr/lib/llvm-19/bin/clang.cfg && \
     echo "--rtlib=compiler-rt --unwindlib=libunwind -stdlib=libc++" >/usr/lib/llvm-19/bin/clang++.cfg
 RUN git init -q /src && cd /src && \

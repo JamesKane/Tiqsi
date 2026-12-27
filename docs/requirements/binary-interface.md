@@ -146,7 +146,8 @@ A session service is optional: without it the class works inside the process and
    laid out to begin as a CoreFoundation object, or stored in C. None is tried. The choice is Otorongo's; the
    interface must allow the first and the third.
 5. **`NSInvocation`** calls and is called through libffi ([forwarding §1](../lld/forwarding.md)). A Mach-O program finds it as
-   `/usr/lib/libffi.dylib`, which the personality has to supply.
+   `/usr/lib/libffi.dylib`, which the personality has to supply. So it is with `/usr/lib/libcurl.4.dylib`, 8.14 or newer
+   with WebSockets, which `NSURLSession` opens ([transport §1](../lld/transport.md)).
 6. **Tagged pointers** for small numbers, dates and strings are Apple's optimisation, not a part of the compiled
    interface of a Mach-O program. In the ELF build the compiler makes them for short constant strings (§4), and
    there they are required. Beyond that they are not required; whether they are worth having is not measured.
