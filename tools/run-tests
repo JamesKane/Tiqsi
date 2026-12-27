@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-2-Clause
+"""Runs the test executables of one build directory (docs/lld/harness.md §4).
+
+    run-tests BUILD_DIR [case ...]        runs all, or the cases named and shows their output
+    run-tests --admit BUILD_DIR           runs an oracle build and records what passed
+
+A build directory is build/<configuration>-<instruction set>.
+"""
+import argparse
+import concurrent.futures
+import os
+import platform
+import selectors
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ADMITTED = os.path.join(ROOT, "Tests", "admitted.tsv")
+TARGET = 14  # the release of macOS that is right (docs/requirements/oracle.md §4)
+ISA = {"amd64": "x86_64", "aarch64": "arm64"}
+UNESCAPED = {"t": "\t", "n": "\n", "\\": "\\"}
+
+
+def unescape(field):
+    out, rest = [], iter(field)
+    for c in rest:
+        out.append(UNESCAPED.get(n := next(rest, ""), n) if c == "\\" else c)
+    return "".join(out)
+
+
+def subjects():
+    tests = os.path.join(ROOT, "Tests")
+    return sorted(name for name in os.listdir(tests)
+                  if os.path.isdir(os.path.join(tests, name)) and name not in ("Harness", "Fixtures"))
+
+
+class Case:
+    def __init__(self, name):
+        self.name, self.result, self.lines, self.microseconds, self.reason = name, None, [], 0, ""
+
+
+def start(path, arguments, home, options):
+    """Runs an executable to its end. Gives its lines, its exit status, whether it was killed, and its output."""
+    reader, writer = os.pipe()
+    environment = {
+        "PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "TZ": "UTC", "LC_ALL": "C", "HOME": home, "TMPDIR": home,
+        "TQ_SCRATCH": home, "TQ_FIXTURES": os.path.join(ROOT, "Tests", "Fixtures"), "TQ_REPORT": str(writer),
+    }
+    with tempfile.TemporaryFile() as output:
+        process = subprocess.Popen([path, *arguments], stdin=subprocess.DEVNULL, stdout=output, stderr=output,
+                                   env=environment, pass_fds=[writer], cwd=home, start_new_session=True)
+        os.close(writer)
+        data, killed, heard = b"", False, time.monotonic()
+        with selectors.DefaultSelector() as selector:
+            selector.register(reader, selectors.EVENT_READ)
+            while True:
+                if selector.select(max(0, heard + options.silence - time.monotonic())):
+                    chunk = os.read(reader, 65536)
+                    if not chunk:
+                        break
+                    data, heard = data + chunk, time.monotonic()
+                else:
+                    killed = True
+                    break
+        os.close(reader)
+        if not killed:
+            try:
+                process.wait(options.silence)
+            except subprocess.TimeoutExpired:
+                killed = True
+        if killed:
+            os.killpg(process.pid, signal.SIGKILL)
+        status = process.wait()
+        output.seek(0)
+        said = output.read().decode("utf-8", "replace")
+    lines = [[unescape(f) for f in line.split("\t")] for line in data.decode("utf-8", "replace").splitlines()]
+    return lines, status, killed, said
+
+
+def ending(status, killed):
+    if killed:
+        return "said nothing for too long and was killed"
+    if status < 0:
+        return f"ended by {signal.Signals(-status).name}"
+    return f"ended with status {status} before it was done"
+
+
+def run_subject(path, subject, wanted, options):
+    """Every case of one executable, which is started again after each case that ends it."""
+    cases, broken = [], None
+    if not os.path.exists(path):
+        return cases, f"{subject}: not built"
+    with tempfile.TemporaryDirectory(prefix="tiqsi.") as home:
+        after = None
+        while True:
+            arguments = (["--after", after] if after else []) + wanted
+            lines, status, killed, said = start(path, arguments, home, options)
+            current, done = None, False
+            for kind, *fields in lines:
+                if kind == "begin":
+                    current = Case(fields[0])
+                    cases.append(current)
+                elif kind == "fail" and current:
+                    current.lines.append(f"{os.path.relpath(fields[1], ROOT)}: {fields[2]}")
+                elif kind == "note" and current:
+                    current.lines.append(f"note: {fields[1]}")
+                elif kind == "end" and current:
+                    current.result, current.microseconds = fields[1], int(fields[2])
+                    current.reason = fields[3] if len(fields) > 3 else ""
+                    if current.result == "pass" and current.microseconds >= options.limit * 1e6:
+                        current.result = "fail"
+                        current.lines.append(f"took longer than a test may ({options.limit:g} s)")
+                    current = None
+                elif kind == "done":
+                    done = True
+            if said and (current or options.verbose or any(c.result == "fail" for c in cases)):
+                (current or (cases[-1] if cases else Case(subject))).lines += [f"| {l}" for l in said.splitlines()]
+            if done and status == 0 and not killed:
+                break
+            if current is None:
+                broken = f"{subject}: outside of any case, {ending(status, killed)}"
+                break
+            current.result = "fail"
+            current.lines.insert(0, ending(status, killed))
+            after = current.name
+    return cases, broken
+
+
+def read_admitted():
+    admitted = {}
+    if os.path.exists(ADMITTED):
+        with open(ADMITTED, encoding="utf-8") as file:
+            next(file)
+            for line in file:
+                case, isa, release = line.rstrip("\n").split("\t")
+                admitted[case, isa] = int(release)
+    return admitted
+
+
+def admit(passed, present, isa):
+    release = int(platform.mac_ver()[0].split(".")[0])
+    admitted = {key: value for key, value in read_admitted().items() if key[0] in present}
+    for case in passed:
+        admitted[case, isa] = min(release, admitted.get((case, isa), release))
+    with open(ADMITTED, "w", encoding="utf-8") as file:
+        file.write("case\tisa\tmacos\n")
+        for (case, i), value in sorted(admitted.items()):
+            file.write(f"{case}\t{i}\t{value}\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(usage=__doc__)
+    parser.add_argument("build")
+    parser.add_argument("cases", nargs="*")
+    parser.add_argument("--admit", action="store_true")
+    parser.add_argument("--limit", type=float, default=1, help="seconds that a case may take")
+    parser.add_argument("--silence", type=float, default=10, help="seconds without a line before a kill")
+    parser.add_argument("--self", action="store_true", help="the harness's own cases, for tools/test-harness")
+    options = parser.parse_args()
+    options.verbose = bool(options.cases)
+    build = os.path.abspath(options.build)
+    configuration, isa = os.path.basename(build).split("-", 1)
+    isa = ISA.get(isa, isa)
+    if options.admit and (configuration != "oracle" or options.cases):
+        parser.error("only a whole run of an oracle build admits")
+
+    if options.self:
+        work = [("self", os.path.join(build, "harness", "self"), options.cases)]
+    else:
+        work = [(s, os.path.join(build, "tests", s), [c for c in options.cases if c.split(".")[0] == s])
+                for s in subjects()]
+        if options.cases:
+            work = [w for w in work if w[2]]
+    with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+        results = list(pool.map(lambda w: run_subject(w[1], w[0], w[2], options), work))
+    cases = [case for found, _ in results for case in found]
+    problems = [broken for _, broken in results if broken]
+    unfinished = {subject for (subject, _, _), (_, broken) in zip(work, results) if broken}
+    ran = {case.name for case in cases}
+    problems += [f"{name}: no such case" for name in options.cases if name not in ran]
+
+    for case in cases:
+        if configuration == "oracle" and case.result == "left-out" and not options.self:
+            case.result = "fail"
+            case.lines.append("left out of the oracle, which decides whether it is right")
+        if case.result == "fail" or options.verbose:
+            print(f"{case.result.upper()} {case.name}")
+            for line in case.lines:
+                print(f"    {line}")
+
+    if options.admit and not problems:
+        admit([c.name for c in cases if c.result == "pass"], ran, isa)
+    newer = 0
+    if not options.self:
+        admitted = read_admitted()
+        for case in cases:
+            release = admitted.get((case.name, isa))
+            if release is None and configuration != "oracle":
+                problems.append(f"{case.name}: not admitted on {isa} (tools/dev admit, on a Mac)")
+            newer += release is not None and release > TARGET
+        if not options.cases:
+            problems += [f"{name}: admitted, and not in this run" for name, i in sorted(admitted)
+                         if i == isa and name not in ran and name.split(".")[0] not in unfinished]
+    for problem in problems:
+        print(f"PROBLEM {problem}")
+
+    count = {result: sum(c.result == result for c in cases) for result in ("pass", "fail", "left-out")}
+    text = f"{configuration}-{isa}: {count['pass']} passed, {count['fail']} failed, {count['left-out']} left out"
+    if problems:
+        text += f", {len(problems)} problems"
+    if newer:
+        text += f" ({newer} admitted on a macOS newer than {TARGET})"
+    print(text)
+    return 1 if count["fail"] or problems or not cases else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# The Linux development host: Debian, with libobjc2 at a fixed commit.
+FROM docker.io/library/debian:trixie
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
+    ca-certificates clang lld binutils cmake ninja-build git python3 robin-map-dev
+RUN git init -q /src && cd /src && \
+    git fetch -q --depth 1 https://github.com/gnustep/libobjc2 82affec66250e86bb204b41e1bf9a6a6aecbf022 && \
+    git checkout -q FETCH_HEAD && \
+    cmake -S . -B b -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DTESTS=OFF \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local && \
+    ninja -C b install && ldconfig && rm -rf /src

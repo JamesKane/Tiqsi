@@ -4,7 +4,8 @@
 
 Status: requirement
 
-Tiqsi is Foundation and CoreFoundation, written in Objective-C and C. Nothing of it is built.
+Tiqsi is Foundation and CoreFoundation, written in Objective-C and C. Of it, constant strings and their
+length are built, in both builds.
 
 ## 1. The rule
 

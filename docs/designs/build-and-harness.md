@@ -2,7 +2,9 @@
 
 # The build, the harness and the checks
 
-Status: designed, not built
+Status: partly built
+
+The Mach-O install names, the adapted sources' folders, and the comparison with the last release are not built.
 
 How one source tree becomes two libraries in two builds, and how one test source runs against three. Serves
 [build and test](../requirements/build-and-test.md) and [oracle](../requirements/oracle.md).
@@ -18,7 +20,7 @@ How one source tree becomes two libraries in two builds, and how one test source
 | `Headers/CoreFoundation/`, `Headers/Foundation/` | The public headers |
 | `Headers/Kit/` | The interface for kits |
 | `Tests/` | One folder for each subject; `Tests/Harness/`; `Tests/Fixtures/` with the programs that make them |
-| `tools/` | The one command, and the checks |
+| `tools/` | The one command, the runner, and the checks; `tools/ci/` makes the FreeBSD jail and the Linux container |
 
 ## 2. The build
 
@@ -26,13 +28,15 @@ How one source tree becomes two libraries in two builds, and how one test source
    builds, tests and checks everything this system can, and its exit status is the result.
 2. **A configuration is a build directory:** `build/oracle-arm64`, `build/macho-x86_64`, `build/elf-amd64` and so
    on. No build directory serves two.
-3. **The Mach-O build targets macOS 14** whatever the Mac runs, so the compiler emits what it emits for the
+3. **In the build directory the Mach-O libraries are found by path.** Under the names that programs have in their load
+   commands `dyld` would give Apple's own, so those names are set at the install.
+4. **The Mach-O build targets macOS 14** whatever the Mac runs, so the compiler emits what it emits for the
    surveyed programs' system.
-4. **The Mach-O libraries need no Mac to build.** Only `libobjc`'s and `libSystem`'s headers and stubs come from
+5. **The Mach-O libraries need no Mac to build.** Only `libobjc`'s and `libSystem`'s headers and stubs come from
    outside, by a path that is a setting: a Mac's SDK here, AbyssBSD's own there.
-5. **`tools/dev freebsd <command>`** copies the tree to the FreeBSD jail and runs the command there. The host's
+6. **`tools/dev freebsd <command>`** copies the tree to the FreeBSD jail and runs the command there. The host's
    name is a setting outside the repository.
-6. **`tools/dev linux <command>`** does the same in a Linux container on the Mac, for a quick answer from the ELF
+7. **`tools/dev linux <command>`** does the same in a Linux container on the Mac, for a quick answer from the ELF
    build on aarch64. It does not stand in for FreeBSD.
 
 ## 3. The Mach-O link
@@ -46,7 +50,8 @@ a Mac shows each on arm64 and x86-64. (The ELF link has one, for `CFSTR()`: [con
 | `NSString` is exported from Foundation and defined below it | Foundation re-exports the symbol from CoreFoundation ([libraries §2](libraries.md)) |
 | `NSObject` is reachable from CoreFoundation | CoreFoundation re-exports `libobjc`'s |
 
-The list of re-exported symbols is made from `imports/`, not written by hand.
+The list of re-exported symbols is made from `tools/exports/claims.tsv`, whose lines the export check holds against
+`imports/`.
 
 ## 4. The harness
 
@@ -76,7 +81,9 @@ configurations. A case whose release is newer than 14 is counted at the end of e
 | Licences | The SPDX line of every file; the folder it is in; for an adapted file, its line in `LICENSES.md` |
 | Links | The libraries that each of ours loads, with `LICENSES.md` |
 
-A milestone claims its symbols in `claims.tsv` as it builds them, each as built or as by name.
+A milestone claims its symbols in `claims.tsv` as it builds them, each as built or as by name, with the library that
+programs import it from and the one that defines it. A symbol that is exported and neither claimed nor private to the
+project is an error too.
 
 ## 7. Low-level designs
 

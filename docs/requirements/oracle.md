@@ -84,9 +84,8 @@ as a document. What a probe may look at is in [provenance §4](provenance.md).
 
 ## 8. Open items
 
-1. **The `macho` configuration is shown by a trial only.** On macOS 27, on arm64 and on x86-64 under Rosetta, a
-   process with an `NSString`, an `NSArray` and a constant string class of our own runs on Apple's `libobjc` and
-   `libSystem`, and no image of Apple's CoreFoundation is loaded. It covers exceptions, weak references, threads,
+1. **The `macho` configuration runs** on macOS 27, on arm64 and on x86-64 under Rosetta, and holds no image of Apple's
+   CoreFoundation. What the tests do not yet use is shown by a trial with a few classes of our own, which covers exceptions, weak references, threads,
    libdispatch's global queues, the C locale and time functions, `getpwuid` and `getaddrinfo`. Another part of
    `libSystem` may still load CoreFoundation on demand, and other system libraries do: the system's `libcurl` links
    it. The check of §2 item 2 runs in every test for that reason.

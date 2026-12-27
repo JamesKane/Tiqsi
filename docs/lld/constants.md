@@ -2,11 +2,12 @@
 
 # Constant objects
 
-Status: designed, not built
+Status: partly built
 
 The objects that a compiler lays out in a program's data, and the classes behind them. Details
 [libraries §5](../designs/libraries.md); serves [binary interface §4](../requirements/binary-interface.md).
-M1 builds the strings, M2 the numbers, M4 the array and the dictionary.
+The strings are built (`Sources/CoreFoundation/TqConstantStrings.m`). Not built: the numbers (M2), the array and the
+dictionary (M4), and the hash of a string (M3).
 
 **All of it is written, none adapted.** The layouts are what the compiler emits for source of our own.
 
@@ -26,6 +27,7 @@ M1 builds the strings, M2 the numbers, M4 the array and the dictionary.
 - The numbers and containers are compiled in both builds, though only one compiler emits them: CoreFoundation has
   static objects of these classes itself (§5), and one source needs no condition.
 - The names `NSConstant…` are the compilers' and not ours to choose.
+- The three string classes have one private superclass, `TqConstantString`, with all their methods.
 
 ## 2. The layouts
 
@@ -110,7 +112,9 @@ them too:
 
 1. **`retain`, `release` and `autorelease` do nothing** and are overridden in each constant class. On `libobjc2` this
    is also what keeps the runtime from counting in the word before a static object. A weak reference to a constant
-   works and is never cleared.
+   works and is never cleared. **For that, CoreFoundation gives `libobjc2` its hook `_objc_weak_load`:** the runtime
+   calls it to read a weak reference to an object of any class that overrides the counting, a program's own too, and
+   it is a null pointer until Foundation sets it. It is set in the `+load` of §4.
 2. `retainCount` answers the largest number of its type, except for strings on Mach-O, where Apple's answers
    `1152921504606846975`. No test of ours states either, as nothing is known to depend on it
    ([oracle §3](../requirements/oracle.md)).
@@ -151,7 +155,8 @@ M1, in `Tests/constants/`, for each of: empty, one, eight and nine ASCII charact
 
 - `length`, `CFStringGetLength` and `CFGetTypeID` of `@""` and of `CFSTR()`;
 - the same from `+load` and from a constructor;
-- a thousand releases, then a use; a weak reference that still answers.
+- a thousand releases, then a use; a weak reference that still answers, and one to an object of a program's class that
+  overrides the counting.
 
 M2: `objCType`, value and equality of each number, and equality with a number made while running. M4: enumeration,
 lookup and nesting of the containers, with a mutable string as the key; and the keys that §6.1 says are found and

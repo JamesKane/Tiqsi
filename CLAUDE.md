@@ -1,8 +1,8 @@
 # Tiqsi: notes for agents
 
 Foundation and CoreFoundation in Objective-C and C, one source built twice: ELF on `libobjc2` for FreeBSD, and
-Mach-O on an Apple-ABI runtime for unmodified macOS programs. **Nothing is built yet: the repository holds
-requirements and high-level designs.** Read [docs/README.md](docs/README.md) (the index and the rules for
+Mach-O on an Apple-ABI runtime for unmodified macOS programs. **Built: the frame, the harness and
+constant strings; the `Status:` line of each document says what else.** Read [docs/README.md](docs/README.md) (the index and the rules for
 documents), then [docs/requirements/overview.md](docs/requirements/overview.md). The order of the work is
 [docs/roadmap.md](docs/roadmap.md).
 
@@ -51,11 +51,16 @@ Nothing in this repository may depend on a file outside it.
   ([roadmap §1](docs/roadmap.md)).
 - Work on `main`. Commit or push only when asked.
 
+## The one command
+
+`tools/dev test` builds, tests and checks all that this system can. `tools/dev admit` records what a new test does on
+Apple's Foundation, before it counts. `tools/dev freebsd tools/dev test` needs `TQ_CI_HOST`; `tools/dev linux tools/dev
+test` runs in a container on the Mac.
+
 ## First things to try
 
 Each belongs to milestone M1 and is an open item in the document named:
 
-1. The `macho` configuration with a library of ours in it ([oracle §8](docs/requirements/oracle.md)): a trial of a
-   few classes runs without Apple's CoreFoundation.
+1. The selectors that the surveyed programs name ([surface §7](docs/requirements/surface.md)).
 2. The check, file by file, of swift-corelibs-foundation's CoreFoundation and of Apple's
    ([provenance §5](docs/requirements/provenance.md)).

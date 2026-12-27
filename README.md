@@ -6,7 +6,8 @@ Foundation and CoreFoundation in Objective-C and C, from one source that is buil
 `libobjc2` for FreeBSD programs, and as Mach-O libraries on an Apple-ABI runtime for unmodified macOS programs.
 *Tiqsi* is Quechua for foundation.
 
-Nothing is built. The repository holds the requirements and the high-level designs:
+Built are the two libraries' frame, constant strings, and the tests and checks that everything later stands on.
+`tools/dev test` builds and tests what the system it runs on can. The documents:
 
 | Document | Contents |
 |---|---|

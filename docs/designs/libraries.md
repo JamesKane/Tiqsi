@@ -2,10 +2,11 @@
 
 # The two libraries and the object model
 
-Status: designed, not built
+Status: partly built
 
 What is defined where, what every object looks like, and how a C function and an Objective-C method reach one
-object. Serves [binary interface §3 to §7](../requirements/binary-interface.md). Every other design stands on it.
+object. Built: the division of §2 for `NSObject` and `NSString`, the two ways of §4 for the length and the characters of a
+string, and the string classes of §5. Serves [binary interface §3 to §7](../requirements/binary-interface.md). Every other design stands on it.
 
 ## 1. The shape
 
@@ -90,6 +91,8 @@ before any program code sends a message. Neither build makes packed objects of i
   message.
 - **Mach-O: `libobjc` defines it.** CoreFoundation adds by a category what the runtime's lacks, and replaces by it
   only the methods whose answers differ from Foundation's on a Mac.
+- **CoreFoundation sets the hooks that `libobjc2` leaves to Foundation,** before any code of a program runs
+  ([constants §6](../lld/constants.md)).
 - One source file holds the methods common to both builds. What one build adds is in the runtime header of
   [binary interface §1](../requirements/binary-interface.md).
 - **`NSException` is thrown by the language,** `@throw`, in both builds, and C code of ours that calls out to a

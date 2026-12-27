@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-2-Clause
+"""Checks what the two libraries export and load (docs/designs/build-and-harness.md §6).
+
+    check-exports BUILD_DIR
+
+tools/exports/claims.tsv has a line for each symbol that programs import and that is built or present by
+name: the Mach-O symbol, the library that programs import it from, its state, and the library that defines it.
+"""
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IMPORTS = os.path.join(ROOT, "docs", "requirements", "imports")
+LIBRARIES = {"CoreFoundation": "corefoundation.tsv", "Foundation": "foundation.tsv"}
+STATES = ("built", "by-name")
+# Of the project alone: private to the pair of libraries, or named by a compiler (docs/lld/constants.md §1).
+OURS = re.compile(r"_?Tq|(\._OBJC_(META)?CLASS_|_OBJC_(META)?CLASS_\$_)(Tq|NSConstantString$)")
+# What clang adds for libobjc2 beside each class and protocol.
+RUNTIMES = re.compile(r"\._OBJC_(INIT_CLASS|REF_CLASS|PROTOCOL)_|\.objc|__objc|_init$|_fini$")
+# What a library may load, and the name under which LICENSES.md has it.
+LOADS = {"libobjc": "libobjc", "libSystem": "libSystem", "CoreFoundation": None, "Foundation": None,
+         "libTiqsiCoreFoundation": None, "libc": None, "libm": None, "libgcc_s": None}
+
+
+def output(*command):
+    return subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True).stdout
+
+
+def rows(path):
+    with open(path, encoding="utf-8") as file:
+        next(file)
+        return [line.rstrip("\n").split("\t") for line in file if line.strip()]
+
+
+def macho(build, library):
+    path = os.path.join(build, f"{library}.framework", library)
+    text = output("dyld_info", "-exports", path)
+    exports = set(re.findall(r"^\s+(?:0x[0-9A-F]+|\[re-export\])\s+(\S+)", text, re.M))
+    loads = re.findall(r"^\s+(\S+) \(compat", output("otool", "-L", path), re.M)
+    return exports, loads
+
+
+def elf(build, library):
+    path = os.path.join(build, f"libTiqsi{library}.so")
+    exports = {line.split()[-1].split("@")[0] for line in output("nm", "-D", "--defined-only", path).splitlines()}
+    loads = re.findall(r"NEEDED.*\[(.+)\]", output("readelf", "-d", path))
+    return exports, loads
+
+
+def elf_name(symbol):
+    match = re.fullmatch(r"_OBJC_(META)?CLASS_\$_(\w+)", symbol)
+    return f"._OBJC_{match[1] or ''}CLASS_{match[2]}" if match else symbol[1:]
+
+
+def main(build):
+    if not any(os.path.exists(os.path.join(build, n)) for n in ("Foundation.framework", "libTiqsiFoundation.so")):
+        print("PROBLEM exports: the libraries are not built")
+        return 1
+    is_macho = os.path.basename(os.path.abspath(build)).startswith("macho")
+    wrong = []
+    imported = {name: {row[0] for row in rows(os.path.join(IMPORTS, file))} for name, file in LIBRARIES.items()}
+    claims = rows(os.path.join(ROOT, "tools", "exports", "claims.tsv"))
+    if claims != sorted(claims):
+        wrong.append("claims.tsv is not sorted")
+    exports = {}
+    with open(os.path.join(ROOT, "LICENSES.md"), encoding="utf-8") as file:
+        licences = file.read()
+    for library in LIBRARIES:
+        exports[library], loads = (macho if is_macho else elf)(build, library)
+        for load in loads:
+            name = os.path.basename(load).split(".")[0]
+            if name not in LOADS or (LOADS[name] and LOADS[name] not in licences):
+                wrong.append(f"{library} loads {load}, which LICENSES.md does not have")
+
+    claimed = {library: set() for library in LIBRARIES}
+    for symbol, library, state, defined in claims:
+        # An import list has a metaclass only for a class that a program subclasses.
+        if symbol.replace("METACLASS", "CLASS") not in imported[library]:
+            wrong.append(f"{symbol} is claimed for {library}, and no program imports it from there")
+        if state not in STATES:
+            wrong.append(f"{symbol}: the state {state}")
+        if not is_macho and "METACLASS" in symbol:
+            continue  # reached through the class there
+        if is_macho:
+            holder = library
+        elif defined == "objc":
+            holder = "CoreFoundation"  # which defines there what the Mach-O runtime does
+        else:
+            holder = defined
+        name = symbol if is_macho else elf_name(symbol)
+        claimed[holder].add(name)
+        if defined in claimed:
+            claimed[defined].add(name)  # re-exported from there
+        if name not in exports[holder]:
+            wrong.append(f"{holder} does not export {name}")
+
+    for library in LIBRARIES:
+        for name in sorted(exports[library] - claimed[library]):
+            if not OURS.match(name) and not (not is_macho and RUNTIMES.match(name)):
+                wrong.append(f"{library} exports {name}, which is not claimed")
+    print("\n".join(f"PROBLEM exports: {w}" for w in wrong) or
+          f"{os.path.basename(os.path.abspath(build))}: {len(claims)} claimed symbols, each from its library")
+    return 1 if wrong else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

@@ -2,7 +2,7 @@
 
 # The test harness
 
-Status: designed, not built
+Status: partly built
 
 What a test looks like, what a test executable says to its runner, and what the runner does. Details
 [build and harness §4, §5](../designs/build-and-harness.md); serves [oracle](../requirements/oracle.md). All of it is
@@ -12,8 +12,7 @@ written.
 
 | Part | Language | Is |
 |---|---|---|
-| `Tests/Harness/tq.h`, `tq.c` | C | What a test includes, and what each test executable links |
-| `Tests/Harness/tq-objc.h` | Objective-C, a header alone | The additions for `.m` files |
+| `Tests/Harness/tq.h`, `tq.c` | C; the header adds `CAUGHT` and the pool of §2 in a `.m` file | What a test includes, and what each test executable links |
 | `tools/run-tests` | Python 3, its standard library alone | The runner |
 | `tools/dev` | POSIX shell | Builds, then calls the runner for each configuration ([build §2](../designs/build-and-harness.md)) |
 
@@ -22,7 +21,7 @@ written.
 ## 2. A case
 
 ```objc
-#include "tq-objc.h"
+#include "../Harness/tq.h"
 #import <Foundation/Foundation.h>
 
 TEST(length_counts_units, "-[NSString length]") {
@@ -112,8 +111,8 @@ names the image. So the call that loaded it is known, and not only that it happe
    unadmitted cases. Its exit status is 0 only if none failed and none is unadmitted.
 6. `tools/run-tests … strings.length_counts_units` runs one case and shows its output.
 
-**A name that is in one configuration and not in another is a failure.** An executable that does not link, because a
-symbol is not built, is reported as one failure for the executable.
+**A case that is admitted and does not run is a failure,** so no configuration lacks a case that another has. An
+executable that does not link, because a symbol is not built, is reported as one failure for the executable.
 
 ## 5. Admission
 
@@ -130,7 +129,7 @@ which it passed.
 
 ## 6. Fixtures
 
-`Tests/Fixtures/<subject>/` holds the files, and `Tests/Fixtures/make/<subject>.m` the program that made them. It is
+Not built, except `tq_fixture`. `Tests/Fixtures/<subject>/` holds the files, and `Tests/Fixtures/make/<subject>.m` the program that made them. It is
 built in `oracle` only. `tools/dev fixtures <subject>` runs it, and writes beside the files a `made-by.tsv` with each
 file's name and the release and instruction set of the Mac. No test run writes there.
 
@@ -139,19 +138,20 @@ file's name and the release and instruction set of the Mac. No test run writes t
 | Configuration | Headers | Links |
 |---|---|---|
 | `oracle` | The SDK's | Apple's two frameworks |
-| `macho` | Ours, as frameworks in the build directory, searched before the SDK's | Our two libraries by their paths in the build directory, `libobjc`, `libSystem` |
+| `macho` | Ours, and the SDK's plain ones for `libobjc` and `libSystem` | Our two libraries by their paths in the build directory, `libobjc`, `libSystem` |
 | `elf` | Ours | Our two libraries, `libobjc2` |
 
-**A header that ours lack is an error in `macho`, and is not taken from the SDK:** when the compiler has found a
-framework it does not look for the rest of it elsewhere.
+**A header that ours lack is an error in `macho`, and is not taken from the SDK:** the compiler is told not to search
+the SDK's frameworks (`-nostdlibinc`), and is given its `usr/include` alone.
 
-`TQ_ORACLE`, `TQ_MACHO` or `TQ_ELF` is defined for `tq.h`. A test uses them only in `LEFT_OUT`.
+`TQ_CONFIGURATION` is defined as `TQ_ORACLE`, `TQ_MACHO` or `TQ_ELF`, and `TQ_SUBJECT` as the executable's name. A test
+uses the first only through `LEFT_OUT`.
 
 ## 8. The harness's own tests
 
-`tools/test-harness` builds one executable with cases that pass, fail, crash, hang, take a second, throw and are left
-out, runs the runner on it, and compares what the runner prints. On a Mac one more case loads Apple's CoreFoundation
-by `dlopen` and must fail. It is part of `tools/dev test`, and is the one place where a failing case is right.
+`tools/test-harness` builds one executable with cases that pass, fail, crash, hang, take too long, start a child and are
+left out, runs the runner on it, and compares what the runner prints. On a Mac one more case loads Apple's CoreFoundation
+by `dlopen` and must fail in `macho`. Its limits on time are shorter than those of §4. It is part of `tools/dev test`, and is the one place where a failing case is right.
 
 ## 9. Open items
 

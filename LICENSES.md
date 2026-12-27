@@ -3,7 +3,7 @@
 Tiqsi's own code is BSD-2-Clause ([LICENSE](LICENSE), [docs/requirements/provenance.md](docs/requirements/provenance.md)).
 Every dependency is listed here **before** it is added.
 
-Nothing is used yet. Allowed, and expected:
+In use:
 
 | Dependency | Licence | For | How |
 |---|---|---|---|

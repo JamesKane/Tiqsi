@@ -1,0 +1,90 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# The one command (docs/designs/build-and-harness.md §2).
+#
+#   tools/dev test [configuration]    builds, tests and checks all that this system can, or one build
+#                                     directory's name, such as macho-arm64
+#   tools/dev build [configuration]   builds only
+#   tools/dev run CONFIGURATION CASE...   runs cases by name and shows their output
+#   tools/dev admit                   records which cases pass on this Mac's own Foundation
+#   tools/dev freebsd COMMAND...      copies the tree to the FreeBSD jail and runs a command there
+#   tools/dev linux COMMAND...        runs a command in a Linux container on this Mac
+#
+# Settings: TQ_CI_HOST, the ssh host of the jail (no default)   TQ_CI_JAIL [tiqsi-ci]
+#           TQ_CI_USER [tiqsi]   TQ_CI_SSH [ssh], the command with its options
+set -eu
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+
+usage() { sed -n '4,17p' tools/dev; exit 2; }
+
+configurations() {
+    case $(uname -s)-$(uname -m) in
+        Darwin-arm64) echo oracle-arm64 oracle-x86_64 macho-arm64 macho-x86_64 ;;
+        Darwin-*) echo oracle-x86_64 macho-x86_64 ;;
+        *) echo "elf-$(uname -m)" ;;
+    esac
+}
+
+build() {
+    name=$1; dir=build/$name
+    if [ ! -f "$dir/build.ninja" ]; then
+        set -- -S . -B "$dir" -G Ninja -DTQ_CONFIGURATION="${name%%-*}" -DCMAKE_BUILD_TYPE=RelWithDebInfo
+        case $name in
+            elf-*) cc=$(command -v clang); set -- "$@" -DCMAKE_C_COMPILER="$cc" -DCMAKE_OBJC_COMPILER="$cc" ;;
+            *) set -- "$@" -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OBJC_COMPILER=/usr/bin/clang \
+                   -DCMAKE_OSX_SYSROOT="$(xcrun --sdk macosx --show-sdk-path)" \
+                   -DCMAKE_OSX_ARCHITECTURES="${name#*-}" -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 ;;
+        esac
+        mkdir -p build
+        cmake "$@" >"build/$name.log" 2>&1 || { cat "build/$name.log"; rm -rf "$dir"; return 1; }
+    fi
+    # A test that does not link does not keep the others from running.
+    ninja -C "$dir" -k 0 --quiet
+}
+
+try() { "$@" || status=1; }
+
+test_all() {
+    status=0
+    try tools/check-licences
+    for name in ${1:-$(configurations)}; do
+        try build "$name"
+        try tools/test-harness "build/$name"
+        try tools/run-tests "build/$name"
+        case $name in oracle-*) ;; *) try tools/check-exports "build/$name" ;; esac
+    done
+    [ $status -eq 0 ] && echo "green on $(uname -s) $(uname -m)" || echo "NOT green"
+    return $status
+}
+
+freebsd() {
+    [ -n "${TQ_CI_HOST:-}" ] || { echo "dev: set TQ_CI_HOST to the ssh host of the jail" >&2; exit 2; }
+    jail=${TQ_CI_JAIL:-tiqsi-ci}; user=${TQ_CI_USER:-tiqsi}; ssh=${TQ_CI_SSH:-ssh}
+    rsync -a --delete -e "$ssh" --exclude /build/ --exclude /.git/ --exclude __pycache__ \
+        "$ROOT/" "$TQ_CI_HOST:/jails/$jail/home/$user/tiqsi/"
+    # shellcheck disable=SC2029,SC2086
+    $ssh "$TQ_CI_HOST" "doas jexec -U $user $jail sh -c 'cd /home/$user/tiqsi && $*'"
+}
+
+linux() {
+    container image inspect tiqsi-linux >/dev/null 2>&1 ||
+        container build -t tiqsi-linux -f tools/ci/linux/Containerfile tools/ci/linux
+    container run --rm -m 4g -v "$ROOT:/tiqsi" -w /tiqsi tiqsi-linux "$@"
+}
+
+command=${1:-}
+[ $# -eq 0 ] || shift
+case $command in
+    test) test_all "${1:-}" ;;
+    build) for name in ${1:-$(configurations)}; do build "$name"; done ;;
+    run) [ $# -ge 2 ] || usage; build "$1"; dir=build/$1; shift; tools/run-tests "$dir" "$@" ;;
+    admit) for name in $(configurations); do
+               case $name in oracle-*) build "$name"; tools/run-tests --admit "build/$name" ;; esac
+           done ;;
+    freebsd) freebsd "$@" ;;
+    linux) linux "$@" ;;
+    *) usage ;;
+esac
