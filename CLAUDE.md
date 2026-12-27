@@ -57,10 +57,8 @@ Nothing in this repository may depend on a file outside it.
 Apple's Foundation, before it counts. `tools/dev freebsd tools/dev test` needs `TQ_CI_HOST`; `tools/dev linux tools/dev
 test` runs in a container on the Mac.
 
-## First things to try
+## What comes next
 
-Each belongs to milestone M1 and is an open item in the document named:
-
-1. The selectors that the surveyed programs name ([surface §7](docs/requirements/surface.md)).
-2. The check, file by file, of swift-corelibs-foundation's CoreFoundation and of Apple's
-   ([provenance §5](docs/requirements/provenance.md)).
+The low-level designs of M2 ([roadmap §2](docs/roadmap.md)): `instances`, `nsobject`, `exceptions`, `kit-interface`. A
+file of another project is read only if [docs/requirements/sources.tsv](docs/requirements/sources.tsv) gives it a
+licence that [provenance §5](docs/requirements/provenance.md) accepts.

@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-2-Clause
+"""Sorts the files of a body of code by the licence that each file's own header names
+(docs/requirements/provenance.md §5).
+
+    check-sources OUT_FILE NAME=FOLDER...
+
+Only the comment at the head of a file is read. The verdicts: Apache-2.0, APSL-2.0, MIT, Unicode; `other` for a
+notice of another licence; `none` for a file with no notice. The last two are not used.
+"""
+import os
+import re
+import sys
+
+HEAD = 60  # lines
+SOURCES = (".c", ".h", ".m", ".mm", ".inc", ".S", ".s")
+
+
+def head(path):
+    """The comments of the first lines."""
+    with open(path, encoding="latin-1") as file:
+        text = "".join(line for _, line in zip(range(HEAD), file))
+    comments = re.findall(r"/\*.*?(?:\*/|\Z)|//[^\n]*", text, re.S)
+    return re.sub(r"[\s*/]+", " ", " ".join(comments))
+
+
+def licence(text):
+    if re.search(r"GNU (Lesser |Library )?General Public|\bL?GPL\b", text):
+        return "other"
+    if re.search(r"Apache License", text):
+        return "Apache-2.0"
+    if re.search(r"Apple Public Source License,? Version 2\.0", text):
+        return "APSL-2.0"
+    if re.search(r"Permission is hereby granted, free of charge", text):
+        return "Unicode" if re.search(r"Unicode", text) and re.search(r"data files", text, re.I) else "MIT"
+    if re.search(r"Unicode, Inc\.|unicode\.org/(copyright|terms)", text):
+        return "Unicode"
+    if re.search(r"All rights reserved|licen[cs]e|redistribut", text, re.I):
+        return "other"
+    return "none"
+
+
+def main(out, *bodies):
+    rows = []
+    for body in bodies:
+        name, folder = body.split("=", 1)
+        for parent, folders, files in os.walk(folder):
+            folders[:] = sorted(f for f in folders if not f.startswith("."))
+            for file in sorted(files):
+                if file.endswith(SOURCES):
+                    path = os.path.join(parent, file)
+                    with open(path, "rb") as handle:
+                        lines = handle.read().count(b"\n")
+                    rows.append((name, os.path.relpath(path, folder), licence(head(path)), lines))
+    with open(out, "w", encoding="utf-8") as file:
+        file.write("source\tpath\tlicence\tlines\n")
+        for row in sorted(rows):
+            file.write("\t".join(map(str, row)) + "\n")
+    totals = {}
+    for name, _, verdict, lines in rows:
+        count, sum_ = totals.get((name, verdict), (0, 0))
+        totals[name, verdict] = count + 1, sum_ + lines
+    for (name, verdict), (count, lines) in sorted(totals.items()):
+        print(f"{name}\t{verdict}\t{count} files\t{lines} lines", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

@@ -72,6 +72,18 @@ own header before it is used:
 | Apple's published CoreFoundation | APSL-2.0 | The file's header names the APSL, version 2.0. A file under another of Apple's licences, or with none, is not used. |
 | Cocotron's Foundation | MIT | The file's header names MIT. A file with no notice, or with another, is not used. |
 
+**The check is made:** [`sources.tsv`](sources.tsv) has each file with what its header names, from `tools/check-sources`.
+
+| Source | At | May be used | May not |
+|---|---|---|---|
+| `swift-corelibs`: `Sources/CoreFoundation` of swift-corelibs-foundation | `a8b50edda6d7` | 173 files, 106,000 lines, Apache-2.0 | 20 files with no licence in their header, `CFArray.h`, `CFBundle.h` and **every generated Unicode table** among them; `uuid.c` and `uuid.h` have a notice of the BSD kind, which is read before they are used |
+| `apple-cf`: `CF` of apple-oss-distributions | `dc54c6bb1c1e` | 152 files, 105,000 lines, APSL-2.0 | 2 files of no use here |
+| `cocotron-foundation`: `Foundation` of Cocotron | `9cda7d719428` | 646 files, 72,000 lines, MIT | 84 files with no notice, 29 of them for strings and their encodings |
+
+So the tables of Unicode's properties are made by us from Unicode's own files ([text §5](../designs/text.md)). Cocotron's
+CoreFoundation has almost no notices, and is not a source. `CFMachPort`, `CFMessagePort` and `CFUserNotification` are
+only in Apple's. A file of a later commit is checked again.
+
 Where one file exists under both Apache-2.0 and the APSL, the Apache-2.0 one is taken: it asks less of those who
 ship it.
 

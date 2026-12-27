@@ -82,5 +82,5 @@ work.
 ## 8. Open items
 
 1. **The division of §5 is the owner's to confirm** ([roadmap §5](../roadmap.md)).
-2. The CoreFoundation of swift-corelibs-foundation has files for most of this under Apache-2.0. Each LLD says which
-   are adapted.
+2. The CoreFoundation of swift-corelibs-foundation has files for most of this under Apache-2.0, though not its tables of
+   Unicode's data ([provenance §5](../requirements/provenance.md)). Each LLD says which are adapted.

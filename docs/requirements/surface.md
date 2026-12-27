@@ -18,8 +18,14 @@ The lists are in [`imports/`](imports/): `foundation.tsv`, `corefoundation.tsv` 
 for each symbol, with the number of programs that import it on each instruction set and their names.
 `tools/imports/extract.py` makes them from the survey's tables.
 
-**Every figure is a minimum.** An import list names classes, functions and constants. It names no Objective-C
-method, and no symbol that a program looks up while it runs.
+`selectors.tsv` lists the selectors of Foundation that the programs name in their Objective-C sections, with the
+classes that declare each. `tools/imports/selectors.py` makes it from the applications, which it reads and does not
+run. It covers twelve of the fourteen: `baldurs-gate-3` and `cyberpunk` are on no machine at hand.
+
+**Every figure is a minimum.** An import list names classes, functions and constants, and no symbol that a program
+looks up while it runs. A selector is named without the class it is sent to, and a program may define a method of the
+same name itself: so a line of `selectors.tsv` says that a method may be needed, for each class that declares it. A
+selector that a program makes from a string, as those not written in Objective-C or Swift may, is not in it.
 
 ## 2. The counts
 
@@ -30,6 +36,7 @@ method, and no symbol that a program looks up while it runs.
 | Functions and constants of Foundation | 93 | `NSLog`, the search-path and home-directory functions, the rectangle functions, the error and URL resource keys |
 | C symbols of CoreFoundation | 335 | `CFString` (38), `CFRunLoop` (27), `CFBundle` (18), `CFDictionary` and `CFArray` (14 each), `CFNotificationCenter`, `CFMessagePort`, `CFPreferences` |
 | Entry points of the Objective-C runtime | 98 | Message sends, reference counting with weak references, exceptions, properties, associated objects, class creation |
+| Selectors that Foundation declares and a program names | 1,345 of 4,042 | `NSString` declares 107 of them, `NSArray` 52, `NSNumber` 38, `NSDictionary` 37, `NSBundle` 29 |
 | Symbols of Foundation's Swift interface | 241 | One program. Not required ([overview §3](overview.md)) |
 
 Where a class is imported from decides where the Mach-O build exports it
@@ -127,9 +134,8 @@ tests describe where the oracle agrees:
 
 ## 7. Open items
 
-1. **Which methods programs call** is not counted. The selectors are in each program's Objective-C sections and
-   can be listed on a Mac without running it. Until then the order inside a class is by Apple's documentation:
-   the primitive methods first.
+1. **The order inside a class** is the primitive methods first, then those in `selectors.tsv` by the number of
+   programs, then the rest. The selectors of `baldurs-gate-3` and `cyberpunk` are not listed (§1).
 2. **Unicode.** Case mapping, normalisation, comparison, collation, locales, calendars, number and date formats
    and regular expressions need Unicode's data. ICU, linked dynamically, has all of it; tables of our own made
    from the Unicode Character Database have the first three. The programs also import 164 symbols of

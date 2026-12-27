@@ -40,7 +40,10 @@ the risks.
 ## Data
 
 - `requirements/imports/`: what the surveyed programs import from Foundation, CoreFoundation and the Objective-C
-  runtime, one line for each symbol ([surface §1](requirements/surface.md)). Made by `tools/imports/extract.py`.
+  runtime, one line for each symbol, and the selectors of Foundation that they name
+  ([surface §1](requirements/surface.md)). Made by the tools in `tools/imports/`.
+- `requirements/sources.tsv`: the licence that each file of the sources we may use names in its header
+  ([provenance §5](requirements/provenance.md)). Made by `tools/check-sources`.
 
 ## Designs
 
