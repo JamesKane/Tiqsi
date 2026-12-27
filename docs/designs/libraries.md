@@ -52,7 +52,7 @@ another version of each other.
    its release, so there is one count and weak references work. Constant objects ignore both.
 5. A type's finaliser runs from its class's `dealloc`.
 6. **An allocator that a program made** supplies what an object holds, such as a string's characters. Whether it
-   supplies the object itself depends on what each runtime permits, and is settled in `instances`.
+   supplies the object itself depends on the runtime ([instances §3](../lld/instances.md)).
 
 ## 4. How a function reaches an object
 
@@ -153,5 +153,5 @@ tool writes the source from the table. A class leaves the table when it is built
    ([binary interface §10](../requirements/binary-interface.md)). §9 allows a reference held in the fields and
    storage in C.
 2. **`libobjc2` has no public function that builds an object in memory it did not allocate,** and it keeps the
-   count before the object. So a program's allocator cannot supply the object itself there, unless `instances`
-   finds a way. Two surveyed programs create allocators.
+   count before the object. So a program's allocator supplies what an object holds there, and not the object
+   ([instances §3](../lld/instances.md)). Two surveyed programs create allocators.

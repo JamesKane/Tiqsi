@@ -9,6 +9,7 @@
 #   tools/dev run CONFIGURATION CASE...   runs cases by name and shows their output
 #   tools/dev admit                   records which cases pass on this Mac's own Foundation
 #   tools/dev freebsd COMMAND...      copies the tree to the FreeBSD jail and runs a command there
+#   tools/dev freebsd-vm COMMAND...   the same in the FreeBSD aarch64 machine on this Mac
 #   tools/dev linux COMMAND...        runs a command in a Linux container on this Mac
 #
 # Settings: TQ_CI_HOST, the ssh host of the jail (no default)   TQ_CI_JAIL [tiqsi-ci]
@@ -18,7 +19,7 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
-usage() { sed -n '4,17p' tools/dev; exit 2; }
+usage() { sed -n '4,18p' tools/dev; exit 2; }
 
 configurations() {
     case $(uname -s)-$(uname -m) in
@@ -36,7 +37,7 @@ build() {
             elf-*) cc=$(command -v clang); set -- "$@" -DCMAKE_C_COMPILER="$cc" -DCMAKE_OBJC_COMPILER="$cc" ;;
             *) set -- "$@" -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_OBJC_COMPILER=/usr/bin/clang \
                    -DCMAKE_OSX_SYSROOT="$(xcrun --sdk macosx --show-sdk-path)" \
-                   -DCMAKE_OSX_ARCHITECTURES="${name#*-}" -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 ;;
+                   -DCMAKE_OSX_ARCHITECTURES="${name#*-}" -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 ;;
         esac
         mkdir -p build
         cmake "$@" >"build/$name.log" 2>&1 || { cat "build/$name.log"; rm -rf "$dir"; return 1; }
@@ -69,6 +70,15 @@ freebsd() {
     $ssh "$TQ_CI_HOST" "doas jexec -U $user $jail sh -c 'cd /home/$user/tiqsi && $*'"
 }
 
+freebsd_vm() {
+    vm=${TQ_VM_DIR:-$HOME/.cache/tiqsi-ci/vm}
+    tools/ci/freebsd-vm.sh start >/dev/null
+    rsync -a --delete --exclude /build/ --exclude /.git/ --exclude __pycache__ \
+        -e "ssh -q -i $vm/key -p ${TQ_VM_PORT:-2215} -o IdentitiesOnly=yes -o UserKnownHostsFile=$vm/known_hosts" \
+        "$ROOT/" tiqsi@127.0.0.1:tiqsi/
+    tools/ci/freebsd-vm.sh ssh "cd tiqsi && $*"
+}
+
 linux() {
     container image inspect tiqsi-linux >/dev/null 2>&1 ||
         container build -t tiqsi-linux -f tools/ci/linux/Containerfile tools/ci/linux
@@ -85,6 +95,7 @@ case $command in
                case $name in oracle-*) build "$name"; tools/run-tests --admit "build/$name" ;; esac
            done ;;
     freebsd) freebsd "$@" ;;
+    freebsd-vm) freebsd_vm "$@" ;;
     linux) linux "$@" ;;
     *) usage ;;
 esac

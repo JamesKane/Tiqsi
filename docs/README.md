@@ -65,3 +65,7 @@ Each says which requirements it serves, and ends with the low-level designs it c
 |---|---|
 | [lld/harness.md](lld/harness.md) | A test case, the lines a test executable reports, the runner, admission, fixtures |
 | [lld/constants.md](lld/constants.md) | The compiler's constant objects: layouts, symbols, when they are usable, behaviour |
+| [lld/instances.md](lld/instances.md) | An object in memory, knowing its class, making and ending it, allocators, numbers |
+| [lld/nsobject.md](lld/nsobject.md) | Which build defines what of `NSObject`, unknown messages, the autorelease pool, the runtime's hooks |
+| [lld/exceptions.md](lld/exceptions.md) | `NSException`, its way through C and C++, the uncaught handler, rules for our code |
+| [lld/kit-interface.md](lld/kit-interface.md) | The C interface by which other kits define CoreFoundation types |

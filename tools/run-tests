@@ -21,7 +21,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADMITTED = os.path.join(ROOT, "Tests", "admitted.tsv")
-TARGET = 14  # the release of macOS that is right (docs/requirements/oracle.md §4)
+TARGET = 15  # the release of macOS that is right (docs/requirements/oracle.md §4)
 ISA = {"amd64": "x86_64", "aarch64": "arm64"}
 UNESCAPED = {"t": "\t", "n": "\n", "\\": "\\"}
 

@@ -132,12 +132,12 @@ A session service is optional: without it the class works inside the process and
 
 1. **Nothing has run.** The evidence is a framework of three classes on `libobjc2`, subclassed by a program, with
    a later release of the framework under the same program binary, on Linux and FreeBSD amd64;
-   and trials of a few classes: our constant strings in both builds, on a Mac, on FreeBSD amd64 and on Linux aarch64;
-   and on FreeBSD amd64 an exception thrown through a C function, blocks and `@synchronized`. Not shown: FreeBSD on
-   aarch64; an exception through frames of C++ in the ELF build.
+   and trials of a few classes: our constant strings in both builds, on a Mac, on FreeBSD for amd64 and aarch64, and on Linux
+   aarch64; exceptions through C and C++ on the same systems ([exceptions §1](../lld/exceptions.md)); and on FreeBSD amd64
+   blocks and `@synchronized`.
 2. **`NSObject`.** On a Mac the runtime defines it and CoreFoundation adds to it by a category. `libobjc2` leaves
-   it to Foundation. Which build defines how much of it, and how the personality makes it reachable under both
-   library names (§3), is not designed.
+   it to Foundation. Which build defines how much of it is in [nsobject §1](../lld/nsobject.md). How the
+   personality makes it reachable under both library names (§3) is not designed.
 3. **Two CoreFoundations in one native process.** Otorongo's Swift kits import the toolchain's Foundation, which
    carries a CoreFoundation of its own. Whether its symbols collide with ours is not checked. If they do, those
    kits stop importing the toolchain's Foundation, which §6 asks of `CoreGraphics` and the text engine anyway.

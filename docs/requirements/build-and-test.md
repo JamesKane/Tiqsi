@@ -19,6 +19,8 @@ Where Tiqsi is built and run, what the build must be able to do, and what is ins
 - What only one system has is behind the platform seam ([binary interface §8](binary-interface.md)).
 - **FreeBSD on amd64 is checked in a jail of Tiqsi's own,** on the build host that Otorongo uses, reached over SSH. A
   jail of our own keeps the two projects' packages apart. The host's name is not in the repository.
+- **FreeBSD on aarch64 is checked in a virtual machine on an Apple-silicon Mac,** which `tools/ci/freebsd-vm.sh` makes from
+  FreeBSD's own image and which answers on the loopback interface alone.
 
 ## 2. Toolchains
 
@@ -72,6 +74,5 @@ exit status is the result.
 
 ## 6. Open items
 
-1. **aarch64 on FreeBSD** has no machine named for it.
-2. **How AbyssBSD's build takes the source** for its Mach-O bundle: by this build with a cross toolchain, or by
+1. **How AbyssBSD's build takes the source** for its Mach-O bundle: by this build with a cross toolchain, or by
    compiling the file lists with its own tools.

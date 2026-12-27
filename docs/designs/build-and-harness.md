@@ -30,7 +30,7 @@ How one source tree becomes two libraries in two builds, and how one test source
    on. No build directory serves two.
 3. **In the build directory the Mach-O libraries are found by path.** Under the names that programs have in their load
    commands `dyld` would give Apple's own, so those names are set at the install.
-4. **The Mach-O build targets macOS 14** whatever the Mac runs, so the compiler emits what it emits for the
+4. **The Mach-O build targets macOS 15** whatever the Mac runs, so the compiler emits what it emits for the
    surveyed programs' system.
 5. **The Mach-O libraries need no Mac to build.** Only `libobjc`'s and `libSystem`'s headers and stubs come from
    outside, by a path that is a setting: a Mac's SDK here, AbyssBSD's own there.
@@ -38,6 +38,8 @@ How one source tree becomes two libraries in two builds, and how one test source
    name is a setting outside the repository.
 7. **`tools/dev linux <command>`** does the same in a Linux container on the Mac, for a quick answer from the ELF
    build on aarch64. It does not stand in for FreeBSD.
+8. **`tools/dev freebsd-vm <command>`** does the same in the FreeBSD aarch64 machine of `tools/ci/freebsd-vm.sh`, and starts
+   it if it does not run.
 
 ## 3. The Mach-O link
 
@@ -70,7 +72,7 @@ The list of re-exported symbols is made from `tools/exports/claims.tsv`, whose l
 
 `Tests/admitted.tsv` has a line for each case and instruction set: the oldest release of macOS that it has passed
 on in the `oracle` configuration. `tools/dev admit` writes it from a run. A case with no line fails in the other
-configurations. A case whose release is newer than 14 is counted at the end of every run, so the debt is visible.
+configurations. A case whose release is newer than 15 is counted at the end of every run, so the debt is visible.
 
 ## 6. The checks
 

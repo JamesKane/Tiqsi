@@ -12,6 +12,7 @@ In use:
 | Apple's Foundation and CoreFoundation, as installed on a Mac | proprietary system libraries | the oracle configuration of the tests only | dynamic link; never shipped, never linked with Tiqsi's libraries |
 | Clang, `lld`, `compiler-rt`, `libunwind` | Apache-2.0 with LLVM Exception | all builds | toolchain |
 | CMake, Ninja | BSD-3-Clause, Apache-2.0 | all builds ([build-and-test §3](docs/requirements/build-and-test.md)) | build tools; never shipped |
+| QEMU, as installed on a developer's Mac | GPL-2.0 | runs the FreeBSD aarch64 test machine ([build-and-test §1](docs/requirements/build-and-test.md)) | a separate program that nothing is built from, linked with or shipped with; its sources are not consulted |
 
 Candidates, each with what is still to settle:
 

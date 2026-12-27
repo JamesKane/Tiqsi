@@ -20,7 +20,8 @@ for each symbol, with the number of programs that import it on each instruction 
 
 `selectors.tsv` lists the selectors of Foundation that the programs name in their Objective-C sections, with the
 classes that declare each. `tools/imports/selectors.py` makes it from the applications, which it reads and does not
-run. It covers twelve of the fourteen: `baldurs-gate-3` and `cyberpunk` are on no machine at hand.
+run. It covers twelve of the fourteen: `baldurs-gate-3` and `cyberpunk` are not
+installed on the Mac it was made on, and the survey's own tables have no selectors.
 
 **Every figure is a minimum.** An import list names classes, functions and constants, and no symbol that a program
 looks up while it runs. A selector is named without the class it is sent to, and a program may define a method of the

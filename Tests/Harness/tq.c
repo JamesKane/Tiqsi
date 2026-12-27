@@ -166,7 +166,7 @@ int tq_behaves_as(void) {
         return atoi(version);
     }
 #endif
-    return 14;
+    return 15;
 }
 
 const char *tq_scratch(void) {

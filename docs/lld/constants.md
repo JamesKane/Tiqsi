@@ -77,7 +77,7 @@ The empty string is the pointer 4.
 | Mach-O | `_OBJC_CLASS_$_NSConstantArray` and the rest | The classes of those names |
 
 No structure of a runtime is copied or written. A trial shows each row, on Mach-O for both instruction sets, and on
-ELF for amd64 on FreeBSD with the `libobjc2` of its ports, and for aarch64 on Linux.
+ELF for amd64 and aarch64 on FreeBSD with the `libobjc2` of its ports, and for aarch64 on Linux.
 
 ## 4. When they are usable
 
@@ -166,6 +166,5 @@ The number and container tests run in `elf` too, where the same source makes ord
 
 ## 8. Open items
 
-1. The lookup of §6.1 is observed on macOS 27 and not on macOS 14. If 14 finds these keys, ours does
+1. The lookup of §6.1 is observed on macOS 27 and not on macOS 15. If 15 finds these keys, ours does
    ([oracle §4](../requirements/oracle.md)).
-2. FreeBSD on aarch64 has no machine to try it on ([build and test §6](../requirements/build-and-test.md)).

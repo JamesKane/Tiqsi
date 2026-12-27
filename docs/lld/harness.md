@@ -65,7 +65,7 @@ TEST(constant_array_nested, "-[NSArray objectAtIndex:]", LEFT_OUT(TQ_ELF, NOT_LA
 
 | Function | Answers |
 |---|---|
-| `tq_behaves_as()` | The major release of macOS whose behaviour is expected: the Mac's own in `oracle`, 14 in `macho` and `elf`. A difference between releases ([oracle §4](../requirements/oracle.md)) is a condition on it |
+| `tq_behaves_as()` | The major release of macOS whose behaviour is expected: the Mac's own in `oracle`, 15 in `macho` and `elf`. A difference between releases ([oracle §4](../requirements/oracle.md)) is a condition on it |
 | `tq_scratch()` | A folder below `$TMPDIR` for this case alone, made when first asked for. The runner removes it |
 | `tq_fixture(name, &length)` | The bytes of a file in `Tests/Fixtures/` |
 | `tq_child(name, arguments, …)` | Starts this executable again to run a `CHILD(name)` function, and gives its process and pipes, for behaviour between processes |
@@ -125,7 +125,7 @@ which it passed.
   on amd64 reads the lines of `x86_64`.
 - `tools/dev test` on a Mac runs `oracle` first. A case that was changed after its admission, and is now wrong, fails
   there.
-- Every run ends with the number of cases whose release is above 14.
+- Every run ends with the number of cases whose release is above 15.
 
 ## 6. Fixtures
 

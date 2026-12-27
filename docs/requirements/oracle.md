@@ -13,6 +13,9 @@ document says how.
 Foundation.** A test is written first against Apple's, and is admitted only when it passes there. Then it is the
 requirement for ours.
 
+**One subject has no oracle: the interface for kits** ([binary interface §6](binary-interface.md)), which is ours alone and
+which no Mac has. Its tests run in `macho` and `elf`. No other subject may do so.
+
 So the work is done on a Mac: it is the one system where all three configurations of §2 run side by side.
 
 ## 2. Three configurations
@@ -48,11 +51,11 @@ One test source is built three times:
 
 ## 4. Releases
 
-- **The target is the last release of macOS 14,** on x86-64 and arm64.
+- **The target is the last release of macOS 15,** on x86-64 and arm64.
 - **Every `oracle` run records the release and instruction set of its Mac.** A test admitted on a newer release
-  is marked so until it has passed on macOS 14.
-- **Where releases differ, macOS 14 is right.** The test carries the difference as a condition on the oracle's
-  release, and ours behaves as 14.
+  is marked so until it has passed on macOS 15.
+- **Where releases differ, macOS 15 is right.** The test carries the difference as a condition on the oracle's
+  release, and ours behaves as 15.
 - An x86-64 test runs on an Apple-silicon Mac under Rosetta. That is an oracle for Foundation's behaviour and
   not for the processor's.
 
@@ -89,7 +92,7 @@ as a document. What a probe may look at is in [provenance §4](provenance.md).
    libdispatch's global queues, the C locale and time functions, `getpwuid` and `getaddrinfo`. Another part of
    `libSystem` may still load CoreFoundation on demand, and other system libraries do: the system's `libcurl` links
    it. The check of §2 item 2 runs in every test for that reason.
-2. **No Mac with macOS 14 is named** for either instruction set. The survey behind [surface](surface.md) ran on
+2. **No Mac with macOS 15 is named** for either instruction set. The survey behind [surface](surface.md) ran on
    macOS 27 on Apple silicon. Until one is, tests are admitted on the newer release and marked (§4).
 3. **Continuous checking on a Mac.** Which machine runs the `oracle` and `macho` configurations for every change
    is not decided.

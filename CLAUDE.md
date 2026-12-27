@@ -54,11 +54,12 @@ Nothing in this repository may depend on a file outside it.
 ## The one command
 
 `tools/dev test` builds, tests and checks all that this system can. `tools/dev admit` records what a new test does on
-Apple's Foundation, before it counts. `tools/dev freebsd tools/dev test` needs `TQ_CI_HOST`; `tools/dev linux tools/dev
+Apple's Foundation, before it counts. `tools/dev freebsd tools/dev test` needs `TQ_CI_HOST`; `tools/dev
+freebsd-vm tools/dev test` runs in an aarch64 machine on the Mac; `tools/dev linux tools/dev
 test` runs in a container on the Mac.
 
 ## What comes next
 
-The low-level designs of M2 ([roadmap §2](docs/roadmap.md)): `instances`, `nsobject`, `exceptions`, `kit-interface`. A
-file of another project is read only if [docs/requirements/sources.tsv](docs/requirements/sources.tsv) gives it a
+The code of M2 ([roadmap §3.2](docs/roadmap.md)), by its designs in `docs/lld/`: `instances`, `nsobject`, `exceptions`,
+`kit-interface`. A file of another project is read only if [docs/requirements/sources.tsv](docs/requirements/sources.tsv) gives it a
 licence that [provenance §5](docs/requirements/provenance.md) accepts.

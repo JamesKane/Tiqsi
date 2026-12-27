@@ -63,7 +63,7 @@ Not in scope:
 ## 4. Rules that bind every part
 
 1. **Behaviour is Apple's, as observed.** Where Apple's documentation and a Mac disagree, the Mac is right, and
-   the test that shows it is the record ([oracle §3](oracle.md)). The target is the last release of macOS 14.
+   the test that shows it is the record ([oracle §3](oracle.md)). The target is the last release of macOS 15.
 2. **No silent stubs.** A class or function that is not implemented is absent, or exists by name and fails in the
    way Apple's does where the service is missing, and says so once. Nothing reports a success that did not
    happen.
