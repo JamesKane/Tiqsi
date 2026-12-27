@@ -400,8 +400,7 @@ static NSUInteger times_in(NSSet *set, id object) {
 - (id)mutableCopyWithZone:(NSZone *)zone {
     NSCountedSet *copy = [[NSCountedSet allocWithZone:zone] initWithCapacity:0];
     for (CFIndex i = -1; TqTableNext(COUNTED, &i);)
-        for (CFIndex times = TqTableCount(COUNTED, i); times > 0; times--)
-            TqTableCountUp(copy->_table, TqTableKey(COUNTED, i));
+        [copy tq_addObject:(id)TqTableKey(COUNTED, i) times:(NSUInteger)TqTableCount(COUNTED, i)];
     return copy;
 }
 
@@ -421,6 +420,10 @@ static NSUInteger times_in(NSSet *set, id object) {
 - (void)addObject:(id)object {
     check_object(self, _cmd, object);
     TqTableCountUp(COUNTED, object);
+}
+- (void)tq_addObject:(id)object times:(NSUInteger)times {
+    [self addObject:object];
+    TqTableCountMore(COUNTED, object, (CFIndex)times - 1);
 }
 - (void)removeObject:(id)object {
     check_object(self, _cmd, object);

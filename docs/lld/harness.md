@@ -132,9 +132,9 @@ which it passed.
 
 ## 6. Fixtures
 
-Not built, except `tq_fixture`. `Tests/Fixtures/<subject>/` holds the files, and `Tests/Fixtures/make/<subject>.m` the program that made them. It is
-built in `oracle` only. `tools/dev fixtures <subject>` runs it, and writes beside the files a `made-by.tsv` with each
-file's name and the release and instruction set of the Mac. No test run writes there.
+`Tests/Fixtures/<subject>/` holds the files, and `Tests/Fixtures/make/<subject>.m` the program that made them. `tools/dev fixtures <subject>` builds it
+with Apple's Foundation and with ours; each writes its files under its own name, `apple` or `ours`. Beside them `made-by.tsv` has the release and
+instruction set of the Mac. No test run writes there.
 
 ## 7. How a test is built
 

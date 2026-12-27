@@ -117,4 +117,7 @@ TQ_PUBLIC_CLASS
 + (NSLocaleLanguageDirection)lineDirectionForLanguage:(NSString *)isoLangCode;
 @end
 
+@interface NSLocale (NSCoding) <NSSecureCoding>
+@end
+
 #endif

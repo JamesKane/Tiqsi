@@ -36,4 +36,7 @@ TQ_PUBLIC_CLASS
 + (NSString *)localizedStringForStatusCode:(NSInteger)statusCode;
 @end
 
+@interface NSURLResponse (NSCoding) <NSSecureCoding>
+@end
+
 #endif

@@ -226,6 +226,89 @@ TEST(strings, "-[NSBundle localizedStringForKey:value:table:]") {
     EXPECT_CSTR(text(NSLocalizedString(@"not there", @"")), "not there");
 }
 
+/* An entry whose format has the variable a, and perhaps b. */
+static NSDictionary *plural(NSString *format, NSDictionary *a, NSDictionary *b) {
+    NSMutableDictionary *entry = [NSMutableDictionary dictionaryWithObject:format forKey:@"NSStringLocalizedFormatKey"];
+    if (a)
+        [entry setObject:a forKey:@"a"];
+    if (b)
+        [entry setObject:b forKey:@"b"];
+    return entry;
+}
+static NSDictionary *variable(NSString *type, NSDictionary *words) {
+    NSMutableDictionary *all = [NSMutableDictionary dictionaryWithDictionary:words];
+    [all addEntriesFromDictionary:@{@"NSStringFormatSpecTypeKey": @"NSStringPluralRuleType", @"NSStringFormatValueTypeKey": type}];
+    return all;
+}
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wformat-nonliteral"
+#pragma clang diagnostic ignored "-Wformat-security"
+TEST(plurals, "-[NSBundle localizedStringForKey:value:table:] of a .stringsdict") {
+    NSBundle *bundle = application();
+    NSDictionary *files = variable(@"d", @{@"zero": @"no files", @"one": @"%d file", @"few": @"%d few files", @"other": @"%d files"});
+    NSDictionary *folders = variable(@"ld", @{@"one": @"a folder", @"other": @"%ld folders"});
+    NSDictionary *entries = @{
+        @"files": plural(@"%#@a@", files, nil),
+        @"two": plural(@"%#@a@ in %#@b@.", files, folders),
+        @"turned": plural(@"%2$#@b@ with %1$#@a@", files, folders),
+        @"mixed": plural(@"%@ has %#@a@ and %@ %d%%", files, nil),
+        @"within": plural(@"%#@a@", variable(@"d", @{@"one": @"one", @"other": @"%1$d in %2$#@b@"}), folders),
+        @"next": plural(@"%#@a@ %d", variable(@"d", @{@"one": @"one", @"other": @"<%d %d>"}), nil),
+        @"real": plural(@"%#@a@", variable(@"f", @{@"one": @"%.1f mile", @"other": @"%.1f miles"}), nil),
+        @"object": plural(@"%#@a@", variable(@"@", @{@"one": @"%@ mile", @"other": @"%@ miles"}), nil),
+        @"no word": plural(@"%#@a@", variable(@"d", @{@"one": @"one"}), nil),
+        @"no type": plural(@"%#@a@", variable(@"", @{@"other": @"x"}), nil),
+        @"unknown": plural(@"%#@c@ and %d", files, nil),
+        @"text": @"only text",
+        @"hello": @"before the strings",
+        @"no format": @{@"a": files},
+        @"a number": @5,
+    };
+    EXPECT([entries writeToFile:[[bundle resourcePath] stringByAppendingPathComponent:@"en.lproj/Localizable.stringsdict"] atomically:NO]);
+    NSLocale *english = [NSLocale localeWithLocaleIdentifier:@"en_US"], *russian = [NSLocale localeWithLocaleIdentifier:@"ru_RU"];
+#define FIND(KEY) [bundle localizedStringForKey:KEY value:nil table:nil]
+#define PLURAL(LOCALE, KEY, ...) text([[[NSString alloc] initWithFormat:FIND(KEY) locale:LOCALE, __VA_ARGS__] autorelease])
+    EXPECT_CSTR(text(FIND(@"files")), "%#@a@");
+    EXPECT_CSTR(PLURAL(english, @"files", 0), "no files");
+    EXPECT_CSTR(PLURAL(english, @"files", 1), "1 file");
+    EXPECT_CSTR(PLURAL(english, @"files", 2), "2 files");
+    EXPECT_CSTR(PLURAL(english, @"files", -1), "-1 file");
+    EXPECT_CSTR(PLURAL(russian, @"files", 2), "2 few files");
+    EXPECT_CSTR(PLURAL(russian, @"files", 21), "21 file");
+    EXPECT_CSTR(PLURAL(russian, @"files", 5), "5 files");
+    EXPECT_CSTR(PLURAL(english, @"two", 1, 2L), "1 file in 2 folders.");
+    EXPECT_CSTR(PLURAL(english, @"turned", 3, 1L), "a folder with 3 files");
+    EXPECT_CSTR(PLURAL(english, @"mixed", @"A", 1, @"B", 7), "A has 1 file and B 7%");
+    EXPECT_CSTR(PLURAL(english, @"within", 3, 2L), "3 in 2 folders");
+    EXPECT_CSTR(PLURAL(english, @"next", 2, 7), "<2 7> 7");
+    EXPECT_CSTR(PLURAL(english, @"real", 1.0), "1.0 mile");
+    EXPECT_CSTR(PLURAL(english, @"real", 1.5), "1.5 miles");
+    EXPECT_CSTR(PLURAL(english, @"object", @1), "1 mile");
+    EXPECT_CSTR(PLURAL(english, @"object", @"z"), "(null)");
+    EXPECT_CSTR(PLURAL(english, @"no word", 1), "one");
+    EXPECT_CSTR(PLURAL(english, @"no word", 2), "(null)");
+    EXPECT_CSTR(PLURAL(english, @"no type", 2), "(null)");
+    EXPECT_CSTR(PLURAL(english, @"unknown", 2), "%#@c@ and 2");
+    EXPECT_CSTR(text(FIND(@"text")), "only text");
+    EXPECT_CSTR(text(FIND(@"hello")), "before the strings");
+    EXPECT_CSTR(text(FIND(@"empty")), "");
+    EXPECT_CSTR(text([@"a " stringByAppendingFormat:FIND(@"files"), 0]), "a no files");
+    /* The rules are the string's and not its text's. */
+    NSString *copy = [[FIND(@"files") copy] autorelease], *other = [NSString stringWithUTF8String:"%#@a@ %@"];
+    EXPECT_CSTR(text([NSString stringWithFormat:copy, 0]), "no files");
+    EXPECT_CSTR(text([NSString stringWithFormat:other, @"x"]), "%#@a@ x");
+    for (NSString *key in @[@"no format", @"a number"]) {
+        BOOL raised = NO;
+        @try {
+            FIND(key);
+        } @catch (NSException *exception) {
+            raised = [[exception name] isEqual:NSInvalidArgumentException];
+        }
+        EXPECT(raised);
+    }
+}
+#pragma clang diagnostic pop
+
 TEST(languages, "+[NSBundle preferredLocalizationsFromArray:forPreferences:]") {
     static const struct {
         const char *exist, *preferred, *result;

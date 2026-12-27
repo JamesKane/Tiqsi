@@ -33,4 +33,7 @@ TQ_PUBLIC_CLASS
 - (NSDictionary<KeyType, ObjectType> *)dictionaryRepresentation;
 @end
 
+@interface NSMapTable<KeyType, ObjectType> (NSCoding) <NSSecureCoding>
+@end
+
 #endif

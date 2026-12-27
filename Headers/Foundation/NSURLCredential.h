@@ -48,4 +48,7 @@ TQ_PUBLIC_CLASS
 + (NSURLCredential *)credentialForTrust:(SecTrustRef)trust;
 @end
 
+@interface NSURLCredential (NSCoding) <NSSecureCoding>
+@end
+
 #endif

@@ -7,6 +7,7 @@
 #include <strings.h>
 #include <time.h>
 
+#include "TqArchive.h"
 #include "TqLoading.h"
 #include "TqRuntime.h"
 
@@ -305,4 +306,114 @@ static bool same(id a, id b) { return a == b || (a && b && [a isEqual:b]); }
 }
 - (void)setHTTPShouldHandleCookies:(BOOL)handle { OWN->cookies = handle; }
 - (void)setHTTPShouldUsePipelining:(BOOL)use { OWN->pipelining = use; }
+@end
+
+/* ---- In archives (docs/lld/keyed-archives.md §6): values without keys, whose order is Apple's */
+
+enum { OfRequest = 16, OfHTTP = 22 };
+#define PROPERTIES @"__nsurlrequest_proto_props"
+
+/* A number, or nil, among the values, each of which is an object. */
+static NSNumber *number_of(NSArray *values, NSUInteger place) {
+    id value = place < [values count] ? [values objectAtIndex:place] : nil;
+    return [value isKindOfClass:[NSNumber class]] ? value : nil;
+}
+static id value_of(NSArray *values, NSUInteger place, Class class) {
+    id value = place < [values count] ? [values objectAtIndex:place] : nil;
+    return [value isKindOfClass:class] ? value : nil;
+}
+
+@implementation NSURLRequest (NSCoding)
++ (BOOL)supportsSecureCoding { return YES; }
+- (void)encodeWithCoder:(NSCoder *)coder {
+    TqNeedKeys(coder, self);
+    bool http = [OWN->fields count] || OWN->body || OWN->pipelining || ![OWN->method isEqualToString:@"GET"];
+    int kind = 2, version = 9, count = http ? OfHTTP : OfRequest, part = 2, attribution = (int)OWN->attribution;
+    int marks = (OWN->cookies ? 0 : 2) | (OWN->service ? 4 : 0) | (OWN->cellular ? 0 : 8) | (OWN->pipelining ? 64 : 0) | (OWN->policy ? 128 : 0) | (OWN->timeout != 60 ? 256 : 0);
+    [coder encodeValueOfObjCType:@encode(int) at:&kind];
+    [coder encodeValueOfObjCType:@encode(int) at:&version];
+    [coder encodeValueOfObjCType:@encode(int) at:&count];
+    int place = 0;
+#define PUT(VALUE) TqPutPart(coder, place++, VALUE)
+    PUT(@YES);
+    PUT(OWN->url);
+    PUT([NSNumber numberWithDouble:OWN->timeout]);
+    PUT([NSNumber numberWithInt:(int)OWN->policy]);
+    PUT(OWN->document);
+    PUT([NSNumber numberWithBool:OWN->cookies]);
+    PUT([NSNumber numberWithInt:marks]);
+    PUT(nil);
+    PUT(nil);
+    PUT([NSNumber numberWithBool:OWN->cellular]);
+    PUT(@NO);
+    PUT(@0);
+    PUT(@0.0);
+    PUT(@0.0);
+    PUT([NSNumber numberWithInt:(int)OWN->service]);
+    PUT(@-1);
+    if (http) {
+        PUT(nil);
+        PUT([NSNumber numberWithInt:part]);
+        PUT(OWN->method);
+        PUT(OWN->fields);
+        PUT(OWN->body);
+        PUT(nil);
+    }
+    if ([coder requiresSecureCoding])
+        [coder encodeObject:OWN->properties forKey:PROPERTIES];
+    else
+        [coder encodeObject:OWN->properties];
+    [coder encodeInt:OWN->expensive ? 0 : 2 forKey:@"allowsExpensiveNetworkAccess"];
+    [coder encodeInt:OWN->constrained ? 0 : 2 forKey:@"allowsConstrainedNetworkAccess"];
+    [coder encodeBool:OWN->http3 forKey:@"assumesHTTP3Capable"];
+    [coder encodeInt:attribution forKey:@"attribution"];
+    [coder encodeInt:OWN->dnssec ? 1 : 0 forKey:@"requiresDNSSECValidation"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    TqNeedKeys(coder, self);
+    NSMutableArray *values = [NSMutableArray array]; /* from the third on, NSNull for nil */
+    int head[3] = {0};
+    for (int i = 0; i < 3; i++)
+        [coder decodeValueOfObjCType:@encode(int) at:&head[i] size:sizeof(int)];
+    if (head[0] != 2 || head[2] < 2 || head[2] > 64)
+        TqDamaged(coder, @"a request is of a form that is not known");
+    for (int i = 0; i < head[2] && ![coder error]; i++) {
+        id value = TqTakePart(coder, i);
+        [values addObject:value ? value : (id)[NSNull null]];
+    }
+    id properties = [coder containsValueForKey:PROPERTIES] ? TqDecodeAny(coder, @[[NSDictionary class], [NSURL class], [NSArray class], [NSString class], [NSNumber class],
+                                                                                   [NSData class], [NSDate class]], PROPERTIES) : TqTakePart(coder, head[2]);
+    if (!(self = [self initWithURL:value_of(values, 1, [NSURL class])]))
+        return nil;
+    NSNumber *timeout = number_of(values, 2), *policy = number_of(values, 3), *cookies = number_of(values, 5), *cellular = number_of(values, 9);
+    if (timeout)
+        OWN->timeout = [timeout doubleValue];
+    if ([policy unsignedIntegerValue] <= NSURLRequestReloadRevalidatingCacheData)
+        OWN->policy = [policy unsignedIntegerValue];
+    OWN->document = [value_of(values, 4, [NSURL class]) copy];
+    OWN->cookies = cookies ? [cookies boolValue] : YES;
+    OWN->cellular = cellular ? [cellular boolValue] : YES;
+    OWN->service = [number_of(values, 14) unsignedIntegerValue];
+    OWN->properties = [properties isKindOfClass:[NSDictionary class]] ? [properties mutableCopy] : nil;
+    NSString *method = value_of(values, 18, [NSString class]);
+    NSDictionary *fields = value_of(values, 19, [NSDictionary class]);
+    if ([method length])
+        SET(method, [method copy]);
+    for (NSString *key in fields) {
+        NSString *value = [fields objectForKey:key];
+        if (![key isKindOfClass:[NSString class]] || ![value isKindOfClass:[NSString class]] || [key isEqualToString:@"__hhaa__"])
+            continue;
+        if (!OWN->fields)
+            OWN->fields = [[NSMutableDictionary alloc] init];
+        [OWN->fields setObject:value forKey:key];
+    }
+    OWN->body = [value_of(values, 20, [NSData class]) copy];
+    OWN->pipelining = ([number_of(values, 6) intValue] & 64) != 0;
+    OWN->expensive = [coder decodeIntForKey:@"allowsExpensiveNetworkAccess"] != 2;
+    OWN->constrained = [coder decodeIntForKey:@"allowsConstrainedNetworkAccess"] != 2;
+    OWN->http3 = [coder containsValueForKey:@"assumesHTTP3Capable"] && [coder decodeBoolForKey:@"assumesHTTP3Capable"];
+    OWN->attribution = (NSURLRequestAttribution)[coder decodeIntForKey:@"attribution"];
+    OWN->dnssec = [coder decodeIntForKey:@"requiresDNSSECValidation"] == 1;
+    return self;
+}
 @end

@@ -19,6 +19,8 @@ NSExpression *TqReadExpression(NSString *format, TqArguments arguments);
 @interface NSExpression (Tq)
 /* A key path from an expression, or a function whose first argument may be a name like add:to:. */
 + (NSExpression *)tq_keyPath:(NSString *)path of:(NSExpression *)operand;
+/* FIRST, LAST or SIZE, as an index: a constant that archives tell from a string. */
++ (NSExpression *)tq_symbol:(NSString *)name;
 - (NSExpression *)tq_with:(NSDictionary *)variables;
 /* As it stands within another operation. */
 - (NSString *)tq_inner;

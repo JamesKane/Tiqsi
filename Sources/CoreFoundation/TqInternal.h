@@ -44,6 +44,7 @@ enum {
     TqTypeMessagePort,
     TqTypeMachPort,
     TqTypeUserNotification,
+    TqTypeDateFormatter,
     TqTypeEndOfOurs,
     TqTypeFirstOfKits = 256,
     TqTypeEnd = 1 << 16,

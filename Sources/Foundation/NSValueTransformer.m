@@ -36,11 +36,27 @@ NSValueTransformerName const NSSecureUnarchiveFromDataTransformerName = @"NSSecu
 @interface TqArchiveTransformer : TqTransformer
 @end
 @implementation TqArchiveTransformer
++ (BOOL)allowsReverseTransformation { return YES; }
 - (id)transformedValue:(id)value {
-    static bool said;
-    (void)value;
-    TqMissing("the transformers that read archives", &said);
-    return nil;
+    if (![value isKindOfClass:[NSData class]] || name == NSUnarchiveFromDataTransformerName)
+        return nil; /* the last reads archives without keys, and nothing else on a Mac either */
+    if (name == NSKeyedUnarchiveFromDataTransformerName)
+        return [NSKeyedUnarchiver unarchiveObjectWithData:value];
+    NSSet *classes = [NSSet setWithObjects:[NSArray class], [NSDictionary class], [NSSet class], [NSString class], [NSNumber class], [NSDate class], [NSData class],
+                                           [NSURL class], [NSUUID class], [NSNull class], nil];
+    NSError *error = nil;
+    id object = [NSKeyedUnarchiver unarchivedObjectOfClasses:classes fromData:value error:&error];
+    if (!object)
+        @throw [NSException exceptionWithName:NSInvalidUnarchiveOperationException reason:[error localizedDescription] userInfo:nil];
+    return object;
+}
+- (id)reverseTransformedValue:(id)value {
+    if (name == NSUnarchiveFromDataTransformerName) {
+        static bool said;
+        TqMissing("the transformer that writes archives without keys", &said);
+        return nil;
+    }
+    return [NSKeyedArchiver archivedDataWithRootObject:value requiringSecureCoding:name == NSSecureUnarchiveFromDataTransformerName error:NULL];
 }
 @end
 

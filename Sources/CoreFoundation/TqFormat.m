@@ -2,6 +2,7 @@
 /* The one format engine (docs/lld/format-strings.md). */
 #import <Foundation/NSString.h>
 
+#include <ctype.h>
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,10 +10,19 @@
 #include <xlocale.h>
 #endif
 
+#import <Foundation/NSArray.h>
+#import <Foundation/NSDictionary.h>
+#import <Foundation/NSLocale.h>
+#import <Foundation/NSSet.h>
+#import <Foundation/NSValue.h>
+#include <objc/runtime.h>
+
+#include "TqFormatData.h"
 #include "TqLocale.h"
 
 enum { Left = 1, Plus = 2, Space = 4, Alternate = 8, Zero = 16 };
 enum { InPlace = 16, MostArguments = 1024 };
+enum { Variable = 'V' }; /* %#@name@, with rules */
 
 typedef enum { None, Int, Long, LongDouble, Double, Pointer } Kind;
 
@@ -23,6 +33,7 @@ typedef struct {
     uint8_t flags;
     int argument, width_argument, precision_argument; /* from 0, -1 for none */
     int width, precision;            /* -1 for none */
+    CFIndex name, name_length;       /* of the variable, for a conversion Variable */
 } Piece;
 
 typedef union {
@@ -38,6 +49,7 @@ typedef struct {
     Kind kinds_inside[InPlace], *kinds;
     Argument arguments_inside[InPlace], *arguments;
     int argument_count;
+    bool has_variables; /* names that were left as text */
 } Format;
 
 static void end_format(Format *format) {
@@ -146,8 +158,47 @@ static bool read_conversion(TqReader *reader, CFIndex *place, int *next, Piece *
     return true;
 }
 
-static void read_format(Format *format, TqReader *reader) {
-    int next = 0;
+enum { NotVariable, Known, Unknown, Unended, Wrong };
+/* What is after a per cent sign, if that is #@ or 1$#@: a name of letters, digits and _, and @. *place is then moved past it, but for Wrong.
+   Only one that the rules know takes an argument. */
+static int read_variable(TqReader *reader, CFIndex *place, int *next, NSDictionary *rules, Piece *piece) {
+    CFIndex index = *place, after = index;
+    int named = number(reader, &after);
+    if (named > 0 && after < reader->length && TqRead(reader, after) == '$')
+        index = after + 1;
+    else
+        named = 0;
+    if (index + 1 >= reader->length || TqRead(reader, index) != '#' || TqRead(reader, index + 1) != '@')
+        return NotVariable;
+    CFIndex name = index + 2, end = name;
+    for (; end < reader->length; end++) {
+        UniChar c = TqRead(reader, end);
+        if (c > 0x7F || !(isalnum(c) || c == '_'))
+            break;
+    }
+    if (end == reader->length) {
+        *place = end;
+        return Unended;
+    }
+    if (TqRead(reader, end) != '@')
+        return Wrong;
+    *place = end + 1;
+    CFStringRef key = rules ? TqStringCreateRange(NULL, reader, CFRangeMake(name, end - name)) : NULL;
+    bool known = key && [rules objectForKey:(id)key] != nil;
+    if (key)
+        CFRelease(key);
+    if (!known || (named ? named : *next + 1) > MostArguments)
+        return Unknown;
+    piece->conversion = Variable;
+    piece->argument = named ? named - 1 : (*next)++;
+    piece->width_argument = piece->precision_argument = piece->width = piece->precision = -1;
+    piece->name = name;
+    piece->name_length = end - name;
+    return Known;
+}
+
+/* The first argument without a number is next. */
+static void read_format(Format *format, TqReader *reader, NSDictionary *rules, int next) {
     CFIndex start = 0;
     for (CFIndex index = 0; index < reader->length;) {
         if (TqRead(reader, index) != '%') {
@@ -156,7 +207,15 @@ static void read_format(Format *format, TqReader *reader) {
         }
         Piece piece = {.start = start, .length = index - start};
         CFIndex after = index + 1;
-        if (read_conversion(reader, &after, &next, &piece)) {
+        int variable = read_variable(reader, &after, &next, rules, &piece);
+        if (variable == Unknown) {
+            index = after; /* text */
+            format->has_variables = true;
+            continue;
+        }
+        if (variable == Known) {
+            add_piece(format, &piece);
+        } else if (variable == NotVariable && read_conversion(reader, &after, &next, &piece)) {
             add_piece(format, &piece);
         } else {
             /* Only the sign is left out. */
@@ -185,6 +244,7 @@ static void note(Format *format, int argument, Kind kind) {
         format->kinds[argument] = kind;
 }
 
+static void take(Format *format, int count, va_list arguments);
 /* arguments is of the type that a va_list has as a parameter: its fetching is seen by no one else. */
 static void fetch(Format *format, va_list arguments) {
     int count = 0;
@@ -209,6 +269,9 @@ static void fetch(Format *format, va_list arguments) {
         note(format, piece->precision_argument, Int);
         note(format, piece->argument, kind_of(piece));
     }
+    take(format, count, arguments);
+}
+static void take(Format *format, int count, va_list arguments) {
     for (int i = 0; i < count; i++)
         switch (format->kinds[i]) {
         case Long: format->arguments[i].integer = va_arg(arguments, long long); break;
@@ -416,14 +479,203 @@ static void write_piece(TqUnits *text, const Piece *piece, Format *format, CFTyp
     put_number(text, &plain, width, precision, flags, &value, Long, in);
 }
 
-void TqFormat(CFMutableStringRef result, CFStringRef string, CFTypeRef locale, va_list arguments) {
-    __attribute__((cleanup(end_format))) Format format = {.capacity = InPlace};
-    format.pieces = format.inside;
+static void begin_format(Format *format) {
+    *format = (Format){.capacity = InPlace};
+    format->pieces = format->inside;
+    format->kinds = format->kinds_inside;
+    format->arguments = format->arguments_inside;
+}
+
+/* ---- Words that follow a number (§10) */
+
+static const char rules_key;
+enum { Deepest = 16, MostParts = 1000 };
+
+typedef struct {
+    NSDictionary *rules;
+    Kind *kinds;
+    Argument *arguments;
+    int count;
+    CFTypeRef locale;
+    TqLocale *in;
+    const char *language;
+    int parts;
+} Plural;
+
+CFStringRef TqCreatePluralFormat(CFDictionaryRef entry) {
+    NSDictionary *rules = (NSDictionary *)entry;
+    NSString *format = [rules objectForKey:@"NSStringLocalizedFormatKey"];
+    bool good = [format isKindOfClass:[NSString class]];
+    for (NSString *name in rules) {
+        NSDictionary *variable = [rules objectForKey:name];
+        if (variable == (id)format)
+            continue;
+        if (![variable isKindOfClass:[NSDictionary class]])
+            good = false;
+        else
+            for (NSString *key in variable)
+                if (![[variable objectForKey:key] isKindOfClass:[NSString class]])
+                    good = false;
+    }
+    if (!good)
+        TqRaise(TqInvalidArgument, "an entry of a .stringsdict is not a format with its variables");
+    /* One string for each, since equal strings of a list may be one object. */
+    TqReader reader;
+    TqReaderOpen(&reader, (CFStringRef)format);
+    TQ_UNITS(text);
+    TqUnitsPutRange(&text, &reader, CFRangeMake(0, reader.length));
+    CFStringRef made = TqStringCreateText(NULL, &text);
+    objc_setAssociatedObject((id)made, &rules_key, rules, OBJC_ASSOCIATION_RETAIN);
+    return made;
+}
+
+/* The variable of the piece, and the conversion of its number. nil if it has no rule or no such conversion. */
+static NSDictionary *variable_of(const Plural *plural, TqReader *reader, const Piece *piece, Piece *conversion) {
+    NSString *name = [(id)TqStringCreateRange(NULL, reader, CFRangeMake(piece->name, piece->name_length)) autorelease];
+    NSDictionary *variable = [plural->rules objectForKey:name];
+    NSString *type = [variable objectForKey:@"NSStringFormatValueTypeKey"];
+    if (![type length] || ![[variable objectForKey:@"NSStringFormatSpecTypeKey"] isEqual:@"NSStringPluralRuleType"])
+        return nil;
+    TqReader types;
+    TqReaderOpen(&types, (CFStringRef)type);
+    CFIndex place = 0;
+    int next = 0;
+    return read_conversion(&types, &place, &next, conversion) && place == types.length && conversion->conversion != '%' ? variable : nil;
+}
+static void note_plural(Plural *plural, int argument, Kind kind) {
+    if (argument < 0)
+        return;
+    if (plural->kinds[argument] == None)
+        plural->kinds[argument] = kind;
+    if (argument >= plural->count)
+        plural->count = argument + 1;
+}
+/* What kinds of arguments the text and all that may stand in it take. seen has each variable with its argument. */
+static bool note_text(Plural *plural, NSString *string, int next, NSMutableSet *seen) {
+    __attribute__((cleanup(end_format))) Format format;
+    begin_format(&format);
+    TqReader reader;
+    TqReaderOpen(&reader, (CFStringRef)string);
+    read_format(&format, &reader, plural->rules, next);
+    for (int i = 0; i < format.count; i++) {
+        const Piece *piece = &format.pieces[i];
+        note_plural(plural, piece->width_argument, Int);
+        note_plural(plural, piece->precision_argument, Int);
+        if (piece->conversion != Variable) {
+            note_plural(plural, piece->argument, kind_of(piece));
+            continue;
+        }
+        Piece conversion;
+        NSDictionary *variable = variable_of(plural, &reader, piece, &conversion);
+        if (!variable)
+            return false;
+        note_plural(plural, piece->argument, kind_of(&conversion));
+        NSString *mark = [NSString stringWithFormat:@"%p %d", (void *)variable, piece->argument];
+        if ([seen containsObject:mark])
+            continue;
+        if ([seen count] == MostParts)
+            return false;
+        [seen addObject:mark];
+        for (NSString *key in @[@"zero", @"one", @"two", @"few", @"many", @"other"])
+            if ([variable objectForKey:key] && !note_text(plural, [variable objectForKey:key], piece->argument, seen))
+                return false;
+    }
+    return true;
+}
+static bool amount_of(const Plural *plural, const Piece *conversion, int argument, double *amount) {
+    Argument value = plural->arguments[argument];
+    Kind kind = plural->kinds[argument];
+    if (kind != kind_of(conversion))
+        return false;
+    bool is_signed = strchr("diD", conversion->conversion) != NULL;
+    switch (kind) {
+    case Double: *amount = value.real; return true;
+    case LongDouble: *amount = (double)value.long_real; return true;
+    case Long: *amount = is_signed ? (double)value.integer : (double)(unsigned long long)value.integer; return true;
+    case Int: *amount = is_signed ? (int)value.integer : (double)(unsigned)value.integer; return true;
+    default:
+        if (conversion->conversion != '@' || ![(id)value.pointer isKindOfClass:[NSNumber class]])
+            return false;
+        *amount = [(NSNumber *)value.pointer doubleValue];
+        return true;
+    }
+}
+static bool put_plural(TqUnits *text, Plural *plural, NSString *string, int next, int depth) {
+    if (depth == Deepest || ++plural->parts > MostParts)
+        return false;
+    __attribute__((cleanup(end_format))) Format format;
+    begin_format(&format);
+    TqReader reader;
+    TqReaderOpen(&reader, (CFStringRef)string);
+    read_format(&format, &reader, plural->rules, next);
+    /* The arguments are not its own. */
+    format.kinds = plural->kinds;
+    format.arguments = plural->arguments;
+    bool good = true;
+    for (int i = 0; good && i < format.count; i++) {
+        const Piece *piece = &format.pieces[i];
+        TqUnitsPutRange(text, &reader, CFRangeMake(piece->start, piece->length));
+        if (piece->conversion != Variable) {
+            write_piece(text, piece, &format, plural->locale, plural->in);
+            continue;
+        }
+        Piece conversion;
+        double amount = 0;
+        NSDictionary *variable = variable_of(plural, &reader, piece, &conversion);
+        good = variable && amount_of(plural, &conversion, piece->argument, &amount);
+        if (!good)
+            break;
+        /* The word for zero holds in every language. */
+        NSString *words = amount == 0 ? [variable objectForKey:@"zero"] : nil;
+        if (!words) {
+            NSString *kind = [(id)TqDataCopyPlural(plural->language, amount) autorelease];
+            words = kind ? [variable objectForKey:kind] : nil;
+        }
+        if (!words)
+            words = [variable objectForKey:@"other"];
+        good = words && put_plural(text, plural, words, piece->argument, depth + 1);
+    }
     format.kinds = format.kinds_inside;
     format.arguments = format.arguments_inside;
+    return good;
+}
+static void format_plural(TqUnits *text, NSString *string, NSDictionary *rules, CFTypeRef locale, va_list arguments) {
+    bool good = false;
+    Format all = {.kinds = calloc(MostArguments, sizeof(Kind)), .arguments = calloc(MostArguments, sizeof(Argument))};
+    if (!all.kinds || !all.arguments)
+        TqFail("no memory for %d arguments", MostArguments);
+    @autoreleasepool {
+        NSLocale *named = locale && locale != &TqPlainDescriptions && [(id)locale isKindOfClass:[NSLocale class]] ? (NSLocale *)locale : [NSLocale currentLocale];
+        Plural plural = {.rules = rules, .kinds = all.kinds, .arguments = all.arguments, .locale = locale,
+                         .in = locale == &TqPlainDescriptions ? NULL : TqLocaleOf(locale), .language = [[named localeIdentifier] UTF8String]};
+        if (note_text(&plural, string, 0, [NSMutableSet set])) {
+            take(&all, plural.count, arguments);
+            good = put_plural(text, &plural, string, 0, 0);
+        }
+    }
+    free(all.kinds);
+    free(all.arguments);
+    if (!good) {
+        text->length = 0;
+        put_ascii(text, "(null)");
+    }
+}
+
+void TqFormat(CFMutableStringRef result, CFStringRef string, CFTypeRef locale, va_list arguments) {
+    __attribute__((cleanup(end_format))) Format format;
+    begin_format(&format);
     TqReader reader;
     TqReaderOpen(&reader, string);
-    read_format(&format, &reader);
+    read_format(&format, &reader, nil, 0);
+    if (format.has_variables) {
+        NSDictionary *rules = objc_getAssociatedObject((id)string, &rules_key);
+        if (rules) {
+            TQ_UNITS(words);
+            format_plural(&words, (NSString *)string, rules, locale, arguments);
+            TqStringAppendText(result, &words);
+            return;
+        }
+    }
     fetch(&format, arguments);
     TQ_UNITS(text);
     TqLocale *in = locale == &TqPlainDescriptions ? NULL : TqLocaleOf(locale);

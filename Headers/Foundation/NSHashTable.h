@@ -38,4 +38,7 @@ TQ_PUBLIC_CLASS
 @property (readonly, copy) NSSet<ObjectType> *setRepresentation;
 @end
 
+@interface NSHashTable<ObjectType> (NSCoding) <NSSecureCoding>
+@end
+
 #endif

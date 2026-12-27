@@ -287,6 +287,11 @@ void TqTableCountUp(TqTable *table, const void *key) {
     table->changes++;
 }
 
+void TqTableCountMore(TqTable *table, const void *key, CFIndex more) {
+    CFIndex place = TqTableFind(table, key);
+    table->values[place] = (const void *)(TqTableCount(table, place) + more);
+}
+
 void TqTableCountDown(TqTable *table, const void *key) {
     CFIndex place = TqTableFind(table, key);
     if (place < 0)

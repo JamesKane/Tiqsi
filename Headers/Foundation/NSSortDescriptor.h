@@ -6,15 +6,16 @@
 #import <Foundation/NSOrderedSet.h>
 #import <Foundation/NSSet.h>
 
-@class NSCoder, NSString;
+@class NSString;
 
 TQ_PUBLIC_CLASS
-@interface NSSortDescriptor : NSObject <NSCopying> {
+@interface NSSortDescriptor : NSObject <NSCopying, NSSecureCoding> {
 @private
     NSString *_tq_key;
     SEL _tq_selector;
     id _tq_comparator;
     BOOL _tq_ascending;
+    BOOL _tq_locked;
 }
 + (instancetype)sortDescriptorWithKey:(NSString *)key ascending:(BOOL)ascending;
 + (instancetype)sortDescriptorWithKey:(NSString *)key ascending:(BOOL)ascending selector:(SEL)selector;
@@ -22,7 +23,6 @@ TQ_PUBLIC_CLASS
 - (instancetype)initWithKey:(NSString *)key ascending:(BOOL)ascending;
 - (instancetype)initWithKey:(NSString *)key ascending:(BOOL)ascending selector:(SEL)selector;
 - (instancetype)initWithKey:(NSString *)key ascending:(BOOL)ascending comparator:(NSComparator)cmptr;
-- (instancetype)initWithCoder:(NSCoder *)coder;
 @property (readonly, copy) NSString *key;
 @property (readonly) BOOL ascending;
 @property (readonly) SEL selector;
@@ -47,5 +47,6 @@ TQ_PUBLIC_CLASS
 @interface NSMutableOrderedSet<ObjectType> (NSKeyValueSorting)
 - (void)sortUsingDescriptors:(NSArray<NSSortDescriptor *> *)sortDescriptors;
 @end
+
 
 #endif

@@ -87,4 +87,7 @@ TQ_PUBLIC_CLASS
 @property (readonly, copy) NSString *descriptionInStringsFileFormat;
 @end
 
+@interface NSDictionary<KeyType, ObjectType> (NSCoding) <NSSecureCoding>
+@end
+
 #endif

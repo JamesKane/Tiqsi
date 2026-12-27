@@ -321,6 +321,8 @@ static NSExpression *read_primary(Reader *reader) {
         for (int i = 0; i < 7; i++)
             if (is_name(word, words[i]))
                 return i == 0 ? [NSExpression expressionForEvaluatedObject] : [NSExpression expressionForConstantValue:i < 3 ? nil : [NSNumber numberWithBool:i < 5]];
+        if (is_name(word, "ANYKEY"))
+            return [NSExpression expressionForAnyKey];
         static const char *const reserved[] = {"AND", "OR", "NOT", "IN", "LIKE", "MATCHES", "CONTAINS", "BEGINSWITH", "ENDSWITH", "BETWEEN", "ANY", "ALL",
                                                "SOME", "NONE", "TRUEPREDICATE", "FALSEPREDICATE"};
         for (size_t i = 0; i < sizeof reserved / sizeof *reserved; i++)
@@ -355,7 +357,7 @@ static NSExpression *read_postfix(Reader *reader) {
             static const char *const words[] = {"FIRST", "LAST", "SIZE"};
             for (int i = 0; i < 3 && !index; i++)
                 if (name(reader, words[i]))
-                    index = [NSExpression expressionForConstantValue:[NSString stringWithUTF8String:words[i]]];
+                    index = [NSExpression tq_symbol:[NSString stringWithUTF8String:words[i]]];
             if (!index)
                 index = read_expression(reader);
             left = index && sign(reader, "]") ? [NSExpression expressionForFunction:@"objectFrom:withIndex:" arguments:@[left, index]] : nil;

@@ -56,4 +56,7 @@ TQ_PUBLIC_CLASS
 - (void)invert;
 @end
 
+@interface NSCharacterSet (NSCoding) <NSSecureCoding>
+@end
+
 #endif

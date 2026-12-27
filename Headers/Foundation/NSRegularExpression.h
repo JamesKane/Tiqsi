@@ -63,4 +63,7 @@ TQ_PUBLIC_CLASS
 + (NSString *)escapedTemplateForString:(NSString *)string;
 @end
 
+@interface NSRegularExpression (NSCoding) <NSSecureCoding>
+@end
+
 #endif

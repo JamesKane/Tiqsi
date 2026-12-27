@@ -10,7 +10,8 @@ Status: built
 
 ## 1. The seam
 
-`Sources/Platform/TqICU.c` is the one file that includes a header of ICU. `Sources/CoreFoundation/TqLocaleData.h` is what others see of it:
+`Sources/Platform/TqICU.c` includes ICU's headers, and `Sources/CoreFoundation/TqLocaleData.h` is what others see of it. Only one other file
+includes them, that of the formatters ([formatters §1](formatters.md)). For both:
 
 - **Texts go in as UTF-16 with a length, and come out as a `CFString` that the caller releases, or `NULL`** if ICU has no answer. Identifiers
   are C strings of ASCII.

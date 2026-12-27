@@ -94,4 +94,21 @@ __attribute__((objc_root_class))
 - (id)mutableCopyWithZone:(NSZone *)zone;
 @end
 
+@class NSCoder;
+
+@protocol NSCoding
+- (void)encodeWithCoder:(NSCoder *)coder;
+- (instancetype)initWithCoder:(NSCoder *)coder; /* nil if it cannot be read */
+@end
+@protocol NSSecureCoding <NSCoding>
+@required
+@property (class, readonly) BOOL supportsSecureCoding;
+@end
+
+@interface NSObject (NSCoderMethods)
+@property (readonly) Class classForCoder;
+- (id)replacementObjectForCoder:(NSCoder *)coder;
+- (id)awakeAfterUsingCoder:(NSCoder *)coder;
+@end
+
 #endif

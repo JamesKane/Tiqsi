@@ -57,4 +57,7 @@ typedef NS_ENUM(NSInteger, NSTimeZoneNameStyle) {
 
 FOUNDATION_EXPORT NSNotificationName const NSSystemTimeZoneDidChangeNotification;
 
+@interface NSTimeZone (NSCoding) <NSSecureCoding>
+@end
+
 #endif

@@ -51,4 +51,7 @@ TQ_PUBLIC_CLASS
 + (id)dateWithString:(NSString *)aString;
 @end
 
+@interface NSDate (NSCoding) <NSSecureCoding>
+@end
+
 #endif

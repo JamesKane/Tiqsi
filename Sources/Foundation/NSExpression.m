@@ -324,6 +324,11 @@ static NSExpression *make(NSExpressionType type, id value) {
     made->_tq_operand = [operand retain];
     return made;
 }
++ (NSExpression *)tq_symbol:(NSString *)name {
+    NSExpression *made = make(NSConstantValueExpressionType, name);
+    made->_tq_other = [@"symbol" retain];
+    return made;
+}
 + (NSExpression *)expressionForFunction:(NSString *)name arguments:(NSArray *)arguments {
     if (function_at(name) < 0)
         TqRaise(TqInvalidArgument, "Unable to parse function name '%s' into supported selector (%s) ", [name UTF8String], [name UTF8String]);
@@ -401,7 +406,15 @@ static _Noreturn void not_its_own(NSExpression *self, SEL _cmd) {
 - (NSExpression *)trueExpression { ONLY(type == NSConditionalExpressionType, _tq_operand); }
 - (NSExpression *)falseExpression { ONLY(type == NSConditionalExpressionType, _tq_other); }
 - (id (^)(id, NSArray<NSExpression *> *, NSMutableDictionary *))expressionBlock { ONLY(type == NSBlockExpressionType, _tq_value); }
-- (void)allowEvaluation {}
+- (void)allowEvaluation {
+    _tq_locked = NO;
+    [_tq_operand allowEvaluation];
+    if (_tq_type != NSConstantValueExpressionType)
+        [_tq_other allowEvaluation];
+    [_tq_predicate allowEvaluation];
+    for (NSExpression *each in _tq_arguments)
+        [each allowEvaluation];
+}
 
 - (BOOL)isEqual:(id)other {
     if (self == other)
@@ -412,7 +425,11 @@ static _Noreturn void not_its_own(NSExpression *self, SEL _cmd) {
 #define SAME(PART) (PART == that->PART || [PART isEqual:that->PART])
     return _tq_type == that->_tq_type && SAME(_tq_value) && SAME(_tq_operand) && SAME(_tq_other) && SAME(_tq_arguments) && SAME(_tq_predicate);
 }
-- (NSUInteger)hash { return _tq_type * 31 + [_tq_value hash] + [_tq_operand hash] * 7 + [_tq_arguments count]; }
+/* Not of what is within: an archive can hold a predicate that is within itself. */
+- (NSUInteger)hash {
+    bool plain = [_tq_value isKindOfClass:[NSString class]] || [_tq_value isKindOfClass:[NSNumber class]];
+    return _tq_type * 31 + (plain ? [_tq_value hash] : 0) + [_tq_operand expressionType] * 7 + [_tq_arguments count];
+}
 
 /* ---- Their value */
 
@@ -459,6 +476,8 @@ static id send(id target, NSString *name, NSArray *arguments) {
 }
 
 - (id)expressionValueWithObject:(id)object context:(NSMutableDictionary *)context {
+    if (_tq_locked)
+        TqRaise((CFStringRef)NSInternalInconsistencyException, "the expression is from a secure archive, and -allowEvaluation was not sent to it");
     switch ((NSExpressionType)_tq_type) {
     case NSConstantValueExpressionType:
         return _tq_value;

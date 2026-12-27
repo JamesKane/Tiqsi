@@ -43,4 +43,7 @@ TQ_PUBLIC_CLASS
                                                   regularExpression:(NSRegularExpression *)regularExpression;
 @end
 
+@interface NSTextCheckingResult (NSCoding) <NSSecureCoding>
+@end
+
 #endif

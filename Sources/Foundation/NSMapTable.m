@@ -8,6 +8,7 @@
 #import <Foundation/NSString.h>
 
 #include "TqEnumerators.h"
+#include "TqArchive.h"
 
 /* One of each kind that the options name. */
 static const TqHold *hold_of(NSPointerFunctionsOptions options) {
@@ -29,6 +30,7 @@ static const TqHold *hold_of(NSPointerFunctionsOptions options) {
 /* A program may subclass both, so the tables hang on fields that it does not see. */
 @interface NSMapTable () {
     TqTable _table;
+    NSUInteger _keys, _values;
 }
 @end
 
@@ -41,8 +43,10 @@ static const TqHold *hold_of(NSPointerFunctionsOptions options) {
                           capacity:(NSUInteger)capacity {
     (void)capacity;
     self = [super init];
-    if (self)
+    if (self) {
         TqTableBegin(&_table, TqTableOfValues, hold_of(keys), hold_of(values), NULL, 0);
+        _keys = keys, _values = values;
+    }
     return self;
 }
 - (void)dealloc {
@@ -124,6 +128,7 @@ static const TqHold *hold_of(NSPointerFunctionsOptions options) {
 
 @interface NSHashTable () {
     TqTable _table;
+    NSUInteger _options;
 }
 @end
 
@@ -133,8 +138,10 @@ static const TqHold *hold_of(NSPointerFunctionsOptions options) {
 - (instancetype)initWithOptions:(NSPointerFunctionsOptions)options capacity:(NSUInteger)capacity {
     (void)capacity;
     self = [super init];
-    if (self)
+    if (self) {
         TqTableBegin(&_table, TqTableOfKeys, hold_of(options), NULL, NULL, 0);
+        _options = options;
+    }
     return self;
 }
 - (void)dealloc {
@@ -216,4 +223,70 @@ static const TqHold *hold_of(NSPointerFunctionsOptions options) {
     return text;
 }
 
+@end
+
+/* ---- In archives: the options, the objects, and nil (docs/lld/keyed-archives.md §6) */
+
+static bool may_be_options(NSUInteger options) {
+    NSUInteger kind = options & 0xff, personality = options & 0xff00;
+    return !(options & ~(NSUInteger)0x1ffff) && (kind == NSPointerFunctionsStrongMemory || kind == NSPointerFunctionsWeakMemory) &&
+           (personality == NSPointerFunctionsObjectPersonality || personality == NSPointerFunctionsObjectPointerPersonality);
+}
+
+@implementation NSHashTable (NSCoding)
++ (BOOL)supportsSecureCoding { return YES; }
+- (void)encodeWithCoder:(NSCoder *)coder {
+    TqNeedKeys(coder, self);
+    [coder encodeValueOfObjCType:@encode(NSUInteger) at:&_options];
+    for (id each in [self allObjects])
+        [coder encodeObject:each];
+    [coder encodeObject:nil];
+    [coder encodeInteger:(NSInteger)[self count] forKey:@"NS.count"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    TqNeedKeys(coder, self);
+    NSUInteger options = 0;
+    [coder decodeValueOfObjCType:@encode(NSUInteger) at:&options size:sizeof options];
+    if (!may_be_options(options))
+        TqDamaged(coder, @"the options of a hash table are not known"), options = 0;
+    self = [self initWithOptions:options capacity:0];
+    for (id each; !([coder error]) && (each = [coder decodeObject]);)
+        [self addObject:each];
+    return self;
+}
+@end
+@implementation NSMapTable (NSCoding)
++ (BOOL)supportsSecureCoding { return YES; }
+- (void)encodeWithCoder:(NSCoder *)coder {
+    TqNeedKeys(coder, self);
+    [coder encodeValueOfObjCType:@encode(NSUInteger) at:&_keys];
+    [coder encodeValueOfObjCType:@encode(NSUInteger) at:&_values];
+    NSUInteger count = 0;
+    for (id key in [[self keyEnumerator] allObjects]) {
+        id value = [self objectForKey:key];
+        if (!value)
+            continue;
+        [coder encodeObject:key];
+        [coder encodeObject:value];
+        count++;
+    }
+    [coder encodeObject:nil];
+    [coder encodeInteger:(NSInteger)count forKey:@"NS.count"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    TqNeedKeys(coder, self);
+    NSUInteger keys = 0, values = 0;
+    [coder decodeValueOfObjCType:@encode(NSUInteger) at:&keys size:sizeof keys];
+    [coder decodeValueOfObjCType:@encode(NSUInteger) at:&values size:sizeof values];
+    if (!may_be_options(keys) || !may_be_options(values))
+        TqDamaged(coder, @"the options of a map table are not known"), keys = values = 0;
+    self = [self initWithKeyOptions:keys valueOptions:values capacity:0];
+    for (id key; !([coder error]) && (key = [coder decodeObject]);) {
+        id value = [coder decodeObject];
+        if (!value)
+            break;
+        [self setObject:value forKey:key];
+    }
+    return self;
+}
 @end

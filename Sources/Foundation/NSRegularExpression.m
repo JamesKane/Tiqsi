@@ -2,7 +2,9 @@
 /* docs/lld/locale-seam.md §11 */
 #import <Foundation/Foundation.h>
 #include <stdlib.h>
+#include <string.h>
 
+#include "TqArchive.h"
 #include "TqPattern.h"
 #include "TqRuntime.h"
 
@@ -250,4 +252,67 @@ static NSUInteger replace(NSRegularExpression *self, NSMutableString *in, NSStri
     CHECK(string, template);
     return replace(self, string, [[string copy] autorelease], options, range, template);
 }
+@end
+
+/* ---- In archives */
+
+@implementation NSRegularExpression (NSCoding)
++ (BOOL)supportsSecureCoding { return YES; }
+- (void)encodeWithCoder:(NSCoder *)coder {
+    TqNeedKeys(coder, self);
+    [coder encodeObject:_tq_text forKey:@"NSPattern"];
+    [coder encodeInteger:(NSInteger)_tq_options forKey:@"NSOptions"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    TqNeedKeys(coder, self);
+    NSString *pattern = TqDecode(coder, [NSString class], @"NSPattern");
+    NSInteger options = [coder decodeIntegerForKey:@"NSOptions"];
+    if (!pattern) {
+        TqDamaged(coder, @"a regular expression has no pattern");
+        [self release];
+        return nil;
+    }
+    NSError *error = nil;
+    self = [self initWithPattern:pattern options:(NSRegularExpressionOptions)options error:&error];
+    if (!self)
+        TqDamaged(coder, @"the pattern of a regular expression is faulty");
+    return self;
+}
+@end
+@implementation NSTextCheckingResult (NSCoding)
++ (BOOL)supportsSecureCoding { return YES; }
+- (void)encodeWithCoder:(NSCoder *)coder {
+    TqNeedKeys(coder, self);
+    NSMutableArray *ranges = [NSMutableArray array];
+    for (NSUInteger i = 0; i < [self numberOfRanges]; i++)
+        [ranges addObject:[NSValue valueWithRange:[self rangeAtIndex:i]]];
+    [coder encodeInteger:(NSInteger)[self range].location forKey:@"NSRangeLocation"];
+    [coder encodeInteger:(NSInteger)[self range].length forKey:@"NSRangeLength"];
+    [coder encodeObject:ranges forKey:@"NSRangeArray"];
+    [coder encodeObject:[self regularExpression] forKey:@"NSRegularExpression"];
+}
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    TqNeedKeys(coder, self);
+    NSRegularExpression *regex = TqDecode(coder, [NSRegularExpression class], @"NSRegularExpression");
+    NSArray *values = TqDecodeAny(coder, @[[NSArray class], [NSValue class]], @"NSRangeArray");
+    NSUInteger count = [values isKindOfClass:[NSArray class]] ? [values count] : 0;
+    NSRange *ranges = calloc(count + 1, sizeof *ranges);
+    bool good = count && regex;
+    for (NSUInteger i = 0; i < count && good; i++) {
+        NSValue *value = [values objectAtIndex:i];
+        if ((good = [value isKindOfClass:[NSValue class]] && !strcmp([value objCType], @encode(NSRange))))
+            ranges[i] = [value rangeValue];
+    }
+    NSTextCheckingResult *made = nil;
+    if (good)
+        made = [[NSTextCheckingResult regularExpressionCheckingResultWithRanges:ranges count:count regularExpression:regex] retain];
+    else
+        TqDamaged(coder, @"the result of a regular expression has no ranges");
+    free(ranges);
+    [self release];
+    return made;
+}
+@end
+@implementation TqRegexResult (TqArchive)
+- (NSArray *)tq_archivedNames { return @[@"NSSimpleRegularExpressionCheckingResult", @"NSRegularExpressionCheckingResult", @"NSTextCheckingResult", @"NSObject"]; }
 @end

@@ -51,4 +51,7 @@ TQ_PUBLIC_CLASS
 @property (readonly, copy) NSHTTPCookieStringPolicy sameSitePolicy;
 @end
 
+@interface NSHTTPCookie (NSCoding) <NSCoding>
+@end
+
 #endif

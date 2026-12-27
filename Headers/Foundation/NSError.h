@@ -45,4 +45,7 @@ TQ_PUBLIC_CLASS
 + (id (^)(NSError *err, NSErrorUserInfoKey userInfoKey))userInfoValueProviderForDomain:(NSErrorDomain)errorDomain;
 @end
 
+@interface NSError (NSCoding) <NSSecureCoding>
+@end
+
 #endif

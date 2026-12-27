@@ -63,13 +63,13 @@ A layer uses the ones below it, through their internal functions.
 
 ## 6. Keyed archives
 
-Not built. A keyed archive is a binary property list with references. The archiver makes the tree and §3 writes it.
+A keyed archive is a binary property list with references. The archiver makes the tree and §3 writes it.
 
 - **Decoding assumes a hostile file.** A class is looked up only by the rules of the unarchiver in use, and with
   secure coding a class outside the allowed set is an error.
 - Every public class that Apple's documentation calls `NSCoding` encodes under the keys that Apple's archives
   show. The keys are learned from archives of our own objects that the oracle wrote.
-- `NSCoding` is added to the classes of earlier milestones in M11, as categories. No class's layout waits for it.
+- `NSCoding` is added to classes as categories. No class's layout depends on it.
 
 ## 7. Low-level designs
 
@@ -86,7 +86,7 @@ JSON needs none.
 
 ## 8. Open items
 
-1. Keyed archives are not built (M11).
+1. Archives without keys (`NSArchiver`, `NSUnarchiver`) are not built: no surveyed program names them.
 
 ## 9. JSON
 

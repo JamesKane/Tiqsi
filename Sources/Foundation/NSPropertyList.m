@@ -6,6 +6,8 @@
 #import <Foundation/NSStream.h>
 #import <Foundation/NSString.h>
 
+#include "TqInternal.h"
+
 #define GIVE(VALUE) [(id)(VALUE) autorelease]
 #define READ(CALL)                                                                                  \
     CFErrorRef made = NULL;                                                                         \
@@ -38,6 +40,8 @@
     return count;
 }
 + (id)propertyListWithData:(NSData *)data options:(NSPropertyListReadOptions)options format:(NSPropertyListFormat *)format error:(NSError **)error {
+    if (!data)
+        TqRaise(TqInvalidArgument, "there is no data to read a property list from");
     READ(CFPropertyListCreateWithData(NULL, (CFDataRef)data, options, &form, error ? &made : NULL));
 }
 + (id)propertyListWithStream:(NSInputStream *)stream options:(NSPropertyListReadOptions)options format:(NSPropertyListFormat *)format
@@ -54,7 +58,7 @@
 + (id)propertyListFromData:(NSData *)data mutabilityOption:(NSPropertyListMutabilityOptions)options format:(NSPropertyListFormat *)format
           errorDescription:(NSString **)text {
     NSError *error = nil;
-    id list = [self propertyListWithData:data options:options format:format error:&error];
+    id list = [self propertyListWithData:data ? data : [NSData data] options:options format:format error:&error];
     if (text)
         *text = [[error userInfo] objectForKey:NSDebugDescriptionErrorKey];
     return list;

@@ -42,6 +42,7 @@ bool TqArchiveReferenceIs(id object, uint32_t *value) {
     return [self retain];
 }
 - (NSUInteger)hash { return ((Reference *)(void *)self)->value; }
+- (NSString *)description { return [NSString stringWithFormat:@"<TqArchiveReference %p>{value = %u}", (void *)self, ((Reference *)(void *)self)->value]; }
 - (BOOL)isEqual:(id)other {
     uint32_t value;
     return TqArchiveReferenceIs(other, &value) && value == [self hash];

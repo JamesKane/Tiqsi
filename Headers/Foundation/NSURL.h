@@ -214,4 +214,7 @@ TQ_PUBLIC_CLASS
 
 #import <Foundation/NSURLComponents.h>
 
+@interface NSURL (NSCoding) <NSSecureCoding>
+@end
+
 #endif

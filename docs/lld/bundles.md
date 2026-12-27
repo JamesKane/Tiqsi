@@ -58,6 +58,8 @@ region before English.
 - A name without an extension finds nothing if there is only a file with one. No name but an extension finds the first such file by name.
 
 A string is looked up in the first `<table>.strings` that these folders have, and in no other. A key that is missing gives the value, or the key if that is empty.
+In each folder `<table>.stringsdict` goes first: a text there is the answer, a dictionary is a format whose words follow a number
+([format-strings §10](format-strings.md)), and anything else raises.
 
 ## 5. Code
 
@@ -80,5 +82,5 @@ A string is looked up in the first `<table>.strings` that these folders have, an
 
 ## 8. Open items
 
-1. `.stringsdict` files need the plural rules (M11). `.loctable` files, which a Mac's own frameworks have, are not read.
+1. `.loctable` files, which a Mac's own frameworks have, are not read.
 2. Names with a device (`~ipad`) or a scale (`@2x`) are ordinary names.

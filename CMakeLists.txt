@@ -107,7 +107,7 @@ if(NOT TQ_CONFIGURATION STREQUAL "oracle")
     if(FFI_INCLUDE)
         set_source_files_properties(Sources/CoreFoundation/TqCall.c PROPERTIES COMPILE_OPTIONS "-I${FFI_INCLUDE}")
     endif()
-    set_source_files_properties(Sources/Platform/TqICU.c PROPERTIES COMPILE_OPTIONS "-I${ICU_INCLUDE};${ICU_OPTIONS}")
+    set_source_files_properties(Sources/Platform/TqICU.c Sources/Platform/TqICUFormats.c PROPERTIES COMPILE_OPTIONS "-I${ICU_INCLUDE};${ICU_OPTIONS}")
 
     if(TQ_CONFIGURATION STREQUAL "macho")
         # Found by path in the build. The names that programs have in their load commands are given at the

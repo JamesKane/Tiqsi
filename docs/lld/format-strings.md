@@ -106,3 +106,18 @@ by position and backwards; §6 and §7.
 ## 9. Open items
 
 1. The thread's number that `NSLog` writes on FreeBSD: the system's own, or one of ours.
+
+## 10. Words that follow a number
+
+An entry of a `.stringsdict` ([bundles §4](bundles.md)) is a string with rules: the text of `NSStringLocalizedFormatKey`, and the entry's dictionary as an
+associated object. A copy of it is the same string. The text alone, made anew, has no rules, and neither has a mutable copy, which on a Mac has them.
+
+- **`%#@name@`, or `%1$#@name@`, is a variable** if the name is of letters, digits and `_`. Without rules, or if they do not have the name, it stays in the
+  text and takes no argument. This holds for every format: `#` with `@` is never an object's description.
+- The variable takes one argument, of the type that `NSStringFormatValueTypeKey` names; `@` wants an `NSNumber`. The word is that of `zero` for 0
+  if there is one, else that of the plural rule of the locale (of the current one if none was given), else `other`.
+- **The words are a format in which the variable's argument is the first without a number,** and the next follow it. After the variable, the format
+  goes on with the argument behind the variable's own. Words may have variables.
+- All kinds of arguments are known before one is fetched, so every word of every variable that can be reached is read first.
+- Without a word, a type or the right argument the whole text is `(null)`. So it is at 16 variables within each other, or 1000 in all: rules may
+  name themselves without end, at which a Mac's program ends.

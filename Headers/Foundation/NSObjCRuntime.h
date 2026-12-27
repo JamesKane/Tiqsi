@@ -44,6 +44,8 @@ typedef enum __attribute__((enum_extensibility(open))) NSComparisonResult : NSIn
 #define NS_OPTIONS(type, name) enum name : type name; enum name : type
 #endif
 #define NS_CLOSED_ENUM(type, name) NS_ENUM_NAMED(type, name)
+#define NS_UNAVAILABLE __attribute__((unavailable))
+#define NS_DESIGNATED_INITIALIZER __attribute__((objc_designated_initializer))
 
 @class NSString, Protocol;
 

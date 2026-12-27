@@ -24,4 +24,7 @@ TQ_PUBLIC_CLASS
 - (NSComparisonResult)compare:(NSIndexPath *)otherObject;
 @end
 
+@interface NSIndexPath (NSCoding) <NSSecureCoding>
+@end
+
 #endif

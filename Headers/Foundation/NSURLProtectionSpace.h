@@ -51,4 +51,7 @@ TQ_PUBLIC_CLASS
 @property (readonly) SecTrustRef serverTrust;
 @end
 
+@interface NSURLProtectionSpace (NSCoding) <NSSecureCoding>
+@end
+
 #endif

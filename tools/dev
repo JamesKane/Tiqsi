@@ -9,6 +9,7 @@
 #   tools/dev run CONFIGURATION CASE...   runs cases by name and shows their output
 #   tools/dev install [FOLDER]        installs, below a folder if one is named
 #   tools/dev admit                   records which cases pass on this Mac's own Foundation
+#   tools/dev fixtures SUBJECT        writes the files of Tests/Fixtures/SUBJECT anew, by Apple's Foundation and by ours
 #   tools/dev freebsd COMMAND...      copies the tree to the FreeBSD jail and runs a command there
 #   tools/dev freebsd-vm COMMAND...   the same in the FreeBSD aarch64 machine on this Mac
 #   tools/dev linux COMMAND...        runs a command in a Linux container on this Mac
@@ -20,7 +21,7 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
-usage() { sed -n '4,19p' tools/dev; exit 2; }
+usage() { sed -n '4,20p' tools/dev; exit 2; }
 
 configurations() {
     case $(uname -s)-$(uname -m) in
@@ -108,6 +109,20 @@ linux() {
     container run --rm -m 4g -v "$ROOT:/tiqsi" -w /tiqsi tiqsi-linux "$@"
 }
 
+# Tests/Fixtures/make/SUBJECT.m is built twice, and writes below the folder under the name of who made it.
+fixtures() {
+    source=Tests/Fixtures/make/$1.m; folder=Tests/Fixtures/$1; ours=build/macho-$(uname -m)
+    [ -f "$source" ] || usage
+    build "macho-$(uname -m)" CoreFoundation Foundation
+    sdk=$(xcrun --sdk macosx --show-sdk-path)
+    /usr/bin/clang -isysroot "$sdk" -mmacosx-version-min=15.0 -framework Foundation "$source" -o build/fixtures-apple
+    /usr/bin/clang -isysroot "$sdk" -mmacosx-version-min=15.0 -nostdlibinc -isystem "$sdk/usr/include" -IHeaders -F"$ours" \
+        -Wl,-rpath,"$ROOT/$ours" -framework Foundation -framework CoreFoundation -lobjc "$source" -o build/fixtures-ours
+    build/fixtures-apple "$folder" apple
+    build/fixtures-ours "$folder" ours
+    printf 'apple\tmacOS %s %s\n' "$(sw_vers -productVersion)" "$(uname -m)" >"$folder/made-by.tsv"
+}
+
 command=${1:-}
 [ $# -eq 0 ] || shift
 case $command in
@@ -118,6 +133,7 @@ case $command in
     admit) for name in $(configurations); do
                case $name in oracle-*) build "$name"; tools/run-tests --admit "build/$name" ;; esac
            done ;;
+    fixtures) [ $# -eq 1 ] || usage; fixtures "$1" ;;
     freebsd) freebsd "$@" ;;
     freebsd-vm) freebsd_vm "$@" ;;
     linux) linux "$@" ;;

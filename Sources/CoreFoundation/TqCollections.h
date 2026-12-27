@@ -84,6 +84,8 @@ TQ_SHARED bool TqTableRemove(TqTable *table, const void *key);
 TQ_SHARED void TqTableRemoveAll(TqTable *table);
 /* One more or one less of a key in a table of counts. */
 void TqTableCountUp(TqTable *table, const void *key);
+/* Of a key that is there. */
+void TqTableCountMore(TqTable *table, const void *key, CFIndex more);
 void TqTableCountDown(TqTable *table, const void *key);
 
 /* for (CFIndex i = -1; TqTableNext(table, &i);) goes through the entries in their order. */

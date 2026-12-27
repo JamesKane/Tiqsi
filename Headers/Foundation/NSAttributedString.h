@@ -53,4 +53,7 @@ TQ_PUBLIC_CLASS
 - (void)endEditing;
 @end
 
+@interface NSAttributedString (NSCoding) <NSSecureCoding>
+@end
+
 #endif

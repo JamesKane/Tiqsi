@@ -80,4 +80,7 @@ TQ_PUBLIC_CLASS
 #define NSParameterAssert(CONDITION) NSAssert((CONDITION), @"Invalid parameter not satisfying: %@", @#CONDITION)
 #define NSCParameterAssert(CONDITION) NSCAssert((CONDITION), @"Invalid parameter not satisfying: %@", @#CONDITION)
 
+@interface NSException (NSCoding) <NSSecureCoding>
+@end
+
 #endif

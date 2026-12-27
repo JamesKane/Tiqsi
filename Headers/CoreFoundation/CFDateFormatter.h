@@ -1,0 +1,65 @@
+/* SPDX-License-Identifier: BSD-2-Clause */
+#ifndef COREFOUNDATION_CFDATEFORMATTER_H
+#define COREFOUNDATION_CFDATEFORMATTER_H
+
+#include <CoreFoundation/CFBase.h>
+#include <CoreFoundation/CFDate.h>
+#include <CoreFoundation/CFLocale.h>
+
+typedef CFStringRef CFDateFormatterKey CF_STRING_ENUM;
+typedef struct CF_BRIDGED_MUTABLE_TYPE(id) __CFDateFormatter *CFDateFormatterRef;
+
+typedef CF_ENUM(CFIndex, CFDateFormatterStyle) {
+    kCFDateFormatterNoStyle = 0,
+    kCFDateFormatterShortStyle = 1,
+    kCFDateFormatterMediumStyle = 2,
+    kCFDateFormatterLongStyle = 3,
+    kCFDateFormatterFullStyle = 4
+};
+
+CF_EXPORT CFTypeID CFDateFormatterGetTypeID(void);
+CF_EXPORT CFDateFormatterRef CFDateFormatterCreate(CFAllocatorRef allocator, CFLocaleRef locale, CFDateFormatterStyle dateStyle, CFDateFormatterStyle timeStyle);
+CF_EXPORT CFStringRef CFDateFormatterCreateDateFormatFromTemplate(CFAllocatorRef allocator, CFStringRef tmplate, CFOptionFlags options, CFLocaleRef locale);
+CF_EXPORT CFLocaleRef CFDateFormatterGetLocale(CFDateFormatterRef formatter);
+CF_EXPORT CFDateFormatterStyle CFDateFormatterGetDateStyle(CFDateFormatterRef formatter);
+CF_EXPORT CFDateFormatterStyle CFDateFormatterGetTimeStyle(CFDateFormatterRef formatter);
+CF_EXPORT CFStringRef CFDateFormatterGetFormat(CFDateFormatterRef formatter);
+CF_EXPORT void CFDateFormatterSetFormat(CFDateFormatterRef formatter, CFStringRef formatString);
+CF_EXPORT CFStringRef CFDateFormatterCreateStringWithDate(CFAllocatorRef allocator, CFDateFormatterRef formatter, CFDateRef date);
+CF_EXPORT CFStringRef CFDateFormatterCreateStringWithAbsoluteTime(CFAllocatorRef allocator, CFDateFormatterRef formatter, CFAbsoluteTime at);
+CF_EXPORT CFDateRef CFDateFormatterCreateDateFromString(CFAllocatorRef allocator, CFDateFormatterRef formatter, CFStringRef string, CFRange *rangep);
+CF_EXPORT Boolean CFDateFormatterGetAbsoluteTimeFromString(CFDateFormatterRef formatter, CFStringRef string, CFRange *rangep, CFAbsoluteTime *atp);
+CF_EXPORT void CFDateFormatterSetProperty(CFDateFormatterRef formatter, CFStringRef key, CFTypeRef value);
+CF_EXPORT CFTypeRef CFDateFormatterCopyProperty(CFDateFormatterRef formatter, CFDateFormatterKey key);
+
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterIsLenient;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterTimeZone;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterCalendarName;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterDefaultFormat;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterTwoDigitStartDate;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterDefaultDate;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterCalendar;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterEraSymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterMonthSymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterShortMonthSymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterWeekdaySymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterShortWeekdaySymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterAMSymbol;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterPMSymbol;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterLongEraSymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterVeryShortMonthSymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterStandaloneMonthSymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterShortStandaloneMonthSymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterVeryShortStandaloneMonthSymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterVeryShortWeekdaySymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterStandaloneWeekdaySymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterShortStandaloneWeekdaySymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterVeryShortStandaloneWeekdaySymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterQuarterSymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterShortQuarterSymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterStandaloneQuarterSymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterShortStandaloneQuarterSymbols;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterGregorianStartDate;
+CF_EXPORT const CFDateFormatterKey kCFDateFormatterDoesRelativeDateFormattingKey;
+
+#endif

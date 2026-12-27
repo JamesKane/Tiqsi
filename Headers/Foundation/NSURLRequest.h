@@ -91,4 +91,7 @@ TQ_PUBLIC_CLASS
 @property BOOL HTTPShouldUsePipelining;
 @end
 
+@interface NSURLRequest (NSCoding) <NSSecureCoding>
+@end
+
 #endif

@@ -1,45 +1,26 @@
 kind	owner	name	answer
-class	Foundation	NSAffineTransform : NSObject	
 class	Foundation	NSAppleEventDescriptor : NSObject	
 class	Foundation	NSAppleEventManager : NSObject	
 class	Foundation	NSAppleScript : NSObject	
-class	Foundation	NSByteCountFormatter : NSFormatter	
 class	Foundation	NSClassDescription : NSObject	
-class	Foundation	NSCoder : NSObject	
-class	Foundation	NSDateFormatter : NSFormatter	
-class	Foundation	NSDimension : NSUnit	
 class	Foundation	NSDistributedNotificationCenter : NSNotificationCenter	
 class	Foundation	NSFileAccessIntent : NSObject	
 class	Foundation	NSFileCoordinator : NSObject	
-class	Foundation	NSFormatter : NSObject	
-class	Foundation	NSISO8601DateFormatter : NSFormatter	
 class	Foundation	NSItemProvider : NSObject	
-class	Foundation	NSKeyedArchiver : NSCoder	
-class	Foundation	NSKeyedUnarchiver : NSCoder	
 class	Foundation	NSLayoutConstraint : NSObject	
-class	Foundation	NSMeasurementFormatter : NSFormatter	
 class	Foundation	NSMetadataQuery : NSObject	
 class	Foundation	NSNetService : NSObject	
 class	Foundation	NSNetServiceBrowser : NSObject	
-class	Foundation	NSNumberFormatter : NSFormatter	
 class	Foundation	NSScriptClassDescription : NSClassDescription	
 class	Foundation	NSScriptCommand : NSObject	
 class	Foundation	NSScriptObjectSpecifier : NSObject	
 class	Foundation	NSUniqueIDSpecifier : NSScriptObjectSpecifier	
-class	Foundation	NSUnit : NSObject	
-class	Foundation	NSUnitDuration : NSDimension	
 class	Foundation	NSUserActivity : NSObject	
 class	Foundation	NSUserNotification : NSObject	
 class	Foundation	NSUserNotificationAction : NSObject	
 class	Foundation	NSUserNotificationCenter : NSObject	
 class	Foundation	NSXPCConnection : NSObject	
 class	Foundation	NSXPCInterface : NSObject	
-method	NSAffineTransform	+ (id)transform	missing
-method	NSAffineTransform	- (void)invert	missing
-method	NSAffineTransform	- (void)rotateByDegrees:(double)a	missing
-method	NSAffineTransform	- (void)scaleBy:(double)a	missing
-method	NSAffineTransform	- (void)scaleXBy:(double)a yBy:(double)b	missing
-method	NSAffineTransform	- (void)translateXBy:(double)a yBy:(double)b	missing
 method	NSAppleEventDescriptor	+ (id)descriptorWithBoolean:(BOOL)a	missing
 method	NSAppleEventDescriptor	+ (id)descriptorWithDescriptorType:(unsigned int)a bytes:(const void *)b length:(NSUInteger)c	missing
 method	NSAppleEventDescriptor	+ (id)descriptorWithInt32:(int)a	missing
@@ -75,49 +56,6 @@ method	NSAppleScript	- (id)executeAndReturnError:(id *)a	missing
 method	NSAppleScript	- (id)initWithContentsOfURL:(id)a error:(NSError **)b	missing
 method	NSAppleScript	- (id)initWithSource:(id)a	missing
 method	NSAppleScript	- (id)source	missing
-method	NSByteCountFormatter	+ (id)stringFromByteCount:(NSInteger)a countStyle:(NSInteger)b	missing
-method	NSByteCountFormatter	- (void)setZeroPadsFractionDigits:(BOOL)a	missing
-method	NSByteCountFormatter	- (id)stringFromByteCount:(NSInteger)a	missing
-method	NSCoder	- (BOOL)decodeBoolForKey:(id)a	missing
-method	NSCoder	- (const char *)decodeBytesForKey:(id)a returnedLength:(NSUInteger *)b	missing
-method	NSCoder	- (id)decodeDataObject	missing
-method	NSCoder	- (double)decodeDoubleForKey:(id)a	missing
-method	NSCoder	- (int)decodeInt32ForKey:(id)a	missing
-method	NSCoder	- (NSInteger)decodeInt64ForKey:(id)a	missing
-method	NSCoder	- (NSInteger)decodeIntegerForKey:(id)a	missing
-method	NSCoder	- (id)decodeObjectForKey:(id)a	missing
-method	NSCoder	- (id)decodeObjectOfClass:(Class)a forKey:(id)b	missing
-method	NSCoder	- (id)decodeObjectOfClasses:(id)a forKey:(id)b	missing
-method	NSCoder	- (void)encodeBool:(BOOL)a forKey:(id)b	missing
-method	NSCoder	- (void)encodeBytes:(const char *)a length:(NSUInteger)b forKey:(id)c	missing
-method	NSCoder	- (void)encodeConditionalObject:(id)a forKey:(id)b	missing
-method	NSCoder	- (void)encodeDataObject:(id)a	missing
-method	NSCoder	- (void)encodeDouble:(double)a forKey:(id)b	missing
-method	NSCoder	- (void)encodeInt32:(int)a forKey:(id)b	missing
-method	NSCoder	- (void)encodeInt64:(NSInteger)a forKey:(id)b	missing
-method	NSCoder	- (void)encodeInteger:(NSInteger)a forKey:(id)b	missing
-method	NSCoder	- (void)encodeObject:(id)a forKey:(id)b	missing
-method	NSCoder	- (id)error	missing
-method	NSCoder	- (BOOL)requiresSecureCoding	missing
-method	NSDateFormatter	+ (id)dateFormatFromTemplate:(id)a options:(NSUInteger)b locale:(id)c	missing
-method	NSDateFormatter	+ (id)localizedStringFromDate:(id)a dateStyle:(NSUInteger)b timeStyle:(NSUInteger)c	missing
-method	NSDateFormatter	- (id)AMSymbol	missing
-method	NSDateFormatter	- (id)PMSymbol	missing
-method	NSDateFormatter	- (id)dateFormat	missing
-method	NSDateFormatter	- (id)dateFromString:(id)a	missing
-method	NSDateFormatter	- (id)monthSymbols	missing
-method	NSDateFormatter	- (void)setCalendar:(id)a	missing
-method	NSDateFormatter	- (void)setDateFormat:(id)a	missing
-method	NSDateFormatter	- (void)setDateStyle:(NSUInteger)a	missing
-method	NSDateFormatter	- (void)setFormatterBehavior:(NSUInteger)a	missing
-method	NSDateFormatter	- (void)setLocale:(id)a	missing
-method	NSDateFormatter	- (void)setTimeStyle:(NSUInteger)a	missing
-method	NSDateFormatter	- (void)setTimeZone:(id)a	missing
-method	NSDateFormatter	- (id)shortMonthSymbols	missing
-method	NSDateFormatter	- (id)shortStandaloneMonthSymbols	missing
-method	NSDateFormatter	- (id)standaloneMonthSymbols	missing
-method	NSDateFormatter	- (id)stringFromDate:(id)a	missing
-method	NSDateFormatter	- (id)veryShortWeekdaySymbols	missing
 method	NSDistributedNotificationCenter	+ (id)defaultCenter	missing TqCenterOver(self, CFNotificationCenterGetDistributedCenter())
 method	NSDistributedNotificationCenter	- (void)addObserver:(id)a selector:(SEL)b name:(id)c object:(id)d suspensionBehavior:(NSUInteger)e	[self addObserver:a selector:b name:c object:d]
 method	NSDistributedNotificationCenter	- (void)postNotificationName:(id)a object:(id)b userInfo:(id)c deliverImmediately:(BOOL)d	[self postNotificationName:a object:b userInfo:c]
@@ -132,33 +70,9 @@ method	NSFileCoordinator	- (void)coordinateAccessWithIntents:(id)a queue:(id)b b
 method	NSFileCoordinator	- (void)coordinateReadingItemAtURL:(id)a options:(NSUInteger)b error:(NSError **)c byAccessor:(id)d	((void (^)(NSURL *))d)(a)
 method	NSFileCoordinator	- (void)coordinateWritingItemAtURL:(id)a options:(NSUInteger)b error:(NSError **)c byAccessor:(id)d	((void (^)(NSURL *))d)(a)
 method	NSFileCoordinator	- (id)initWithFilePresenter:(id)a	[self init]
-method	NSFormatter	- (id)attributedStringForObjectValue:(id)a withDefaultAttributes:(id)b	missing
-method	NSFormatter	- (id)editingStringForObjectValue:(id)a	missing
-method	NSFormatter	- (BOOL)getObjectValue:(id *)a forString:(id)b errorDescription:(id *)c	missing
-method	NSFormatter	- (BOOL)isPartialStringValid:(id *)a proposedSelectedRange:(NSRange *)b originalString:(id)c originalSelectedRange:(NSRange)d errorDescription:(id *)e	missing
-method	NSFormatter	- (id)stringForObjectValue:(id)a	missing
-method	NSISO8601DateFormatter	- (id)dateFromString:(id)a	missing
-method	NSISO8601DateFormatter	- (void)setTimeZone:(id)a	missing
-method	NSISO8601DateFormatter	- (id)stringFromDate:(id)a	missing
 method	NSItemProvider	- (id)initWithContentsOfURL:(id)a	missing
 method	NSItemProvider	- (id)loadDataRepresentationForTypeIdentifier:(id)a completionHandler:(id)b	missing (TqAnswerLater(b, 2), nil)
 method	NSItemProvider	- (id)registeredTypeIdentifiers	missing
-method	NSKeyedArchiver	+ (id)archivedDataWithRootObject:(id)a requiringSecureCoding:(BOOL)b error:(NSError **)c	missing
-method	NSKeyedArchiver	- (id)delegate	missing
-method	NSKeyedArchiver	- (id)encodedData	missing
-method	NSKeyedArchiver	- (void)finishEncoding	missing
-method	NSKeyedArchiver	- (id)initRequiringSecureCoding:(BOOL)a	missing
-method	NSKeyedArchiver	- (void)setDelegate:(id)a	missing
-method	NSKeyedArchiver	- (void)setRequiresSecureCoding:(BOOL)a	missing
-method	NSKeyedUnarchiver	+ (id)unarchivedObjectOfClass:(Class)a fromData:(id)b error:(NSError **)c	missing
-method	NSKeyedUnarchiver	+ (id)unarchivedObjectOfClasses:(id)a fromData:(id)b error:(NSError **)c	missing
-method	NSKeyedUnarchiver	- (id)delegate	missing
-method	NSKeyedUnarchiver	- (void)finishDecoding	missing
-method	NSKeyedUnarchiver	- (id)initForReadingFromData:(id)a error:(NSError **)b	missing
-method	NSKeyedUnarchiver	- (void)setDelegate:(id)a	missing
-method	NSKeyedUnarchiver	- (void)setRequiresSecureCoding:(BOOL)a	missing
-method	NSMeasurementFormatter	- (void)setLocale:(id)a	missing
-method	NSMeasurementFormatter	- (void)setUnitOptions:(NSUInteger)a	missing
 method	NSMetadataQuery	- (id)delegate	nil
 method	NSMetadataQuery	- (void)disableUpdates	(void)0
 method	NSMetadataQuery	- (void)enableUpdates	(void)0
@@ -196,25 +110,6 @@ method	NSNetServiceBrowser	- (void)scheduleInRunLoop:(id)a forMode:(id)b	missing
 method	NSNetServiceBrowser	- (void)searchForServicesOfType:(id)a inDomain:(id)b	missing
 method	NSNetServiceBrowser	- (void)setDelegate:(id)a	missing
 method	NSNetServiceBrowser	- (void)stop	missing
-method	NSNumberFormatter	- (id)currencyCode	missing
-method	NSNumberFormatter	- (id)decimalSeparator	missing
-method	NSNumberFormatter	- (id)format	missing
-method	NSNumberFormatter	- (id)groupingSeparator	missing
-method	NSNumberFormatter	- (id)maximum	missing
-method	NSNumberFormatter	- (id)negativePrefix	missing
-method	NSNumberFormatter	- (id)negativeSuffix	missing
-method	NSNumberFormatter	- (id)positivePrefix	missing
-method	NSNumberFormatter	- (id)positiveSuffix	missing
-method	NSNumberFormatter	- (void)setFormat:(id)a	missing
-method	NSNumberFormatter	- (void)setFormatterBehavior:(NSUInteger)a	missing
-method	NSNumberFormatter	- (void)setLocale:(id)a	missing
-method	NSNumberFormatter	- (void)setMaximum:(id)a	missing
-method	NSNumberFormatter	- (void)setMaximumFractionDigits:(NSUInteger)a	missing
-method	NSNumberFormatter	- (void)setMinimumFractionDigits:(NSUInteger)a	missing
-method	NSNumberFormatter	- (void)setMinimumIntegerDigits:(NSUInteger)a	missing
-method	NSNumberFormatter	- (void)setNumberStyle:(NSUInteger)a	missing
-method	NSNumberFormatter	- (void)setUsesGroupingSeparator:(BOOL)a	missing
-method	NSNumberFormatter	- (id)stringFromNumber:(id)a	missing
 method	NSScriptCommand	+ (id)currentCommand	nil
 method	NSScriptCommand	- (id)arguments	missing
 method	NSScriptCommand	- (id)directParameter	missing
@@ -232,7 +127,6 @@ method	NSScriptObjectSpecifier	- (void)setKey:(id)a	missing
 method	NSUniqueIDSpecifier	- (id)initWithContainerClassDescription:(id)a containerSpecifier:(id)b key:(id)c uniqueID:(id)d	missing
 method	NSUniqueIDSpecifier	- (void)setUniqueID:(id)a	missing
 method	NSUniqueIDSpecifier	- (id)uniqueID	missing
-method	NSUnitDuration	+ (id)milliseconds	missing
 method	NSUserActivity	- (id)activityType	missing
 method	NSUserActivity	- (void)addUserInfoEntriesFromDictionary:(id)a	missing
 method	NSUserActivity	- (void)becomeCurrent	missing
@@ -297,12 +191,9 @@ method	NSXPCInterface	+ (id)interfaceWithProtocol:(id)a	missing
 method	NSXPCInterface	- (id)protocol	missing
 method	NSXPCInterface	- (void)setProtocol:(id)a	missing
 function	Foundation	int NSExtensionMain(int a, char *b[])	missing 1
-function	CoreFoundation	const void *CFDateFormatterCreate(CFAllocatorRef a, CFLocaleRef b, CFIndex c, CFIndex d)	missing
-function	CoreFoundation	CFStringRef CFDateFormatterCreateStringWithAbsoluteTime(CFAllocatorRef a, const void *b, CFAbsoluteTime c)	missing
 function	CoreFoundation	CFNotificationCenterRef CFNotificationCenterGetDarwinNotifyCenter(void)	missing TqCenterOfItsOwn(0)
 function	CoreFoundation	CFNotificationCenterRef CFNotificationCenterGetDistributedCenter(void)	missing TqCenterOfItsOwn(1)
 constant	Foundation	NSBundleResourceRequestLowDiskSpaceNotification	NSBundleResourceRequestLowDiskSpaceNotification
-constant	Foundation	NSKeyedArchiveRootObjectKey	root
 constant	Foundation	NSMetadataItemFSContentChangeDateKey	kMDItemFSContentChangeDate
 constant	Foundation	NSMetadataItemFSNameKey	kMDItemFSName
 constant	Foundation	NSMetadataItemFSSizeKey	kMDItemFSSize

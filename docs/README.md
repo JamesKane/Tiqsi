@@ -94,4 +94,6 @@ Each says which requirements it serves, and ends with the low-level designs it c
 | [lld/local-ports.md](lld/local-ports.md) | Message ports as Unix sockets: names, bytes, both ends |
 | [lld/url-session.md](lld/url-session.md) | Tasks and loads, the order of a delegate's calls, redirects, challenges, downloads |
 | [lld/transport.md](lld/transport.md) | libcurl behind an interface of ours: its thread, bodies, certificates, WebSocket frames, errors |
+| [lld/keyed-archives.md](lld/keyed-archives.md) | The file, which class is named, a file that lies, secure coding, the keys of each class |
+| [lld/formatters.md](lld/formatters.md) | Numbers and dates as texts and back, ISO 8601, byte counts, units and measurements, transforms |
 | [lld/by-name.md](lld/by-name.md) | The table of what exists by name, its answers, how a class leaves it |

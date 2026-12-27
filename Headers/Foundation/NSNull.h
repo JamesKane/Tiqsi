@@ -9,4 +9,7 @@ TQ_PUBLIC_CLASS
 + (NSNull *)null;
 @end
 
+@interface NSNull (NSCoding) <NSSecureCoding>
+@end
+
 #endif

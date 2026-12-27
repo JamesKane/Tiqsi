@@ -33,6 +33,7 @@ TQ_PUBLIC_CLASS
     id _tq_value; /* a constant, a name, or a block */
     NSArray *_tq_arguments;
     NSPredicate *_tq_predicate;
+    BOOL _tq_locked;
 }
 + (NSExpression *)expressionWithFormat:(NSString *)expressionFormat argumentArray:(NSArray *)arguments;
 + (NSExpression *)expressionWithFormat:(NSString *)expressionFormat, ...;
@@ -71,6 +72,9 @@ TQ_PUBLIC_CLASS
 @property (readonly, copy) id (^expressionBlock)(id, NSArray<NSExpression *> *, NSMutableDictionary *);
 - (id)expressionValueWithObject:(id)object context:(NSMutableDictionary *)context;
 - (void)allowEvaluation;
+@end
+
+@interface NSExpression (NSCoding) <NSSecureCoding>
 @end
 
 #endif

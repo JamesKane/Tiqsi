@@ -84,4 +84,7 @@ TQ_PUBLIC_CLASS
 - (void)removeObject:(ObjectType)object;
 @end
 
+@interface NSSet<ObjectType> (NSCoding) <NSSecureCoding>
+@end
+
 #endif

@@ -140,6 +140,13 @@ NSRect NSRectFromString(NSString *text) {
 }
 
 @implementation NSValue (NSValueGeometryExtensions)
++ (NSValue *)valueWithEdgeInsets:(NSEdgeInsets)insets { return [NSValue valueWithBytes:&insets objCType:@encode(NSEdgeInsets)]; }
+- (NSEdgeInsets)edgeInsetsValue {
+    NSEdgeInsets insets = NSEdgeInsetsZero;
+    if (!strcmp([self objCType], @encode(NSEdgeInsets)))
+        [self getValue:&insets];
+    return insets;
+}
 + (NSValue *)valueWithPoint:(NSPoint)point { return [NSValue valueWithBytes:&point objCType:@encode(NSPoint)]; }
 + (NSValue *)valueWithSize:(NSSize)size { return [NSValue valueWithBytes:&size objCType:@encode(NSSize)]; }
 + (NSValue *)valueWithRect:(NSRect)rect { return [NSValue valueWithBytes:&rect objCType:@encode(NSRect)]; }

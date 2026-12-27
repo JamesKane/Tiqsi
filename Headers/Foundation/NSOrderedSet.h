@@ -111,4 +111,7 @@ TQ_PUBLIC_CLASS
 + (instancetype)orderedSetWithCapacity:(NSUInteger)numItems;
 @end
 
+@interface NSOrderedSet<ObjectType> (NSCoding) <NSSecureCoding>
+@end
+
 #endif

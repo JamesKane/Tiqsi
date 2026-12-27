@@ -56,4 +56,7 @@ TQ_PUBLIC_CLASS
 - (void)removeCachedResponseForDataTask:(NSURLSessionDataTask *)dataTask;
 @end
 
+@interface NSCachedURLResponse (NSCoding) <NSSecureCoding>
+@end
+
 #endif

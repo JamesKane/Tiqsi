@@ -35,4 +35,7 @@ TQ_PUBLIC_CLASS
 @property (readonly, retain) id<NSURLAuthenticationChallengeSender> sender;
 @end
 
+@interface NSURLAuthenticationChallenge (NSCoding) <NSSecureCoding>
+@end
+
 #endif

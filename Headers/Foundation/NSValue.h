@@ -90,4 +90,7 @@ TQ_PUBLIC_CLASS
 - (NSString *)descriptionWithLocale:(id)locale;
 @end
 
+@interface NSValue (NSCoding) <NSSecureCoding>
+@end
+
 #endif

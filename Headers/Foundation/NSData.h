@@ -104,4 +104,7 @@ enum { NSDataWritingAtomic = 1, NSDataWritingWithoutOverwriting = 2 };
 - (BOOL)writeToURL:(NSURL *)url atomically:(BOOL)atomically;
 @end
 
+@interface NSData (NSCoding) <NSSecureCoding>
+@end
+
 #endif

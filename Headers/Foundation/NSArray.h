@@ -122,4 +122,7 @@ TQ_PUBLIC_CLASS
 - (BOOL)writeToURL:(NSURL *)url error:(NSError **)error;
 @end
 
+@interface NSArray<ObjectType> (NSCoding) <NSSecureCoding>
+@end
+
 #endif

@@ -27,6 +27,7 @@
 #endif
 
 #include "TqBundle.h"
+#include "TqText.h"
 #include "TqFiles.h"
 #include "TqPropertyList.h"
 #include "TqRuntime.h"
@@ -448,6 +449,15 @@ NSString *TqBundleString(TqBundle *bundle, NSString *key, NSString *value, NSStr
     NSString *file = [[table length] ? table : @"Localizable" stringByAppendingString:@".strings"];
     if (key)
         for (NSString *folder in resource_folders(bundle, nil, nil)) {
+            /* A file of words that follow numbers goes before the strings beside it. */
+            NSDictionary *rules = table_at(bundle, [folder stringByAppendingPathComponent:[file stringByAppendingString:@"dict"]]);
+            id entry = [rules objectForKey:key];
+            if ([entry isKindOfClass:[NSString class]])
+                return entry;
+            if (entry && ![entry isKindOfClass:[NSDictionary class]])
+                TqRaise(TqInvalidArgument, "an entry of a .stringsdict is neither a text nor a dictionary");
+            if (entry)
+                return [(id)TqCreatePluralFormat((CFDictionaryRef)entry) autorelease];
             NSDictionary *strings = table_at(bundle, [folder stringByAppendingPathComponent:file]);
             id found = [strings objectForKey:key];
             if ([found isKindOfClass:[NSString class]])

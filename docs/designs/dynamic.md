@@ -77,4 +77,4 @@ tests of `OtoUndo` describe it, where the oracle agrees.
 ## 7. Open items
 
 1. In the personality, libffi must be in the runtime bundle.
-2. Transformers that read archives, and a sort descriptor from an archive, come with the archives (M11).
+2. `NSUnarchiveFromDataTransformerName` reads keyed archives only, since archives without keys are not built.

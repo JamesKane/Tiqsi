@@ -63,7 +63,7 @@
     (void)object, (void)variables;
     TqRaise(TqInvalidArgument, "*** -[%s evaluateWithObject:substitutionVariables:]: a subclass must do this", class_getName([self class]));
 }
-- (void)allowEvaluation {}
+- (void)allowEvaluation { _tq_locked = NO; }
 - (BOOL)isEqual:(id)other {
     return self == other || ([other isKindOfClass:[NSPredicate class]] && [self class] == [other class] &&
                              [[self predicateFormat] isEqualToString:[other predicateFormat]]);
@@ -73,6 +73,7 @@
 @end
 
 @implementation TqValuePredicate
+- (NSArray *)tq_archivedNames { return @[_value ? @"NSTruePredicate" : @"NSFalsePredicate", @"NSPredicate", @"NSObject"]; }
 - (NSString *)predicateFormat { return _value ? @"TRUEPREDICATE" : @"FALSEPREDICATE"; }
 - (BOOL)evaluateWithObject:(id)object substitutionVariables:(NSDictionary *)variables {
     (void)object, (void)variables;
@@ -87,6 +88,11 @@
 - (NSString *)predicateFormat { return [NSString stringWithFormat:@"BLOCKPREDICATE(%p)", (void *)_block]; }
 - (BOOL)evaluateWithObject:(id)object substitutionVariables:(NSDictionary *)variables { return _block(object, variables); }
 @end
+
+static void check(NSPredicate *self) {
+    if (self->_tq_locked)
+        TqRaise((CFStringRef)NSInternalInconsistencyException, "the predicate is from a secure archive, and -allowEvaluation was not sent to it");
+}
 
 /* ---- Several */
 
@@ -112,6 +118,18 @@
 }
 - (NSCompoundPredicateType)compoundPredicateType { return _tq_type; }
 - (NSArray *)subpredicates { return _tq_parts; }
+- (NSUInteger)hash {
+    NSUInteger hash = _tq_type + [_tq_parts count] * 31;
+    for (NSPredicate *each in _tq_parts)
+        if (![each isKindOfClass:[NSCompoundPredicate class]]) /* which could be this one, out of an archive */
+            hash = hash * 17 + [each hash];
+    return hash;
+}
+- (void)allowEvaluation {
+    [super allowEvaluation];
+    for (NSPredicate *each in _tq_parts)
+        [each allowEvaluation];
+}
 
 - (NSString *)predicateFormat {
     if (![_tq_parts count])
@@ -130,9 +148,12 @@
     NSMutableArray *parts = [NSMutableArray array];
     for (NSPredicate *each in _tq_parts)
         [parts addObject:[each predicateWithSubstitutionVariables:variables]];
-    return [[[[self class] alloc] initWithType:_tq_type subpredicates:parts] autorelease];
+    NSCompoundPredicate *made = [[[[self class] alloc] initWithType:_tq_type subpredicates:parts] autorelease];
+    made->_tq_locked = _tq_locked;
+    return made;
 }
 - (BOOL)evaluateWithObject:(id)object substitutionVariables:(NSDictionary *)variables {
+    check(self);
     bool stops_at = _tq_type == NSOrPredicateType;
     if (_tq_type == NSNotPredicateType)
         return ![[_tq_parts firstObject] evaluateWithObject:object substitutionVariables:variables];
@@ -311,6 +332,12 @@ static bool compare(id a, id b, NSPredicateOperatorType type, NSUInteger options
 - (NSExpression *)rightExpression { return _tq_right; }
 - (SEL)customSelector { return _tq_selector; }
 - (NSComparisonPredicateOptions)options { return _tq_options; }
+- (NSUInteger)hash { return _tq_operator * 131 + _tq_modifier + [_tq_left hash] * 3 + [_tq_right hash]; }
+- (void)allowEvaluation {
+    [super allowEvaluation];
+    [_tq_left allowEvaluation];
+    [_tq_right allowEvaluation];
+}
 
 - (NSString *)predicateFormat {
     const char *sign = _tq_selector ? sel_getName(_tq_selector) : "";
@@ -334,6 +361,7 @@ static bool compare(id a, id b, NSPredicateOperatorType type, NSUInteger options
     NSComparisonPredicate *made = [[[[self class] alloc] initWithLeftExpression:[_tq_left tq_with:variables] rightExpression:[_tq_right tq_with:variables]
                                                                        modifier:_tq_modifier type:_tq_operator options:_tq_options] autorelease];
     made->_tq_selector = _tq_selector;
+    made->_tq_locked = _tq_locked;
     return made;
 }
 
@@ -343,6 +371,7 @@ static bool compare(id a, id b, NSPredicateOperatorType type, NSUInteger options
     return a && ((BOOL (*)(id, SEL, id))(void *)objc_msgSend)(a, _tq_selector, b);
 }
 - (BOOL)evaluateWithObject:(id)object substitutionVariables:(NSDictionary *)variables {
+    check(self);
     NSMutableDictionary *context = variables ? [[variables mutableCopy] autorelease] : nil;
     id left = [_tq_left expressionValueWithObject:object context:context], right = [_tq_right expressionValueWithObject:object context:context];
     if (_tq_modifier == NSDirectPredicateModifier)

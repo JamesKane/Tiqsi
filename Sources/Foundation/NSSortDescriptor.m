@@ -3,7 +3,7 @@
 #import <Foundation/Foundation.h>
 #include <objc/message.h>
 
-#include "TqByName.h"
+#include "TqArchive.h"
 #include "TqRuntime.h"
 
 @implementation NSSortDescriptor
@@ -27,12 +27,22 @@
         _tq_key = [key copy], _tq_ascending = ascending, _tq_comparator = [comparator copy];
     return self;
 }
++ (BOOL)supportsSecureCoding { return YES; }
+- (void)encodeWithCoder:(NSCoder *)coder {
+    TqNeedKeys(coder, self);
+    if (_tq_comparator)
+        TqRaise(TqInvalidArgument, "a sort descriptor with a block cannot be encoded");
+    [coder encodeObject:_tq_key forKey:@"NSKey"];
+    [coder encodeBool:_tq_ascending forKey:@"NSAscending"];
+    [coder encodeObject:_tq_selector ? NSStringFromSelector(_tq_selector) : nil forKey:@"NSSelector"];
+}
 - (instancetype)initWithCoder:(NSCoder *)coder {
-    static bool said;
-    (void)coder;
-    TqMissing("-[NSSortDescriptor initWithCoder:]", &said);
-    [self release];
-    return nil;
+    TqNeedKeys(coder, self);
+    NSString *key = TqDecode(coder, [NSString class], @"NSKey"), *selector = TqDecode(coder, [NSString class], @"NSSelector");
+    self = [self initWithKey:key ascending:[coder decodeBoolForKey:@"NSAscending"] selector:selector ? NSSelectorFromString(selector) : @selector(compare:)];
+    if (self)
+        _tq_locked = [coder requiresSecureCoding];
+    return self;
 }
 - (id)copyWithZone:(NSZone *)zone {
     (void)zone;
@@ -48,7 +58,7 @@
 - (BOOL)ascending { return _tq_ascending; }
 - (SEL)selector { return _tq_selector; }
 - (NSComparator)comparator { return _tq_comparator; }
-- (void)allowEvaluation {}
+- (void)allowEvaluation { _tq_locked = NO; }
 
 - (id)reversedSortDescriptor {
     if (_tq_comparator)
@@ -57,6 +67,8 @@
 }
 
 - (NSComparisonResult)compareObject:(id)a toObject:(id)b {
+    if (_tq_locked)
+        TqRaise((CFStringRef)NSInternalInconsistencyException, "the sort descriptor is from a secure archive, and -allowEvaluation was not sent to it");
     if ([_tq_key length])
         a = [a valueForKeyPath:_tq_key], b = [b valueForKeyPath:_tq_key];
     NSComparisonResult order;

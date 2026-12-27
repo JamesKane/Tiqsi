@@ -3,6 +3,7 @@
 #define FOUNDATION_NSGEOMETRY_H
 
 #include <CoreFoundation/CFCGTypes.h>
+#import <Foundation/NSCoder.h>
 #import <Foundation/NSValue.h>
 
 @class NSString;
@@ -78,11 +79,30 @@ FOUNDATION_EXPORT NSRect NSRectFromString(NSString *aString);
 
 @interface NSValue (NSValueGeometryExtensions)
 + (NSValue *)valueWithPoint:(NSPoint)point;
++ (NSValue *)valueWithEdgeInsets:(NSEdgeInsets)insets;
+@property(readonly) NSEdgeInsets edgeInsetsValue;
 + (NSValue *)valueWithSize:(NSSize)size;
 + (NSValue *)valueWithRect:(NSRect)rect;
 @property (readonly) NSPoint pointValue;
 @property (readonly) NSSize sizeValue;
 @property (readonly) NSRect rectValue;
+@end
+
+@interface NSCoder (NSGeometryCoding)
+- (void)encodePoint:(NSPoint)point;
+- (NSPoint)decodePoint;
+- (void)encodeSize:(NSSize)size;
+- (NSSize)decodeSize;
+- (void)encodeRect:(NSRect)rect;
+- (NSRect)decodeRect;
+@end
+@interface NSCoder (NSGeometryKeyedCoding)
+- (void)encodePoint:(NSPoint)point forKey:(NSString *)key;
+- (void)encodeSize:(NSSize)size forKey:(NSString *)key;
+- (void)encodeRect:(NSRect)rect forKey:(NSString *)key;
+- (NSPoint)decodePointForKey:(NSString *)key;
+- (NSSize)decodeSizeForKey:(NSString *)key;
+- (NSRect)decodeRectForKey:(NSString *)key;
 @end
 
 #endif

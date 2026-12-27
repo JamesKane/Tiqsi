@@ -62,4 +62,7 @@ TQ_PUBLIC_CLASS
 @property (readonly) NSRange rangeOfFragment;
 @end
 
+@interface NSURLQueryItem (NSCoding) <NSSecureCoding>
+@end
+
 #endif

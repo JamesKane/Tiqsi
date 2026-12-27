@@ -13,7 +13,10 @@
 
 /* A format can name any method of an object by FUNCTION, so it must not come from someone who is not trusted. */
 TQ_PUBLIC_CLASS
-@interface NSPredicate : NSObject <NSCopying>
+@interface NSPredicate : NSObject <NSCopying> {
+@package
+    BOOL _tq_locked; /* read from a secure archive, and not to be evaluated */
+}
 + (NSPredicate *)predicateWithFormat:(NSString *)predicateFormat argumentArray:(NSArray *)arguments;
 + (NSPredicate *)predicateWithFormat:(NSString *)predicateFormat, ...;
 + (NSPredicate *)predicateWithFormat:(NSString *)predicateFormat arguments:(va_list)argList;
@@ -43,6 +46,9 @@ TQ_PUBLIC_CLASS
 @end
 @interface NSMutableOrderedSet<ObjectType> (NSPredicateSupport)
 - (void)filterUsingPredicate:(NSPredicate *)p;
+@end
+
+@interface NSPredicate (NSCoding) <NSSecureCoding>
 @end
 
 #endif

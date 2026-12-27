@@ -265,4 +265,7 @@ TQ_PUBLIC_CLASS
 - (NSDictionary *)propertyListFromStringsFileFormat;
 @end
 
+@interface NSString (NSCoding) <NSSecureCoding>
+@end
+
 #endif

@@ -174,6 +174,9 @@ locale_t TqCLocale(void);
    have it. */
 extern const char TqPlainDescriptions;
 
+/* A format whose words follow a number: a new string with the rules of an entry of a .stringsdict (docs/lld/format-strings.md §10). Raises if the entry is none.
+   Retained. */
+CFStringRef TqCreatePluralFormat(CFDictionaryRef entry);
 TQ_SHARED void TqFormat(CFMutableStringRef result, CFStringRef format, CFTypeRef locale, va_list arguments);
 CFStringRef TqCreateWithFormat(CFAllocatorRef allocator, CFTypeRef locale, CFStringRef format, va_list arguments);
 

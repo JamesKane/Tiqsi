@@ -21,10 +21,10 @@ IMPORTS = os.path.join(ROOT, "docs", "requirements", "imports")
 LIBRARIES = {"CoreFoundation": "corefoundation.tsv", "Foundation": "foundation.tsv"}
 STATES = ("built", "by-name", "public")
 # Of the project alone: private to the pair of libraries, or named by a compiler (docs/lld/constants.md §1).
-OURS = re.compile(r"_?Tq|(\._OBJC_(META)?CLASS_|_OBJC_(META)?CLASS_\$_)(Tq|NSConstantString$|NSConcreteNotification$)")
+OURS = re.compile(r"_?Tq|(\._OBJC_(META)?CLASS_|_OBJC_(META)?CLASS_\$_)(Tq|NSConstantString$|NSConcreteNotification$|NSUnitConverterReciprocal$|NSUnitFormatter$)")
 # What clang adds for libobjc2 beside each class and protocol, the linker's own marks, and the
 # function that libobjc2 leaves to a library of ours (docs/lld/hash-tables.md §5).
-RUNTIMES = re.compile(r"\._OBJC_(INIT_CLASS|REF_CLASS|PROTOCOL)_|\.objc|__objc|_init$|_fini$|__bss_start$|_edata$|_end$|"
+RUNTIMES = re.compile(r"\._OBJC_(INIT_CLASS|REF_CLASS|REF_PROTOCOL|PROTOCOL)_|\.objc|__objc|_init$|_fini$|__bss_start$|_edata$|_end$|"
                       r"objc_enumerationMutation$")
 # What a library may load, and the name under which LICENSES.md has it.
 LOADS = {"libobjc": "libobjc", "libdispatch": "libdispatch", "libBlocksRuntime": "libdispatch",

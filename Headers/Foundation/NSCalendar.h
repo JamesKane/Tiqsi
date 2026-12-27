@@ -194,4 +194,9 @@ TQ_PUBLIC_CLASS
 - (BOOL)isValidDateInCalendar:(NSCalendar *)calendar;
 @end
 
+@interface NSCalendar (NSCoding) <NSSecureCoding>
+@end
+@interface NSDateComponents (NSCoding) <NSSecureCoding>
+@end
+
 #endif

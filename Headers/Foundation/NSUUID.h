@@ -24,4 +24,7 @@ TQ_PUBLIC_CLASS
 @property (readonly, copy) NSString *UUIDString;
 @end
 
+@interface NSUUID (NSCoding) <NSSecureCoding>
+@end
+
 #endif

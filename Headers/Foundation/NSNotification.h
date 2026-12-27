@@ -37,4 +37,7 @@ TQ_PUBLIC_CLASS
 - (id<NSObject>)addObserverForName:(NSNotificationName)name object:(id)obj queue:(NSOperationQueue *)queue usingBlock:(void (^)(NSNotification *notification))block;
 @end
 
+@interface NSNotification (NSCoding) <NSCoding>
+@end
+
 #endif

@@ -59,4 +59,7 @@ TQ_PUBLIC_CLASS
 - (void)shiftIndexesStartingAtIndex:(NSUInteger)index by:(NSInteger)delta;
 @end
 
+@interface NSIndexSet (NSCoding) <NSSecureCoding>
+@end
+
 #endif
