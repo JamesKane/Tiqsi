@@ -1,0 +1,92 @@
+<!-- SPDX-License-Identifier: BSD-2-Clause -->
+
+# The build, the harness and the checks
+
+Status: designed, not built
+
+How one source tree becomes two libraries in two builds, and how one test source runs against three. Serves
+[build and test](../requirements/build-and-test.md) and [oracle](../requirements/oracle.md).
+
+## 1. The tree
+
+| Folder | Holds |
+|---|---|
+| `Sources/CoreFoundation/` | C, and the Objective-C classes that are CoreFoundation's ([libraries §2](libraries.md)) |
+| `Sources/Foundation/` | Objective-C |
+| `Sources/Platform/` | The seam: one interface, and a folder for each system |
+| `Sources/apache/`, `Sources/apsl/` | Adapted files, each kind in its own folder ([provenance §1](../requirements/provenance.md)) |
+| `Headers/CoreFoundation/`, `Headers/Foundation/` | The public headers |
+| `Headers/Kit/` | The interface for kits |
+| `Tests/` | One folder for each subject; `Tests/Harness/`; `Tests/Fixtures/` with the programs that make them |
+| `tools/` | The one command, and the checks |
+
+## 2. The build
+
+1. **CMake describes the build and Ninja runs it.** `tools/dev` is the one command: `tools/dev test` configures,
+   builds, tests and checks everything this system can, and its exit status is the result.
+2. **A configuration is a build directory:** `build/oracle-arm64`, `build/macho-x86_64`, `build/elf-amd64` and so
+   on. No build directory serves two.
+3. **The Mach-O build targets macOS 14** whatever the Mac runs, so the compiler emits what it emits for the
+   surveyed programs' system.
+4. **The Mach-O libraries need no Mac to build.** Only `libobjc`'s and `libSystem`'s headers and stubs come from
+   outside, by a path that is a setting: a Mac's SDK here, AbyssBSD's own there.
+5. **`tools/dev freebsd <command>`** copies the tree to the FreeBSD jail and runs the command there. The host's
+   name is a setting outside the repository.
+6. **`tools/dev linux <command>`** does the same in a Linux container on the Mac, for a quick answer from the ELF
+   build on aarch64. It does not stand in for FreeBSD.
+
+## 3. The Mach-O link
+
+Three needs of the binary interface are met by the linker alone, with no code and no runtime structure. A trial on
+a Mac shows each on arm64 and x86-64. (The ELF link has one, for `CFSTR()`: [constants §3](../lld/constants.md).)
+
+| Need | How |
+|---|---|
+| `___CFConstantStringClassReference` is a class | A linker alias of our constant string class's own symbol |
+| `NSString` is exported from Foundation and defined below it | Foundation re-exports the symbol from CoreFoundation ([libraries §2](libraries.md)) |
+| `NSObject` is reachable from CoreFoundation | CoreFoundation re-exports `libobjc`'s |
+
+The list of re-exported symbols is made from `imports/`, not written by hand.
+
+## 4. The harness
+
+1. **It is C, and reports through file descriptors.** It uses nothing of the library under test.
+2. **One executable for each subject,** holding many cases. A case that crashes is reported as failed, and the
+   runner starts the executable again at the case after it.
+3. **A case states what it expects in C values.** A comparison of two objects is made by the case, through the
+   method it is testing.
+4. **A case that is left out of a configuration** says so in its declaration, with one of the three reasons of
+   [oracle §5](../requirements/oracle.md). The runner knows no other reason.
+5. **The runner fails a case that takes a second.**
+6. **Each `macho` executable looks through its images after every case,** and fails the case if one is Apple's
+   CoreFoundation or Foundation. So a library added later that loads them is found at once.
+
+## 5. Admission
+
+`Tests/admitted.tsv` has a line for each case and instruction set: the oldest release of macOS that it has passed
+on in the `oracle` configuration. `tools/dev admit` writes it from a run. A case with no line fails in the other
+configurations. A case whose release is newer than 14 is counted at the end of every run, so the debt is visible.
+
+## 6. The checks
+
+| Check | Compares |
+|---|---|
+| Exports | The symbols of each library with those of `imports/` that `tools/exports/claims.tsv` claims, each from its library; and with the list of the last release |
+| Headers | Each public header compiled alone as C and as Objective-C. The tests, compiled against both sets of headers, check the declarations |
+| Licences | The SPDX line of every file; the folder it is in; for an adapted file, its line in `LICENSES.md` |
+| Links | The libraries that each of ours loads, with `LICENSES.md` |
+
+A milestone claims its symbols in `claims.tsv` as it builds them, each as built or as by name.
+
+## 7. Low-level designs
+
+| LLD | Milestone | Why it needs one |
+|---|---|---|
+| `harness` | M1 | Every later test is written against its interface: the declaration of a case, the report's lines, restarting after a crash, how fixtures are found |
+
+The build description and the checks need none: §2 and §6 are enough to write them from.
+
+## 8. Open items
+
+1. Which machine runs every change on a Mac is open ([oracle §8](../requirements/oracle.md)). Until it is settled,
+   whoever makes the change runs `tools/dev test`.

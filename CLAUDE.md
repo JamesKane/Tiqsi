@@ -2,8 +2,9 @@
 
 Foundation and CoreFoundation in Objective-C and C, one source built twice: ELF on `libobjc2` for FreeBSD, and
 Mach-O on an Apple-ABI runtime for unmodified macOS programs. **Nothing is built yet: the repository holds
-requirements.** Read [docs/README.md](docs/README.md) (the index and the rules for documents), then
-[docs/requirements/overview.md](docs/requirements/overview.md).
+requirements and high-level designs.** Read [docs/README.md](docs/README.md) (the index and the rules for
+documents), then [docs/requirements/overview.md](docs/requirements/overview.md). The order of the work is
+[docs/roadmap.md](docs/roadmap.md).
 
 **The work is done on a Mac**, because a Mac is the oracle: every test is first shown to pass on Apple's
 Foundation ([docs/requirements/oracle.md](docs/requirements/oracle.md)).
@@ -44,16 +45,17 @@ Nothing in this repository may depend on a file outside it.
 - amd64 and aarch64 only.
 - Temporary files go below `build/` or `$TMPDIR`, never a literal `/tmp`.
 - **Documents describe what is required, designed or built, in the present tense, with no history**: no phase
-  plans, progress notes, dated sections, reviews or run records. When code changes, change its document in the
-  same commit; cite documents from code as `docs/<dir>/<file>.md §N`, and never renumber a section.
+  plans outside `docs/roadmap.md`, progress notes, dated sections, reviews or run records. When code changes,
+  change its document in the same commit; cite documents from code as `docs/<dir>/<file>.md §N`, and never renumber a section.
+- A low-level design goes in `docs/lld/` when its milestone starts, before the code it governs, and not earlier
+  ([roadmap §1](docs/roadmap.md)).
 - Work on `main`. Commit or push only when asked.
 
 ## First things to try
 
-Each is an open item, in the document named:
+Each belongs to milestone M1 and is an open item in the document named:
 
-1. Whether a process on a Mac runs with Apple's `libobjc` and `libSystem` and without Apple's CoreFoundation
-   ([oracle §8](docs/requirements/oracle.md)). The `macho` configuration depends on it.
-2. The build tool ([build and test §6](docs/requirements/build-and-test.md)).
-3. The check, file by file, of swift-corelibs-foundation's CoreFoundation and of Apple's
+1. The `macho` configuration with a library of ours in it ([oracle §8](docs/requirements/oracle.md)): a trial of a
+   few classes runs without Apple's CoreFoundation.
+2. The check, file by file, of swift-corelibs-foundation's CoreFoundation and of Apple's
    ([provenance §5](docs/requirements/provenance.md)).

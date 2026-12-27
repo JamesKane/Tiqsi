@@ -84,11 +84,12 @@ as a document. What a probe may look at is in [provenance §4](provenance.md).
 
 ## 8. Open items
 
-1. **The `macho` configuration is unproven.** Whether a process on a Mac can run with Apple's `libobjc` and
-   `libSystem` and without Apple's CoreFoundation is not tried: a part of `libSystem` may load it on demand, and
-   Apple's `libobjc` defines `NSObject` itself ([binary interface §10](binary-interface.md)). This is the first
-   thing to try. If it fails, the Mach-O build cannot be tested before the personality's runtime exists, and the
-   Mac serves the `oracle` configuration only.
+1. **The `macho` configuration is shown by a trial only.** On macOS 27, on arm64 and on x86-64 under Rosetta, a
+   process with an `NSString`, an `NSArray` and a constant string class of our own runs on Apple's `libobjc` and
+   `libSystem`, and no image of Apple's CoreFoundation is loaded. It covers exceptions, weak references, threads,
+   libdispatch's global queues, the C locale and time functions, `getpwuid` and `getaddrinfo`. Another part of
+   `libSystem` may still load CoreFoundation on demand, and other system libraries do: the system's `libcurl` links
+   it. The check of §2 item 2 runs in every test for that reason.
 2. **No Mac with macOS 14 is named** for either instruction set. The survey behind [surface](surface.md) ran on
    macOS 27 on Apple silicon. Until one is, tests are admitted on the newer release and marked (§4).
 3. **Continuous checking on a Mac.** Which machine runs the `oracle` and `macho` configurations for every change

@@ -14,9 +14,17 @@ present tense and carry no history: git has it.
   A document that disagrees with either is wrong: change it in the same commit.
 - Sections are numbered, because source code cites them as `docs/<dir>/<file>.md §N`. Do not renumber; add at the
   end, or as a subsection at the end of a section.
-- Do not append progress notes, dated sections, plans of work, reviews or records of runs.
+- Do not append progress notes, dated sections, plans of work, reviews or records of runs. **The one plan of work is
+  [roadmap.md](roadmap.md):** the milestones, their exits and the designs each needs, with no dates and no progress.
+- A high-level design is in `designs/`, and flags what needs a low-level design. A low-level design is in `lld/`, and
+  is written when its milestone starts, not before ([roadmap §1](roadmap.md)).
 - A decision is written as a rule with its reason, in the document of the thing it governs.
 - An open item goes in the last section of the document it belongs to.
+
+## The milestones
+
+[roadmap.md](roadmap.md): the order of the work, what ends each milestone, the decisions that wait for the owner, and
+the risks.
 
 ## Requirements
 
@@ -36,4 +44,21 @@ present tense and carry no history: git has it.
 
 ## Designs
 
-None yet. A design goes in `designs/`, and says which requirement each of its rules serves.
+Each says which requirements it serves, and ends with the low-level designs it calls for.
+
+| Document | Contents |
+|---|---|
+| [designs/build-and-harness.md](designs/build-and-harness.md) | The tree, the build, the Mach-O link, the test harness, admission of tests, the checks |
+| [designs/libraries.md](designs/libraries.md) | What each library defines, the object model, bridging, constants, class clusters, classes by name, the kit interface |
+| [designs/text.md](designs/text.md) | String storage, encodings, formats, Unicode's data, the seam over ICU |
+| [designs/run-loop.md](designs/run-loop.md) | The loop and the wait set, the main queue, operations, processes, threads, notices |
+| [designs/storage.md](designs/storage.md) | URLs, property lists, bundles, preferences, keyed archives |
+| [designs/dynamic.md](designs/dynamic.md) | Key-value coding, observing, invocations and forwarding, undo |
+| [designs/url-loading.md](designs/url-loading.md) | Sessions, protocols, the transport |
+
+## Low-level designs
+
+| Document | Contents |
+|---|---|
+| [lld/harness.md](lld/harness.md) | A test case, the lines a test executable reports, the runner, admission, fixtures |
+| [lld/constants.md](lld/constants.md) | The compiler's constant objects: layouts, symbols, when they are usable, behaviour |

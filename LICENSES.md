@@ -11,6 +11,7 @@ Nothing is used yet. Allowed, and expected:
 | Apple's `libobjc` and `libSystem`, as installed on a Mac | proprietary system libraries | the Mach-O build's tests on a Mac ([oracle §2](docs/requirements/oracle.md)) | dynamic link; never shipped |
 | Apple's Foundation and CoreFoundation, as installed on a Mac | proprietary system libraries | the oracle configuration of the tests only | dynamic link; never shipped, never linked with Tiqsi's libraries |
 | Clang, `lld`, `compiler-rt`, `libunwind` | Apache-2.0 with LLVM Exception | all builds | toolchain |
+| CMake, Ninja | BSD-3-Clause, Apache-2.0 | all builds ([build-and-test §3](docs/requirements/build-and-test.md)) | build tools; never shipped |
 
 Candidates, each with what is still to settle:
 
@@ -23,7 +24,6 @@ Candidates, each with what is still to settle:
 | The C CoreFoundation inside swift-corelibs-foundation, as a source | Apache-2.0 | parts of CoreFoundation | a check file by file ([provenance §5](docs/requirements/provenance.md)); each file used is listed here by path |
 | Apple's published CoreFoundation, as a source | APSL-2.0 | parts of CoreFoundation that swift-corelibs-foundation lacks | a check file by file ([provenance §5](docs/requirements/provenance.md)); each file used is listed here by path and stays APSL |
 | Cocotron's Foundation, as a source | MIT | parts of Foundation | a check file by file ([provenance §5](docs/requirements/provenance.md)); each file used is listed here by path |
-| CMake, Ninja | BSD-3-Clause, Apache-2.0 | the build | [build-and-test §6](docs/requirements/build-and-test.md) |
 
 Rejected: the GPL in every version that is not the LGPL, and other licences that bind the work they are combined
 with. Not used: an LGPL library linked statically or vendored; GNUstep's sources as a reference for our own code;

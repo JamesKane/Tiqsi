@@ -17,6 +17,8 @@ Where Tiqsi is built and run, what the build must be able to do, and what is ins
 
 - **Green means green on a Mac and on FreeBSD.** Linux is a convenience and is kept green too.
 - What only one system has is behind the platform seam ([binary interface §8](binary-interface.md)).
+- **FreeBSD on amd64 is checked in a jail of Tiqsi's own,** on the build host that Otorongo uses, reached over SSH. A
+  jail of our own keeps the two projects' packages apart. The host's name is not in the repository.
 
 ## 2. Toolchains
 
@@ -32,6 +34,8 @@ Where Tiqsi is built and run, what the build must be able to do, and what is ins
 
 ## 3. The build
 
+**CMake describes the build and Ninja runs it,** because they build Objective-C on all three systems and make
+frameworks on a Mac. BSD `make` is not on a Mac, and a Swift package has no Objective-C runtime to target off one.
 One description builds everything, on each system:
 
 1. **Both libraries, in the build that system makes,** with CoreFoundation first and never the other way round.
@@ -68,11 +72,6 @@ exit status is the result.
 
 ## 6. Open items
 
-1. **The build tool.** CMake with Ninja builds Objective-C on all three systems, is what `libobjc2` uses, and
-   makes frameworks on a Mac; BSD `make` is in FreeBSD's base and not on a Mac. Not decided. A Swift package
-   cannot build it: SwiftPM has no Objective-C runtime to target off a Mac.
-2. **Checking FreeBSD from a Mac.** A FreeBSD virtual machine on the Mac, or a jail on a build host reached over
-   SSH as Otorongo uses. Not decided.
-3. **aarch64 on FreeBSD** has no machine named for it.
-4. **How AbyssBSD's build takes the source** for its Mach-O bundle: by this build with a cross toolchain, or by
+1. **aarch64 on FreeBSD** has no machine named for it.
+2. **How AbyssBSD's build takes the source** for its Mach-O bundle: by this build with a cross toolchain, or by
    compiling the file lists with its own tools.

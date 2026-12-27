@@ -39,12 +39,14 @@ from the library that the programs import it from** ([surface §1](surface.md), 
   `NSDate`, `NSURL`, `NSLocale`, `NSTimeZone`, `NSCalendar`, `NSNull`, their mutable forms, and with them
   `NSException`, `NSInvocation`, `NSRunLoop`, `NSTimer`, `NSUserDefaults`, `NSInputStream`, `NSConstantArray` and
   `NSConstantDictionary`. Their code is Objective-C, in the library that is otherwise C.
-- `NSString`, `NSNumber`, `NSValue`, `NSError` and the rest are Foundation's.
+- `NSString`, `NSNumber`, `NSValue`, `NSError` and the rest are exported from Foundation. Those that are bridged are
+  defined in CoreFoundation and re-exported ([libraries §2](../designs/libraries.md)).
 - `NSObject` is imported from `libobjc` by every program, and from CoreFoundation by two of the older games. In
   the personality it is reachable under both names.
 - `___CFConstantStringClassReference` and the exception type of `NSException` are CoreFoundation's.
 
-The ELF build has no such binding. It keeps the same division, so that one source serves both.
+The ELF build has no such binding. It defines each class in the same library as the Mach-O build does, so that one
+source serves both.
 
 ## 4. Layouts the compiler fixes
 
@@ -53,7 +55,7 @@ libraries supply:
 
 | Constant | ELF, on `libobjc2` | Mach-O |
 |---|---|---|
-| Strings | The constant string class of the runtime's interface | `___CFConstantStringClassReference`, with CoreFoundation's string layout |
+| Strings | The constant string class of the runtime's interface; an ASCII string of up to eight characters is packed into the pointer itself, with a class that is registered with the runtime. `CFSTR()` uses CoreFoundation's layout, as on Mach-O | `___CFConstantStringClassReference`, with CoreFoundation's string layout |
 | Integer, float and double numbers | Not laid out by the compiler | `NSConstantIntegerNumber`, `NSConstantFloatNumber`, `NSConstantDoubleNumber` |
 | Arrays and dictionaries | Not laid out by the compiler | `NSConstantArray`, `NSConstantDictionary` |
 
@@ -129,9 +131,10 @@ A session service is optional: without it the class works inside the process and
 ## 10. Open items
 
 1. **Nothing has run.** The evidence is a framework of three classes on `libobjc2`, subclassed by a program, with
-   a later release of the framework under the same program binary, on Linux and FreeBSD amd64. Not shown:
-   aarch64; exceptions, blocks and `@synchronized` on FreeBSD; a constant string of ours; anything on an
-   Apple-ABI runtime.
+   a later release of the framework under the same program binary, on Linux and FreeBSD amd64;
+   and trials of a few classes: our constant strings in both builds, on a Mac, on FreeBSD amd64 and on Linux aarch64;
+   and on FreeBSD amd64 an exception thrown through a C function, blocks and `@synchronized`. Not shown: FreeBSD on
+   aarch64; an exception through frames of C++ in the ELF build.
 2. **`NSObject`.** On a Mac the runtime defines it and CoreFoundation adds to it by a category. `libobjc2` leaves
    it to Foundation. Which build defines how much of it, and how the personality makes it reachable under both
    library names (§3), is not designed.
@@ -143,6 +146,7 @@ A session service is optional: without it the class works inside the process and
    interface must allow the first and the third.
 5. **`NSInvocation`** needs libffi or code of our own for each instruction set and calling convention.
 6. **Tagged pointers** for small numbers, dates and strings are Apple's optimisation, not a part of the compiled
-   interface of a program. Not required; whether they are worth having is not measured.
+   interface of a Mach-O program. In the ELF build the compiler makes them for short constant strings (§4), and
+   there they are required. Beyond that they are not required; whether they are worth having is not measured.
 7. **Service transports** (§8): Foundation in C and Objective-C must speak Otorongo's service protocol itself,
    since Otorongo's client library is Swift. The protocol's description is Otorongo's `docs/desktop/services.md`.

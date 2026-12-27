@@ -1,0 +1,8 @@
+# Packages of the FreeBSD jail (tools/ci/make-jail.sh), one a line.
+# Clang and lld are the base system's.
+cmake-core
+ninja
+libobjc2
+libdispatch
+python3
+rsync
