@@ -1,0 +1,10 @@
+# Build output and temporary files (docs/requirements/build-and-test.md §5)
+/build/
+.build/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+__pycache__/
