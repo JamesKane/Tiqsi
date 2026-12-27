@@ -8,6 +8,7 @@
 
 #include <stdlib.h>
 
+#include "TqPattern.h"
 #include "TqRuntime.h"
 #include "TqLocale.h"
 
@@ -376,6 +377,8 @@ static bool has_end(NSString *self, NSString *string, NSStringCompareOptions opt
 - (NSRange)rangeOfString:(NSString *)string options:(NSStringCompareOptions)options range:(NSRange)range locale:(id)locale {
     TQ_CHECK_NIL(string);
     TQ_CHECK_RANGE(range, [self length]);
+    if (options & NSRegularExpressionSearch)
+        return ns(TqStringFindPattern((CFStringRef)self, (CFStringRef)string, cf(range), options));
     return ns(TqStringFind((CFStringRef)self, (CFStringRef)string, cf(range), TqOptionsInLocale(options, TqLocaleOf(locale))));
 }
 - (NSRange)rangeOfString:(NSString *)string options:(NSStringCompareOptions)options range:(NSRange)range {
@@ -474,7 +477,7 @@ static bool has_end(NSString *self, NSString *string, NSStringCompareOptions opt
     TQ_CHECK_NIL(replacement);
     TQ_CHECK_RANGE(range, [self length]);
     NSMutableString *copy = [[self mutableCopy] autorelease];
-    if (!TqReplaceAll((CFMutableStringRef)copy, (CFStringRef)target, (CFStringRef)replacement, cf(range), options))
+    if (![copy replaceOccurrencesOfString:target withString:replacement options:options range:range])
         return [[self copy] autorelease];
     return [[copy copy] autorelease];
 }
@@ -966,6 +969,8 @@ static int hexadecimal(UniChar c) {
     TQ_CHECK_NIL(target);
     TQ_CHECK_NIL(replacement);
     TQ_CHECK_RANGE(range, [self length]);
+    if (options & NSRegularExpressionSearch)
+        return (NSUInteger)TqReplacePattern((CFMutableStringRef)self, (CFStringRef)target, (CFStringRef)replacement, cf(range), options);
     return (NSUInteger)TqReplaceAll((CFMutableStringRef)self, (CFStringRef)target, (CFStringRef)replacement, cf(range), options);
 }
 

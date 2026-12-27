@@ -30,7 +30,7 @@ static void say(NSString *format, ...) {
     *to = 0;
     if (!story)
         story = [[NSMutableString alloc] init];
-    [story appendFormat:@"%s%s", [story length] ? "\n" : "", line];
+    [story appendFormat:@"%s%@", [story length] ? "\n" : "", [NSString stringWithUTF8String:line]];
 }
 static NSString *told(void) {
     NSString *all = [[story copy] autorelease];

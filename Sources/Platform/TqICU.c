@@ -15,11 +15,13 @@
 #include <unicode/uloc.h>
 #include <unicode/ulocdata.h>
 #include <unicode/unum.h>
+#include <unicode/uregex.h>
 #include <unicode/uset.h>
 #include <unicode/ustring.h>
 #include <unicode/utrans.h>
 
 #include "TqLocaleData.h"
+#include "TqPattern.h"
 
 enum { Room = 512 };
 #define LENGTH(ARRAY) ((int)(sizeof(ARRAY) / sizeof *(ARRAY)))
@@ -600,4 +602,85 @@ int TqDataHostInASCII(const char *host, long length, char *result, int room) {
     int32_t made = uidna_nameToASCII_UTF8(rules, host, (int32_t)length, result, room, &info, &error);
     uidna_close(rules);
     return U_SUCCESS(error) && !info.errors && made <= room ? made : 0;
+}
+
+/* ---- Regular expressions. A TqRegex is ICU's own object. */
+
+TqRegex *TqRegexOpen(const UniChar *text, CFIndex length, unsigned options, const char **error) {
+    static const uint32_t flags[] = {UREGEX_CASE_INSENSITIVE, UREGEX_COMMENTS, UREGEX_LITERAL, UREGEX_DOTALL, UREGEX_MULTILINE, UREGEX_UNIX_LINES,
+                                     UREGEX_UWORD};
+    uint32_t wanted = 0;
+    for (int i = 0; i < LENGTH(flags); i++)
+        if (options & 1u << i)
+            wanted |= flags[i];
+    UErrorCode code = U_ZERO_ERROR;
+    URegularExpression *made = length > INT32_MAX ? NULL : uregex_open((const UChar *)text, (int32_t)length, wanted, NULL, &code);
+    if (made && U_SUCCESS(code))
+        return (TqRegex *)made;
+    if (error)
+        *error = u_errorName(code);
+    uregex_close(made);
+    return NULL;
+}
+TqRegex *TqRegexClone(const TqRegex *regex) {
+    UErrorCode code = U_ZERO_ERROR;
+    return (TqRegex *)uregex_clone((const URegularExpression *)regex, &code);
+}
+void TqRegexClose(TqRegex *regex) { uregex_close((URegularExpression *)regex); }
+int TqRegexGroups(const TqRegex *regex) {
+    UErrorCode code = U_ZERO_ERROR;
+    return uregex_groupCount((URegularExpression *)(uintptr_t)regex, &code);
+}
+int TqRegexGroupNamed(const TqRegex *regex, const char *name) {
+    UErrorCode code = U_ZERO_ERROR;
+    int number = uregex_groupNumberFromCName((URegularExpression *)(uintptr_t)regex, name, -1, &code);
+    return U_SUCCESS(code) ? number : -1;
+}
+
+typedef struct {
+    TqRegexTake take;
+    void *info;
+    bool stopped;
+} Watch;
+static UBool on_progress(const void *context, int64_t index) {
+    Watch *watch = (Watch *)(uintptr_t)context;
+    (void)index;
+    if (!watch->stopped && !watch->take(NULL, 0, 1, watch->info))
+        watch->stopped = true;
+    return !watch->stopped;
+}
+static UBool on_steps(const void *context, int32_t steps) { return on_progress(context, steps); }
+
+void TqRegexRun(TqRegex *regex, const UniChar *text, CFIndex length, CFRange range, unsigned options, TqRegexTake take, void *info) {
+    URegularExpression *own = (URegularExpression *)regex;
+    UErrorCode code = U_ZERO_ERROR;
+    Watch watch = {take, info, false};
+    int groups = uregex_groupCount(own, &code) + 1;
+    CFRange *ranges = calloc((size_t)groups, sizeof *ranges);
+    uregex_setText(own, (const UChar *)text, (int32_t)length, &code);
+    uregex_setRegion(own, (int32_t)range.location, (int32_t)(range.location + range.length), &code);
+    uregex_useTransparentBounds(own, options & 8 ? true : false, &code);
+    uregex_useAnchoringBounds(own, options & 16 ? false : true, &code);
+    if (options & 1) {
+        uregex_setFindProgressCallback(own, on_progress, &watch, &code);
+        uregex_setMatchCallback(own, on_steps, &watch, &code);
+    }
+    unsigned flags = 0;
+    while (!watch.stopped && U_SUCCESS(code)) {
+        bool found = options & 4 ? uregex_lookingAt(own, -1, &code) : uregex_findNext(own, &code);
+        flags = (uregex_hitEnd(own, &code) ? 4u : 0) | (uregex_requireEnd(own, &code) ? 8u : 0);
+        if (!found || U_FAILURE(code))
+            break;
+        for (int i = 0; i < groups; i++) {
+            int32_t from = uregex_start(own, i, &code), to = uregex_end(own, i, &code);
+            ranges[i] = from < 0 ? CFRangeMake(kCFNotFound, 0) : CFRangeMake(from, to - from);
+        }
+        if (!take(ranges, groups, flags, info))
+            watch.stopped = true;
+        if (options & 4)
+            break;
+    }
+    free(ranges);
+    if (!watch.stopped && options & 2)
+        take(NULL, 0, 2 | flags | (U_FAILURE(code) ? 16u : 0), info);
 }

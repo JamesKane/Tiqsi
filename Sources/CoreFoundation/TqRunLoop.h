@@ -92,6 +92,8 @@ void TqTimerCall(CFRunLoopTimerRef timer);
 CFRunLoopSourceRef TqSourceCreateForDescriptor(CFAllocatorRef allocator, CFIndex order, int descriptor, const CFRunLoopSourceContext *context,
                                                void (*ready)(void *info, unsigned ready));
 void TqSourceSetInterest(CFRunLoopSourceRef source, unsigned interest);
+/* Signals it, and wakes every loop that has it. */
+void TqSourceRing(CFRunLoopSourceRef source);
 
 /* ---- For NSThread, in the Foundation library */
 

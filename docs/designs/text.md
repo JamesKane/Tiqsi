@@ -83,3 +83,9 @@ work.
 
 1. The CoreFoundation of swift-corelibs-foundation has files for most of this under Apache-2.0, though not its tables of
    Unicode's data ([provenance §5](../requirements/provenance.md)). Each LLD says which are adapted.
+
+## 9. The scanner
+
+`NSScanner` reads a string from a place that moves only when something was read. A number ends where no more of it can follow, one out of range is the
+nearest there is, and the digits of every script count. The decimal separator is the locale's, and grouping is not read. `scanDecimal:` is absent, since
+`NSDecimal` is.

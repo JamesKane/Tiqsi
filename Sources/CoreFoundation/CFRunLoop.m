@@ -416,6 +416,13 @@ void CFRunLoopSourceSignal(CFRunLoopSourceRef source) {
     source->signalled = source->item.valid;
     TqLoopsUnlock();
 }
+void TqSourceRing(CFRunLoopSourceRef source) {
+    TqLoopsLock();
+    source->signalled = source->item.valid;
+    for (size_t i = 0; i < source->item.loops.count; i++)
+        ring(source->item.loops.items[i]);
+    TqLoopsUnlock();
+}
 
 /* ---- Observers */
 

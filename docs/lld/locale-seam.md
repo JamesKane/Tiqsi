@@ -118,3 +118,17 @@ English, Swedish, German phone books and Spanish; changing case; numbers in form
 3. **In Chinese, a letter with a tone mark comes before the plain one here, and after it on a Mac** (`é`, `e`). The orders of pinyin that both
    have are of different releases of the data.
 4. With an order forced and case ignored, Swedish and German phone books place a few letters otherwise than a Mac, whose answers there contradict each other.
+
+## 11. Regular expressions
+
+`NSRegularExpression`, `NSRegularExpressionSearch` in `NSString`, and the operators `MATCHES` and `LIKE` of [predicates](predicates.md) share
+`TqPattern.c`, which stands on ICU's.
+
+- A pattern is compiled once and never changes. Each use works on a clone, so that threads need no lock.
+- The last eight patterns that were given as strings are kept.
+- Ranges are in UTF-16, which is ICU's own unit, so none is converted.
+- A template is read by us: `$` and digits are a group, as many digits as there are groups for, and a backslash takes the next character as it is.
+- A faulty pattern is error 2048 of `NSCocoaErrorDomain`, with the pattern under `NSInvalidValue`.
+- **`NSDataDetector` is absent:** what it finds is Apple's data.
+
+Tests: `Tests/patterns/`.

@@ -281,3 +281,11 @@ bool TqStringBoolean(CFStringRef string) {
     UniChar c = TqRead(&reader, index);
     return c == 'Y' || c == 'y' || c == 'T' || c == 't' || (c >= '1' && c <= '9');
 }
+
+int TqDigitOf(uint32_t character) {
+    if (character < 0x80)
+        return character >= '0' && character <= '9' ? (int)character - '0' : -1;
+    int digit = TqUnicodeOf(character)->digit;
+    return digit <= 9 ? digit : -1;
+}
+double TqRealFrom(const char *text) { return strtod_l(text, NULL, TqCLocale()); }

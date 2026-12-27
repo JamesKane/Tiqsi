@@ -86,4 +86,18 @@ JSON needs none.
 
 ## 8. Open items
 
-1. JSON is not built (M9).
+1. Keyed archives are not built (M11).
+
+## 9. JSON
+
+`NSJSONSerialization.m` reads and writes UTF-8 bytes. UTF-16 and UTF-32 are told by their mark, or by where the zeros are in the first four bytes, and
+are converted first.
+
+- **What a Mac accepts is accepted:** a comma before a closing bracket, and of two equal keys the first. With `NSJSONReadingJSON5Allowed`, JSON5.
+- A whole number is `long long`, above that `unsigned long long`, and above that a `double`. A Mac keeps the last exactly, as an
+  `NSDecimalNumber`, which is not built.
+- Arrays and dictionaries lie at most 512 deep within one another.
+- An error has code 3840, the index of the byte, and the line and column in its text, as on a Mac.
+- `NSJSONReadingMutableLeaves` does nothing, as on a Mac.
+- Real numbers are written with 17 digits, which read back to the same number.
+- Sorted keys are in the order of `compare:` without case, with numbers by their value.

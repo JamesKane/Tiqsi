@@ -17,4 +17,13 @@ CF_EXPORT CFDictionaryRef _CFCopySystemVersionDictionary(void);
 CF_EXPORT const CFStringRef _kCFSystemVersionProductNameKey, _kCFSystemVersionProductVersionKey, _kCFSystemVersionProductVersionExtraKey,
     _kCFSystemVersionBuildVersionKey;
 
+
+#ifdef __APPLE__
+extern char **environ;
+#define TqEnvironment environ
+#else /* the program has it, and no library: a linker that wants every name must not look for it */
+extern char **environ __attribute__((weak));
+#define TqEnvironment (&environ ? environ : NULL)
+#endif
+
 #endif

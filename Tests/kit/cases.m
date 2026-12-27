@@ -3,10 +3,17 @@
 #include "../Harness/tq.h"
 
 #import <Foundation/Foundation.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "kit.h"
+#include <CoreFoundation/CFMessagePort.h>
+#include <poll.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <sys/un.h>
+#include <unistd.h>
 
 @interface TqtGlyphFace : NSObject
 @property (readonly) int width;
@@ -169,4 +176,72 @@ CHILD(has_a_face_with_a_field) {
 TEST(face_with_a_field, "a kit's type with a face") {
     tq_process child = tq_child("has_a_face_with_a_field", NULL);
     EXPECT_INT(tq_finish(&child), -1);
+}
+
+/* ---- Message ports, from outside (docs/lld/local-ports.md §2, §3) */
+
+static int raw_socket(const char *path, bool listens) {
+    struct sockaddr_un address = {.sun_family = AF_UNIX};
+    strncpy(address.sun_path, path, sizeof address.sun_path - 1);
+    int descriptor = socket(AF_UNIX, SOCK_STREAM, 0);
+    if (listens ? !bind(descriptor, (struct sockaddr *)&address, sizeof address) : !connect(descriptor, (struct sockaddr *)&address, sizeof address))
+        return descriptor;
+    close(descriptor);
+    return -1;
+}
+/* Whether the port ends a connection that sends this. */
+static bool ends_after(const char *path, const void *bytes, size_t length) {
+    int descriptor = raw_socket(path, false);
+    char byte;
+    struct pollfd asked = {.fd = descriptor, .events = POLLIN};
+    bool ended = descriptor >= 0 && write(descriptor, bytes, length) == (ssize_t)length && poll(&asked, 1, 500) == 1 && read(descriptor, &byte, 1) <= 0;
+    close(descriptor);
+    return ended;
+}
+static CFDataRef no_answer(CFMessagePortRef port, SInt32 number, CFDataRef data, void *info) {
+    (void)port, (void)number, (void)data, (void)info;
+    return NULL;
+}
+
+TEST(message_port_files, "CFMessagePortCreateLocal") {
+    NSFileManager *files = [NSFileManager defaultManager];
+    char runtime[256], folder[300], path[400] = "";
+    snprintf(runtime, sizeof runtime, "%s/tqXXXXXX", [[NSTemporaryDirectory() stringByStandardizingPath] fileSystemRepresentation]);
+    EXPECT(mkdtemp(runtime) != NULL);
+    setenv("XDG_RUNTIME_DIR", runtime, 1);
+    snprintf(folder, sizeof folder, "%s/tiqsi-ports", runtime);
+    CFMessagePortRef port = CFMessagePortCreateLocal(NULL, CFSTR("tqt"), no_answer, NULL, NULL);
+    EXPECT(port != NULL);
+    struct stat about;
+    EXPECT(!stat(folder, &about) && (about.st_mode & 0777) == 0700);
+    NSArray *inside = [files contentsOfDirectoryAtPath:[NSString stringWithUTF8String:folder] error:NULL];
+    EXPECT_UINT([inside count], 2);
+    for (NSString *each in inside)
+        if (![each hasSuffix:@".lock"])
+            snprintf(path, sizeof path, "%s/%s", folder, [each UTF8String]);
+
+    uint8_t junk[24] = "nothing of ours........", request[24] = {'T', 'q', 'P', '1', 2}, name[27] = {'T', 'q', 'P', '1', 1}, large[24] = {'T', 'q', 'P', '1', 1};
+    name[16] = 3;
+    memcpy(name + 24, "abc", 3); /* another name */
+    large[19] = 0x7F;
+    EXPECT(ends_after(path, junk, 24) && ends_after(path, request, 24) && ends_after(path, name, 27) && ends_after(path, large, 24));
+    EXPECT(CFMessagePortIsValid(port));
+
+    CFMessagePortInvalidate(port);
+    CFRelease(port);
+    EXPECT_UINT([[files contentsOfDirectoryAtPath:[NSString stringWithUTF8String:folder] error:NULL] count], 0);
+
+    /* What a process leaves that died: a socket that nobody listens to. */
+    close(raw_socket(path, true));
+    EXPECT(CFMessagePortCreateRemote(NULL, CFSTR("tqt")) == NULL);
+    port = CFMessagePortCreateLocal(NULL, CFSTR("tqt"), no_answer, NULL, NULL);
+    CFMessagePortRef remote = CFMessagePortCreateRemote(NULL, CFSTR("tqt"));
+    EXPECT(port && remote);
+    if (port)
+        CFMessagePortInvalidate(port);
+
+    chmod(folder, 0755); /* open to others */
+    EXPECT(CFMessagePortCreateLocal(NULL, CFSTR("tqt"), no_answer, NULL, NULL) == NULL);
+    unsetenv("XDG_RUNTIME_DIR");
+    [files removeItemAtPath:[NSString stringWithUTF8String:runtime] error:NULL];
 }

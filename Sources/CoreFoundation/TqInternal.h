@@ -41,6 +41,9 @@ enum {
     TqTypeTimeZone,
     TqTypeCalendar,
     TqTypeStringTokenizer,
+    TqTypeMessagePort,
+    TqTypeMachPort,
+    TqTypeUserNotification,
     TqTypeEndOfOurs,
     TqTypeFirstOfKits = 256,
     TqTypeEnd = 1 << 16,
@@ -134,6 +137,11 @@ void TqCompleteBlocks(void);
 - (CFTypeID)tq_typeID;
 @end
 #endif
+
+/* 0 to 9 for a decimal digit of any script, or -1. */
+TQ_SHARED int TqDigitOf(uint32_t character);
+/* What strtod gives in the C locale. */
+TQ_SHARED double TqRealFrom(const char *text);
 
 /* Ends the process with a message. For what cannot be reported in another way. */
 TQ_SHARED _Noreturn void TqFail(const char *format, ...) __attribute__((format(printf, 1, 2)));

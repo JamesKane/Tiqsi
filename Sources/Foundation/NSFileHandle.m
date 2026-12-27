@@ -23,6 +23,7 @@
 #include <unistd.h>
 
 #include "TqFiles.h"
+#include "TqMonitor.h"
 #include "TqRuntime.h"
 
 NSExceptionName const NSFileHandleOperationException = @"NSFileHandleOperationException";
@@ -34,7 +35,7 @@ NSString *const NSFileHandleNotificationDataItem = @"NSFileHandleNotificationDat
 NSString *const NSFileHandleNotificationFileHandleItem = @"NSFileHandleNotificationFileHandleItem";
 NSString *const NSFileHandleNotificationMonitorModes = @"NSFileHandleNotificationMonitorModes";
 
-/* A descriptor, which closes when the last that uses it lets go: the handle, or a source that watches it. */
+/* A descriptor, which closes when the last that uses it lets go: the handle, or a watch of it. */
 typedef struct {
     _Atomic int users;
     int number;
@@ -51,7 +52,8 @@ static void let_go(TqDescriptor *descriptor) {
 
 typedef struct {
     id handle; /* weak: a watch does not keep its handle */
-    dispatch_source_t source;
+    TqDescriptor *descriptor;
+    TqMonitor *monitor;
     void (^block)(NSFileHandle *);
 } TqWatch;
 
@@ -241,56 +243,43 @@ static BOOL seek(int file, long long offset, int whence, unsigned long long *pla
 
 /* ---- Watching */
 
+static void call_block(void *context) {
+    TqWatch *watch = context;
+    NSFileHandle *handle = objc_loadWeakRetained(&watch->handle);
+    if (!handle)
+        return;
+    @autoreleasepool {
+        watch->block(handle);
+    }
+    [handle release];
+}
+static void unwatched(void *context) {
+    TqWatch *watch = context;
+    objc_destroyWeak(&watch->handle);
+    [watch->block release];
+    let_go(watch->descriptor);
+    free(watch);
+}
 - (void)tq_watch:(int)which with:(void (^)(NSFileHandle *))block {
-    TqWatch *made = NULL;
-    TqDescriptor *descriptor = NULL;
     pthread_mutex_lock(&OWN->lock);
     TqWatch *old = OWN->watches[which];
+    /* Within the lock, since the old one may be gone as soon as it is cancelled. */
     OWN->watches[which] = NULL;
+    if (old)
+        TqMonitorCancel(old->monitor);
     if (block && OWN->descriptor) {
-        descriptor = OWN->descriptor;
-        atomic_fetch_add(&descriptor->users, 1);
-        made = calloc(1, sizeof *made);
+        TqWatch *made = calloc(1, sizeof *made);
+        made->descriptor = OWN->descriptor;
+        atomic_fetch_add(&made->descriptor->users, 1);
         made->block = [block copy];
         objc_initWeak(&made->handle, self);
-        dispatch_source_type_t type = which ? DISPATCH_SOURCE_TYPE_WRITE : DISPATCH_SOURCE_TYPE_READ;
         dispatch_queue_t queue = dispatch_queue_create("org.tiqsi.file-handle", NULL);
-        made->source = dispatch_source_create(type, (uintptr_t)descriptor->number, 0, queue);
+        made->monitor = TqMonitorCreate(which ? TqMonitorWrite : TqMonitorRead, made->descriptor->number, queue, made, call_block, unwatched);
         dispatch_release(queue);
         OWN->watches[which] = made;
+        TqMonitorResume(made->monitor);
     }
     pthread_mutex_unlock(&OWN->lock);
-    if (made) {
-        dispatch_source_set_event_handler(made->source, ^{
-            NSFileHandle *handle = objc_loadWeakRetained(&made->handle);
-            if (!handle)
-                return;
-            bool again;
-            do {
-                @autoreleasepool {
-                    made->block(handle);
-                }
-                again = false;
-#ifndef __APPLE__ /* elsewhere libdispatch may tell of the end together with the last bytes, and then no more */
-                struct pollfd state = {descriptor->number, POLLIN, 0};
-                again = !which && !dispatch_source_testcancel(made->source) && poll(&state, 1, 0) > 0 && state.revents & POLLHUP;
-#endif
-            } while (again);
-            [handle release];
-        });
-        dispatch_source_set_cancel_handler(made->source, ^{
-            objc_destroyWeak(&made->handle);
-            [made->block release];
-            free(made);
-            let_go(descriptor);
-        });
-        dispatch_resume(made->source);
-    }
-    if (old) {
-        dispatch_source_t source = old->source;
-        dispatch_source_cancel(source);
-        dispatch_release(source);
-    }
 }
 static id block_of(NSFileHandle *self, int which) {
     TqHandle *own = self->_tq_handle;

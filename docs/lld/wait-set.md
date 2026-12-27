@@ -53,3 +53,15 @@ would be reported without end.
 
 Through the loop, in `Tests/loops/`: a descriptor ready to read, to write and at its end; two sources on one descriptor; a change
 from another thread during a wait. The wait set has no public face, so nothing states it alone.
+
+## 5. Monitors
+
+`TqMonitor.c` does work on a queue when a descriptor is ready or a process has ended: for file handles, tasks and message ports. On a Mac it is
+a source of libdispatch. **Elsewhere it is one thread of ours that waits in `poll`,** because FreeBSD's libdispatch 6.1 loses every source that is
+made after one for a descriptor has fired: setting that one up again from a worker thread leaves its manager thread waiting for ever. A program's
+own sources meet that defect all the same.
+
+- A monitor is looked for by a number that is never used again, so an answer of `poll` for one that has ended is dropped.
+- It is called again only after its function has returned, and only while it is not suspended.
+- The function that ends it runs on the same queue after the last call, and only then is the descriptor closed.
+- A process is a descriptor too: a `pidfd` on Linux, a `kqueue` with one event on FreeBSD.

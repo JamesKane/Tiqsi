@@ -157,7 +157,8 @@ static const char *const names[] = {
     [TqTypeRunLoopSource] = "CFRunLoopSource", [TqTypeRunLoopObserver] = "CFRunLoopObserver",
     [TqTypeRunLoopTimer] = "CFRunLoopTimer", [TqTypeFileDescriptor] = "CFFileDescriptor",
     [TqTypeURL] = "CFURL", [TqTypeBundle] = "CFBundle", [TqTypePlugIn] = "CFPlugIn", [TqTypeLocale] = "CFLocale",
-    [TqTypeTimeZone] = "CFTimeZone", [TqTypeCalendar] = "CFCalendar", [TqTypeStringTokenizer] = "CFStringTokenizer", [TqTypeArchiveReference] = "CFKeyedArchiverUID", [TqTypeReadStream] = "CFReadStream", [TqTypeWriteStream] = "CFWriteStream",
+    [TqTypeTimeZone] = "CFTimeZone", [TqTypeCalendar] = "CFCalendar", [TqTypeStringTokenizer] = "CFStringTokenizer", [TqTypeMessagePort] = "CFMessagePort",
+    [TqTypeMachPort] = "CFMachPort", [TqTypeUserNotification] = "CFUserNotification", [TqTypeArchiveReference] = "CFKeyedArchiverUID", [TqTypeReadStream] = "CFReadStream", [TqTypeWriteStream] = "CFWriteStream",
 };
 
 const char *TqTypeName(CFTypeID type) {

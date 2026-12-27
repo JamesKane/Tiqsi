@@ -77,7 +77,7 @@ subclass behind the functions.
 
 ## 7. Open items
 
-1. Streams on sockets are M9's.
+1. Streams on sockets are not built. They come with the network (M10).
 
 ## 8. Files
 

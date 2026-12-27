@@ -100,6 +100,9 @@ static NSString *cocoa_description(NSError *error) {
     const TqCocoaText *text = cocoa_text(error);
     if (!text)
         return nil;
+    NSString *value = [error code] == NSFormattingError ? [[error userInfo] objectForKey:@"NSInvalidValue"] : nil;
+    if (value)
+        return [NSString stringWithFormat:@"The value “%@” is invalid.", value];
     if (is_sentence(text))
         return [NSString stringWithUTF8String:text->failed];
     NSString *path = [[error userInfo] objectForKey:NSFilePathErrorKey];

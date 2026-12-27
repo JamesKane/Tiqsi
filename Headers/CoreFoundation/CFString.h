@@ -155,4 +155,22 @@ CF_EXPORT CFIndex CFStringGetHyphenationLocationBeforeIndex(CFStringRef string, 
 /* In no header of the documented interface (docs/lld/unicode-tables.md §6). */
 CF_EXPORT CFRange CFStringGetRangeOfCharacterClusterAtIndex(CFStringRef string, CFIndex charIndex, CFIndex type);
 
+/* ---- Characters outside the first plane, which are two units */
+
+CF_INLINE Boolean CFStringIsSurrogateHighCharacter(UniChar character) { return character >= 0xD800 && character <= 0xDBFF; }
+CF_INLINE Boolean CFStringIsSurrogateLowCharacter(UniChar character) { return character >= 0xDC00 && character <= 0xDFFF; }
+CF_INLINE UTF32Char CFStringGetLongCharacterForSurrogatePair(UniChar surrogateHigh, UniChar surrogateLow) {
+    return ((UTF32Char)(surrogateHigh - 0xD800) << 10) + (UTF32Char)(surrogateLow - 0xDC00) + 0x10000;
+}
+/* False if the character is one unit, which is then the first. */
+CF_INLINE Boolean CFStringGetSurrogatePairForLongCharacter(UTF32Char character, UniChar *surrogates) {
+    if (character < 0x10000) {
+        surrogates[0] = (UniChar)character;
+        return false;
+    }
+    surrogates[0] = (UniChar)(((character - 0x10000) >> 10) + 0xD800);
+    surrogates[1] = (UniChar)(((character - 0x10000) & 0x3FF) + 0xDC00);
+    return true;
+}
+
 #endif

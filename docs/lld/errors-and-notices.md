@@ -62,5 +62,4 @@ an observer that is gone, a post by each face.
 
 ## 5. Open items
 
-1. The queue of an observer's block needs `NSOperationQueue` (M9).
-2. The Darwin and the distributed center reach other processes, and are not here.
+1. The Darwin and the distributed center reach other processes, and are not here.

@@ -109,7 +109,8 @@ What differs between systems is behind one interface inside the libraries, and n
 | Subject | Natively | In the personality |
 |---|---|---|
 | What the run loop waits on | `kqueue` on FreeBSD, `epoll` on Linux | Mach ports and `kqueue` |
-| `CFMachPort`, `CFMessagePort` | A local port over a Unix socket, or absent by §5 of [surface](surface.md) | Mach ports |
+| `CFMachPort` | Absent: none can be made | Mach ports |
+| `CFUserNotification` | Absent: no service shows alerts, and none can be made | The same |
 | Folders (`NSSearchPathForDirectoriesInDomains`, the home directory) | The XDG folders, as Otorongo lays them out | `~/Library` and the folders of a Mac |
 | Preferences | `<domain>.plist` in the XDG configuration home | `~/Library/Preferences` |
 | Bundles | The executable in `Contents/FreeBSD` | The executable in `Contents/MacOS` |

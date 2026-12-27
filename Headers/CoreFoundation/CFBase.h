@@ -27,6 +27,8 @@
 #define CF_BRIDGED_MUTABLE_TYPE(T)
 #endif
 
+#define CF_INLINE static __inline__ __attribute__((always_inline))
+
 /* CF_ENUM(type, name) { … }, or CF_ENUM(type) { … } with no name. */
 #if defined(__OBJC__) || defined(__APPLE__)
 #define CF_ENUM_NAMED(type, name) enum name : type name; enum name : type

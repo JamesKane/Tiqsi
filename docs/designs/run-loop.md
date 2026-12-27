@@ -2,7 +2,7 @@
 
 # Threads, the run loop and what waits on it
 
-Status: partly built
+Status: built
 
 Serves tier 1's threads and loop, and tier 2's operations and processes ([surface §3, §4](../requirements/surface.md)).
 
@@ -58,18 +58,17 @@ sockets.
 
 - An operation queue is a scheduler over libdispatch: it decides which operation is ready, and libdispatch has the
   threads.
-- **An operation's state is known by observing its keys,** because a program's subclass of `NSOperation` reports
+- **An operation's state is known by the changes it announces for its keys,** because a program's subclass of `NSOperation` reports
   its own state so. This is why M8 comes first.
 - The main operation queue runs on the main queue, and so on the main loop.
 
 ## 7. Processes and ports
 
-- **`NSTask` starts a process with `posix_spawn`** and learns of its end from the system's event for one process,
-  through libdispatch. It installs no handler of `SIGCHLD` and never waits for "any child", because the program
-  may have children of its own.
+- **`NSTask` starts a process with `posix_spawn`** and learns of its end from the system's event for one
+  process. It installs no handler of `SIGCHLD` and never waits for "any child", because the program may have children of its own.
 - `CFMachPort` exists in the Mach-O build only.
-- `CFMessagePort` is a Mach port there. Natively it is a Unix socket in the session's runtime folder, and works
-  between processes that use Tiqsi.
+- `CFMessagePort` is a Unix socket in the session's runtime folder in both builds, and works between processes that use
+  Tiqsi. It finds a name by itself, with no service.
 
 ## 8. Threads and notices
 
@@ -87,7 +86,7 @@ sockets.
 | `run-loop` | M5 | The steps of a pass, nested passes, common modes, waking, the locks; the largest group of CoreFoundation's imports |
 | `wait-set` | M5 | One interface over three systems, and the main queue's handle on each |
 | `streams` | M5 | The states of a stream, scheduling it on a loop, a program's subclass of `NSInputStream` behind `CFReadStream` |
-| `operations` | M9 | Readiness, dependencies, cancelling and priorities, driven by observed keys |
+| `operations` | M9 | Readiness, dependencies, cancelling and priorities, driven by announced keys |
 | `processes` | M9 | What a child inherits, and the race between its end and its being watched |
 | `local-ports` | M9 | The message's bytes and the finding of a name, natively |
 
@@ -95,5 +94,4 @@ Threads, locks, timers and the notification centre need none.
 
 ## 10. Open items
 
-1. Whether `CFMessagePort` natively finds names through Otorongo's `bootstrapd` or by a path of its own is for
-   `local-ports`.
+None.

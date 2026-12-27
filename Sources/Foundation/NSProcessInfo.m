@@ -17,13 +17,6 @@
 NSNotificationName const NSProcessInfoThermalStateDidChangeNotification = @"NSProcessInfoThermalStateDidChangeNotification";
 NSNotificationName const NSProcessInfoPowerStateDidChangeNotification = @"NSProcessInfoPowerStateDidChangeNotification";
 
-#ifdef __APPLE__
-extern char **environ;
-#define ENVIRONMENT environ
-#else /* the program has it, and no library: a linker that wants every name must not look for it */
-extern char **environ __attribute__((weak));
-#define ENVIRONMENT (&environ ? environ : NULL)
-#endif
 
 /* What it is given for is not acted on: nothing here ends a process or puts the system to sleep. */
 @interface TqActivity : NSObject
@@ -50,7 +43,7 @@ extern char **environ __attribute__((weak));
 
 - (NSDictionary *)environment {
     NSMutableDictionary *result = [NSMutableDictionary dictionary];
-    for (char **each = ENVIRONMENT; each && *each; each++) {
+    for (char **each = TqEnvironment; each && *each; each++) {
         const char *equal = strchr(*each, '=');
         if (!equal)
             continue;

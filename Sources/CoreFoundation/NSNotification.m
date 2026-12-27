@@ -328,6 +328,13 @@ void CFNotificationCenterPostNotification(CFNotificationCenterRef center, CFNoti
 
 /* ---- NSNotificationCenter */
 
+@protocol TqQueue <NSObject>
+- (void)addOperations:(NSArray *)operations waitUntilFinished:(BOOL)wait;
+@end
+@protocol TqBlockOperation
++ (id)blockOperationWithBlock:(void (^)(void))block;
+@end
+
 @implementation NSNotificationCenter
 
 static NSNotificationCenter *default_center;
@@ -373,9 +380,16 @@ id TqCenterOver(Class class, CFNotificationCenterRef center) {
 }
 - (id<NSObject>)addObserverForName:(NSNotificationName)name object:(id)object queue:(NSOperationQueue *)queue
                         usingBlock:(void (^)(NSNotification *))block {
-    (void)queue; /* its class is not built, so there is none to be given */
     if (!block)
         TqRaise(TqInvalidArgument, "*** -[%s %s]: Block cannot be nil", object_getClassName(self), sel_getName(_cmd));
+    if (queue) { /* the queue is Foundation's, and is reached by its methods (docs/lld/operations.md §3) */
+        void (^wanted)(NSNotification *) = [[block copy] autorelease];
+        id<TqQueue> to = [[(id<TqQueue>)queue retain] autorelease];
+        block = ^(NSNotification *notice) {
+            id operation = [(Class<TqBlockOperation>)objc_getClass("NSBlockOperation") blockOperationWithBlock:^{ wanted(notice); }];
+            [to addOperations:@[operation] waitUntilFinished:YES];
+        };
+    }
     TqObserver *made = make(name, object, TqByBlock);
     made->call.block = [block copy];
     [[made retain] autorelease];

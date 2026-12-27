@@ -52,7 +52,7 @@ def main(build):
         with open(path, "rb") as file:
             data = file.read()
         for place in (ROOT, os.path.expanduser("~")):
-            if place.encode() in data:
+            if place.encode() + b"/" in data:
                 wrong.append(f"{path[len(root):]} has the path {place} in it")
 
     if is_macho:

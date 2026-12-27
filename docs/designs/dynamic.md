@@ -2,7 +2,7 @@
 
 # Key-value coding, observing and forwarding
 
-Status: built, except `NSPredicate` and `NSOperation`, which stand on it
+Status: built
 
 The parts of Foundation that work on a program's own classes through the runtime. Serves tier 3's key-value coding
 and observing, `NSInvocation` and `NSUndoManager`, and is what `NSPredicate`, `NSSortDescriptor` and `NSOperation`

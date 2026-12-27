@@ -44,7 +44,7 @@ Errors are Cocoa's, made from `errno` by one table ([urls §6](urls.md)), with t
 
 ## 4. NSFileHandle
 
-- A descriptor is closed when the last user lets go: the handle, or a source of `libdispatch` that watches it for `readabilityHandler` or
+- A descriptor is closed when the last user lets go: the handle, or a monitor ([wait-set §5](wait-set.md)) that watches it for `readabilityHandler` or
   `writeabilityHandler`. So a number is never watched after another file has it.
 - A watch does not keep its handle.
 - `availableData` reads a plain file to its end, and otherwise once.
